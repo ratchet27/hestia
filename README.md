@@ -99,7 +99,9 @@ the API, so auth is a plain Symfony session cookie rather than a token in
 `localStorage`. That buys `HttpOnly` and `SameSite=Lax` for free, and costs a
 CSRF defence — implemented as double-submit in
 [`CsrfDoubleSubmitSubscriber`](backend/src/Security/CsrfDoubleSubmitSubscriber.php).
-Login is throttled, and remember-me is capped at seven days.
+Login is throttled, and every login is remembered for seven days (a signed
+`REMEMBERME` cookie, cleared on logout). Being single-origin, the backend has no
+CORS configuration at all.
 
 **The server owns "today".** The household is at UTC+5, so between 00:00 and
 05:00 local time a naive UTC server disagrees with the people using it — an item

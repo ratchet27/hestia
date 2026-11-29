@@ -5,9 +5,13 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
+import type { TelegramTestResultResponseError } from './telegramTestResultResponseError.ts';
 
 export interface TelegramTestResultResponse {
   ok: boolean;
-  /** @nullable */
-  error?: string | null;
+  /**
+     * Why the message was not delivered; null when `ok` is true. `not_configured`: TELEGRAM_DSN is not a telegram:// DSN, nothing was sent. `transport_error`: Telegram or the network rejected the message. `send_failed`: any other failure.
+     * @nullable
+     */
+  error?: TelegramTestResultResponseError;
 }

@@ -79,7 +79,7 @@ final class SendDailyExpirySummaryHandlerTest extends TestCase
     {
         $calendar = new HouseholdCalendar(
             new MockClock(new \DateTimeImmutable('2026-06-04 04:00:00')),
-            new AppTimezone()
+            new AppTimezone('+05:00', 'Asia/Almaty')
         );
         $builder = new ExpirySummaryBuilder($calendar);
 

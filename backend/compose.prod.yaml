@@ -21,9 +21,12 @@ services:
       APP_SECRET: ${APP_SECRET:?}
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?}@database:5432/${POSTGRES_DB:-app}?serverVersion=18&charset=${POSTGRES_CHARSET:-utf8}
       MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-hestia}:${RABBITMQ_PASSWORD:?}@rabbitmq:5672/%2f/messages
-      # Telegram is optional: the null transport drops notifications when unset.
+      # Telegram is optional: null://null means "not configured" (messages are dropped).
       TELEGRAM_DSN: ${TELEGRAM_DSN:-null://null}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      # Household settings, read by both the API and the worker's scheduler.
+      APP_TIMEZONE: ${APP_TIMEZONE:-+05:00}
+      TELEGRAM_DAILY_SUMMARY_TIME: ${TELEGRAM_DAILY_SUMMARY_TIME:-08:30}
 
   messenger:
     image: ${IMAGES_PREFIX:-}app-php-prod
@@ -37,8 +40,10 @@ services:
       APP_SECRET: ${APP_SECRET:?}
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?}@database:5432/${POSTGRES_DB:-app}?serverVersion=18&charset=${POSTGRES_CHARSET:-utf8}
       MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-hestia}:${RABBITMQ_PASSWORD:?}@rabbitmq:5672/%2f/messages
-      # Telegram is optional: the null transport drops notifications when unset.
+      # Telegram is optional: null://null means "not configured" (messages are dropped).
       TELEGRAM_DSN: ${TELEGRAM_DSN:-null://null}
+      APP_TIMEZONE: ${APP_TIMEZONE:-+05:00}
+      TELEGRAM_DAILY_SUMMARY_TIME: ${TELEGRAM_DAILY_SUMMARY_TIME:-08:30}
 
   database:
     environment:

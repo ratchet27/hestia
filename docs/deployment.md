@@ -2,8 +2,9 @@
 
 Hestia ships as **one Docker image on one host**. The image contains FrankenPHP
 (Caddy + PHP), the Symfony API and the built React SPA. Caddy serves the SPA
-and the API from the same origin, so the session cookie is first-party, there
-is no CORS, and the Content-Security-Policy stays `default-src 'self'`.
+and the API from the same origin, so the session cookie is first-party, the
+backend has no CORS handling at all (no CORS bundle, no CORS headers), and the
+Content-Security-Policy stays `default-src 'self'`.
 
 This document covers what the repository provides and what a real deployment
 still has to add. Nothing here is automated by CI yet; see
@@ -69,12 +70,52 @@ start without it.
 | `RABBITMQ_PASSWORD` | yes | Broker password for the Messenger transport. |
 | `SERVER_NAME` | for a real host | Public hostname, e.g. `hestia.example.com`. A public name makes Caddy obtain a Let's Encrypt certificate automatically (ports 80 and 443 must be reachable). |
 | `TRUSTED_PROXIES` | behind a proxy | Comma-separated proxy IPs or CIDRs when another reverse proxy sits in front of Caddy (`Symfony` then honours `X-Forwarded-*`). Leave empty when Caddy is the edge. |
-| `TELEGRAM_DSN` | optional | Notifier transport for the daily expiry summary, `telegram://TOKEN@default?channel=CHATID`. If neither the shell nor compose's `.env` defines it, compose passes `null://null` and notifications are dropped. |
+| `TELEGRAM_DSN` | optional | Notifier transport for the daily expiry summary, `telegram://<BOT_TOKEN>@default?channel=<CHAT_ID>`. Default `null://null`, which means "not configured": see [Telegram](#telegram). |
+| `TELEGRAM_DAILY_SUMMARY_TIME` | optional | When the daily expiry summary is sent, `HH:MM` (24-hour) in the household timezone. Default `08:30`. A malformed value stops the `messenger` worker at startup with a message naming the variable. |
+| `APP_TIMEZONE` | optional | The household's fixed UTC offset, default `+05:00`. Decides what "today" is for expiry and chore dates and anchors the daily summary. While the container's tzdata maps `Asia/Almaty` to this same offset the named zone is used, otherwise the fixed offset (see `App\Service\Time\AppTimezone`). |
 | `IMAGES_PREFIX` | optional | Registry prefix for the image name, e.g. `ghcr.io/ratchet27/`. |
 | `HTTP_PORT`, `HTTPS_PORT`, `HTTP3_PORT` | optional | Published ports, default 80/443/443. |
 
+compose passes `TELEGRAM_*`, `APP_TIMEZONE` and `TRUSTED_PROXIES` to the
+containers at runtime, so changing one needs `docker compose up -d`, not an
+image rebuild. Defaults also sit in `backend/.env`, which the image bakes in
+(`composer dump-env prod`); the runtime value wins.
+
+`DATABASE_URL` and `MESSENGER_TRANSPORT_DSN` are also read by the app, but
+compose builds them from `POSTGRES_PASSWORD` / `RABBITMQ_PASSWORD` (plus the
+optional `POSTGRES_USER`, `POSTGRES_DB`, `RABBITMQ_USER`); do not set them
+yourself.
+
 Never put these in a committed file. On a server, a `.env` next to the compose
 files (mode `600`) or the host's secret store is enough.
+
+`backend/tests/Unit/Config/EnvVarsDocumentedTest.php` fails when the app starts
+reading an environment variable this page does not mention.
+
+## Telegram
+
+The daily expiry summary goes to one Telegram chat. To enable it, create a bot
+with [@BotFather](https://t.me/BotFather), add it to the chat, and set
+`TELEGRAM_DSN=telegram://<BOT_TOKEN>@default?channel=<CHAT_ID>`.
+
+"Not configured" has exactly one spelling, `null://null` (the default
+everywhere): the worker still runs the schedule, but the null transport drops
+the message. Hestia counts Telegram as configured only for a `telegram://` DSN
+with a bot token (`App\Service\Telegram\TelegramConfiguration`), so with the
+default the settings page shows Telegram as not configured and "Send test"
+reports `not_configured` instead of a success.
+
+To check a real setup, press "Send test" on the settings page: it sends
+synchronously and reports `transport_error` if Telegram rejects the token or
+chat id. The scheduled summary runs in the `messenger` service at
+`TELEGRAM_DAILY_SUMMARY_TIME` in the household timezone (`APP_TIMEZONE`).
+
+## Sessions
+
+Every successful login sets a seven-day `REMEMBERME` cookie (HttpOnly, Secure,
+`SameSite=Lax`, signed with `APP_SECRET`) next to the session cookie, so people
+stay logged in across container restarts. Logging out clears it. Rotating
+`APP_SECRET` logs everyone out.
 
 ## Hosting options considered
 
@@ -91,8 +132,9 @@ Ranked for a single-household deployment.
    worker cost extra, Postgres is a managed add-on; realistic cost is
    15 to 25 USD/month. Also needs `TRUSTED_PROXIES`.
 4. **Split hosting** (SPA on a static CDN, API on a VPS). Not the current
-   design; it would need CORS, `SameSite=None` cookies and a second origin in
-   the CSP. Drop the `frontend_builder` stage and the SPA rewrite in the
+   design; it would need a CORS bundle (none is installed) that allows the
+   `X-CSRF-Token` header with credentials, `SameSite=None` cookies and a second
+   origin in the CSP. Drop the `frontend_builder` stage and the SPA rewrite in the
    Caddyfile to go this way.
 
 ### Why one image
@@ -109,7 +151,9 @@ a CDN. Both are irrelevant at household scale.
 
 `img-src data:` for inline SVG icons in the compiled CSS, and
 `style-src 'unsafe-inline'` because `react-hot-toast` injects a `<style>`
-element at runtime. Scripts, fetch targets and frames stay `'self'`. To go
+element at runtime. The policy is the default in `backend/frankenphp/Caddyfile`;
+`CSP_POLICY` replaces it, which only `compose.override.yaml` does (dev, for the
+Swagger UI). Leave it unset in production. Scripts, fetch targets and frames stay `'self'`. To go
 fully strict, replace the toast library or add a per-request nonce (Caddy does
 not generate one out of the box).
 

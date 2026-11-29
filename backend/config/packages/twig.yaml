@@ -1,6 +1,10 @@
-twig:
-    file_name_pattern: '*.twig'
-
-when@test:
+# Twig and symfony/asset are dev dependencies whose only consumer is the dev Swagger
+# UI (/api/doc, see config/routes.yaml). TwigBundle is registered for dev only.
+when@dev:
     twig:
-        strict_variables: true
+        file_name_pattern: '*.twig'
+
+    framework:
+        # FrameworkBundle does not auto-enable assets when symfony/asset is a dev-only
+        # requirement; the Swagger UI template needs the asset() function.
+        assets: true

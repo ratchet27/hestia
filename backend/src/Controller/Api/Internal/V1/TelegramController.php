@@ -7,6 +7,7 @@ namespace App\Controller\Api\Internal\V1;
 use App\OpenApi\DataResponse;
 use App\Response\Telegram\TelegramStatusResponse;
 use App\Response\Telegram\TelegramTestResultResponse;
+use App\Service\Telegram\TelegramConfiguration;
 use App\Service\Telegram\TelegramSender;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,14 +20,13 @@ use Symfony\Component\Routing\Attribute\Route;
 final class TelegramController extends AbstractController
 {
     public function __construct(
-        #[Autowire(env: 'TELEGRAM_DSN')]
-        private readonly string $telegramDsn,
+        private readonly TelegramConfiguration $telegramConfiguration,
         #[Autowire(env: 'TELEGRAM_DAILY_SUMMARY_TIME')]
         private readonly string $dailySummaryTime,
-        // Lazy: the Telegram chatter transport is built from TELEGRAM_DSN only when a
-        // message is actually sent. Without this, merely constructing the controller
-        // (e.g. for GET /telegram/status) instantiates the transport and 500s when the
-        // DSN is the unconfigured placeholder — exactly the case status() must report.
+        // Lazy: the chatter transport is built from TELEGRAM_DSN only when a message is
+        // actually sent. Without this, merely constructing the controller (e.g. for
+        // GET /telegram/status) builds the transport and 500s on a malformed DSN, which
+        // status() must be able to report as "not configured".
         #[Autowire(lazy: true)]
         private readonly TelegramSender $telegramSender
     ) {
@@ -41,19 +41,22 @@ final class TelegramController extends AbstractController
     public function status(): JsonResponse
     {
         return $this->json(DataResponse::body(
-            new TelegramStatusResponse($this->isConfigured(), $this->dailySummaryTime)
+            new TelegramStatusResponse($this->telegramConfiguration->isConfigured(), $this->dailySummaryTime)
         ));
     }
 
     #[Route('/telegram/test', name: 'api_telegram_test', methods: ['POST'])]
     #[OA\Post(
         summary: 'Send Telegram test',
-        description: 'Sends a real test message synchronously to the configured chat.'
+        description: 'Sends a real test message synchronously to the configured chat. When Telegram '
+        . 'is not configured nothing is sent and the result is `ok: false`, `error: not_configured`.'
     )]
     #[DataResponse(TelegramTestResultResponse::class, 'Delivery result')]
     public function test(): JsonResponse
     {
-        if (!$this->isConfigured()) {
+        // Checked here, not left to the transport: the "not configured" null:// transport
+        // accepts the message and drops it, which would read as a successful send.
+        if (!$this->telegramConfiguration->isConfigured()) {
             return $this->json(DataResponse::body(new TelegramTestResultResponse(ok: false, error: 'not_configured')));
         }
 
@@ -68,10 +71,5 @@ final class TelegramController extends AbstractController
         } catch (\Throwable) {
             return $this->json(DataResponse::body(new TelegramTestResultResponse(ok: false, error: 'send_failed')));
         }
-    }
-
-    private function isConfigured(): bool
-    {
-        return $this->telegramDsn !== '' && !str_starts_with($this->telegramDsn, 'telegram://TOKEN@');
     }
 }

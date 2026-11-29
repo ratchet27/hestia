@@ -116,6 +116,7 @@ export * from './taskPriority.ts';
 export * from './taskResponse.ts';
 export * from './telegramStatusResponse.ts';
 export * from './telegramTestResultResponse.ts';
+export * from './telegramTestResultResponseError.ts';
 export * from './updateProductRequest.ts';
 export * from './updateShoppingItemRequest.ts';
 export * from './updateStockEntryRequest.ts';
