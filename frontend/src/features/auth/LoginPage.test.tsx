@@ -1,5 +1,6 @@
 import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
+import { problem } from "@/test/mocks/problem";
 import { server } from "@/test/mocks/server";
 import { render, screen, waitFor } from "@/test/utils";
 import { LoginPage } from "./LoginPage";
@@ -41,7 +42,7 @@ describe("LoginPage", () => {
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.post("*/api/internal/v1/auth/login", () =>
-        HttpResponse.json({ message: "Invalid credentials." }, { status: 401 }),
+        problem(401, "INVALID_CREDENTIALS"),
       ),
     );
     const { user } = render(<LoginPage />);

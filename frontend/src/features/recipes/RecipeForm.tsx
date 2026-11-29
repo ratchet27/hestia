@@ -1,8 +1,8 @@
 import { type ReactElement, useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
-import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../api/client";
+import { reportError } from "../../api/errors";
 import type { SaveRecipeRequest } from "../../api/generated/models";
 import { useProducts } from "../../api/queries/products";
 import {
@@ -36,8 +36,9 @@ export function RecipeForm({
   const { t } = useTranslation();
   const { data: products = [] } = useProducts();
   const { data: recipes = [] } = useRecipes();
-  const create = useCreateRecipe();
-  const update = useUpdateRecipe();
+  // applyServerError below is the one reaction to these mutations' errors.
+  const create = useCreateRecipe({ handlesError: true });
+  const update = useUpdateRecipe({ handlesError: true });
 
   const existing = recipeId
     ? recipes.find((r) => r.id === recipeId)
@@ -66,16 +67,15 @@ export function RecipeForm({
     }
   }, [existing, reset]);
 
-  // Highlight the offending fields on a 422 and always toast, so a failed
-  // save is never silent. Runs from the submit path, not an effect, so it
-  // cannot replay when the modal re-opens.
+  // Highlight the offending fields on a 422; anything that lands on no field
+  // gets the standard translated toast. Runs from the submit path, not an
+  // effect, so it cannot replay when the modal re-opens.
   const applyServerError = (error: unknown): void => {
-    if (!(error instanceof ApiError)) throw error;
-
-    if (error.isValidationError && error.violations?.length) {
-      for (const violation of error.violations) {
+    let mapped = false;
+    if (error instanceof ApiError && error.status === 422) {
+      for (const violation of error.errors) {
         // Symfony paths like "ingredients[0].product_id" -> RHF "ingredients.0.product_id".
-        const path = violation.propertyPath.replace(/\[(\d+)\]/g, ".$1");
+        const path = violation.property.replace(/\[(\d+)\]/g, ".$1");
         if (
           path === "name" ||
           path === "source_url" ||
@@ -84,15 +84,13 @@ export function RecipeForm({
         ) {
           setError(path as Parameters<typeof setError>[0], {
             type: "server",
-            message: violation.message,
+            message: t("errors.field_invalid"),
           });
+          mapped = true;
         }
       }
-      toast.error(t("recipes.saveFailed"));
-      return;
     }
-
-    toast.error(error.message || t("common.error"));
+    if (!mapped) reportError(error);
   };
 
   const { fields, append, remove } = useFieldArray({

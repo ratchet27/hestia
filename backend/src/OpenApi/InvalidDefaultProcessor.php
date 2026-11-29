@@ -10,16 +10,19 @@ use OpenApi\Generator;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
- * Drops `default: null` from every schema in the spec.
+ * Drops defaults that say nothing and that super-linter's OPENAPI check
+ * (Spectral) rejects.
  *
- * nelmio's ReflectionReader writes `nullable: true, default: null` for each
- * constructor parameter that defaults to null. The default says nothing that
- * `nullable` plus not being `required` doesn't already say, and a literal `null`
- * node crashes Spectral (super-linter's OPENAPI check: "Cannot read properties
- * of null (reading 'enum')").
+ * nelmio's ReflectionReader copies every constructor default into the schema:
+ *  - `default: null` for each nullable parameter. `nullable` plus not being
+ *    `required` already says that, and a literal `null` node crashes Spectral
+ *    ("Cannot read properties of null (reading 'enum')").
+ *  - `default: []` for an array that must not be empty (`minItems >= 1`). The
+ *    PHP default only exists so a missing key becomes a validation error; as a
+ *    schema default it contradicts the schema (`oas3-valid-schema-example`).
  */
 #[AutoconfigureTag('nelmio_api_doc.swagger.processor')]
-final class NullDefaultProcessor
+final class InvalidDefaultProcessor
 {
     public function __invoke(Analysis $analysis): void
     {
@@ -30,13 +33,23 @@ final class NullDefaultProcessor
 
     private static function walk(OA\AbstractAnnotation $annotation): void
     {
-        if ($annotation instanceof OA\Schema && $annotation->default === null) {
+        if ($annotation instanceof OA\Schema && self::isInvalidDefault($annotation)) {
             $annotation->default = Generator::UNDEFINED;
         }
 
         foreach (self::children($annotation) as $child) {
             self::walk($child);
         }
+    }
+
+    private static function isInvalidDefault(OA\Schema $schema): bool
+    {
+        if ($schema->default === null) {
+            return true;
+        }
+
+        // An unset minItems is swagger-php's UNDEFINED marker (a string), which casts to 0.
+        return $schema->default === [] && (int) $schema->minItems >= 1;
     }
 
     /**

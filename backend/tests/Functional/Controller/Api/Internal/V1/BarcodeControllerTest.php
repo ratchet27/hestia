@@ -133,6 +133,7 @@ class BarcodeControllerTest extends WebTestCase
 
         static::assertSame('Barcode already exists', $data['title']);
         static::assertSame('BARCODE_ALREADY_EXISTS', $data['type']);
+        static::assertSame($product1->getName(), $data['product_name']);
     }
 
     public function testAddBarcodeEmptyCode(): void

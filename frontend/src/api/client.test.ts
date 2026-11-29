@@ -1,5 +1,6 @@
-import { HttpResponse, http } from "msw";
+import { http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { problem } from "@/test/mocks/problem";
 import { server } from "@/test/mocks/server";
 import { apiFetch } from "./client";
 
@@ -28,7 +29,7 @@ describe("apiFetch 401 redirect", () => {
   it("redirects to /login on a 401 from a non-auth endpoint", async () => {
     server.use(
       http.get("*/api/internal/v1/tasks", () =>
-        HttpResponse.json({ message: "x" }, { status: 401 }),
+        problem(401, "UNAUTHENTICATED"),
       ),
     );
 
@@ -39,7 +40,7 @@ describe("apiFetch 401 redirect", () => {
   it("does NOT redirect to /login on a 401 from /auth/me", async () => {
     server.use(
       http.get("*/api/internal/v1/auth/me", () =>
-        HttpResponse.json({ message: "x" }, { status: 401 }),
+        problem(401, "UNAUTHENTICATED"),
       ),
     );
 

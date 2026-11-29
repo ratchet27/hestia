@@ -57,7 +57,10 @@ final class RecipeController extends AbstractController
     #[OA\Post(description: 'Creates a new recipe.', summary: 'Create recipe')]
     #[OA\RequestBody(required: true, content: new Model(type: SaveRecipeRequest::class))]
     #[DataResponse(RecipeResponse::class, 'Recipe created', Response::HTTP_CREATED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'An ingredient product does not exist (PRODUCT_NOT_FOUND)')]
+    #[ProblemResponse(
+        Response::HTTP_UNPROCESSABLE_ENTITY,
+        'Validation failed (VALIDATION_ERROR), or an ingredient product does not exist (INVALID_PRODUCT_REFERENCE)'
+    )]
     public function create(#[MapRequestPayload] SaveRecipeRequest $request): JsonResponse
     {
         return $this->json(DataResponse::body($this->recipeService->create($request)), Response::HTTP_CREATED);
@@ -72,9 +75,10 @@ final class RecipeController extends AbstractController
     #[OA\Put(description: 'Updates an existing recipe.', summary: 'Update recipe')]
     #[OA\RequestBody(required: true, content: new Model(type: SaveRecipeRequest::class))]
     #[DataResponse(RecipeResponse::class, 'Recipe updated')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Recipe not found (RECIPE_NOT_FOUND)')]
     #[ProblemResponse(
-        Response::HTTP_NOT_FOUND,
-        'Recipe or an ingredient product not found (RECIPE_NOT_FOUND, PRODUCT_NOT_FOUND)'
+        Response::HTTP_UNPROCESSABLE_ENTITY,
+        'Validation failed (VALIDATION_ERROR), or an ingredient product does not exist (INVALID_PRODUCT_REFERENCE)'
     )]
     public function update(Uuid $uuid, #[MapRequestPayload] SaveRecipeRequest $request): JsonResponse
     {

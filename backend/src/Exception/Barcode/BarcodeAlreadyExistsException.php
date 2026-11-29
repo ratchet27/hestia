@@ -10,13 +10,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class BarcodeAlreadyExistsException extends ApiException
 {
-    public function __construct(string $barcode, ?string $productName = null)
+    /** @param string $productName the product the barcode already belongs to */
+    public function __construct(string $barcode, string $productName)
     {
         parent::__construct(new ApiProblem(
             title: 'Barcode already exists',
             type: 'BARCODE_ALREADY_EXISTS',
             code: Response::HTTP_CONFLICT,
-            extraData: ['barcode' => $barcode, 'productName' => $productName]
+            extraData: ['barcode' => $barcode, 'product_name' => $productName]
         ));
     }
 }

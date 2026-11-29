@@ -121,27 +121,55 @@ describe("ProductForm", () => {
     });
   });
 
-  it("maps a 422 onto the offending field using the wire name", async () => {
-    const onSubmit = vi
-      .fn()
-      .mockRejectedValue(
-        new ApiError(422, "Validation failed", [
-          { propertyPath: "min_stock", message: "Too many" },
-        ]),
-      );
+  it("maps a 422 onto the offending field using the wire name, without a toast", async () => {
+    const onSubmit = vi.fn().mockRejectedValue(
+      new ApiError(422, {
+        type: "VALIDATION_ERROR",
+        errors: [{ property: "min_stock", violation: "Too many" }],
+      }),
+    );
     const { user } = render(
       <ProductForm {...defaultProps} onSubmit={onSubmit} />,
     );
     await user.type(screen.getByLabelText(/Название/i), "Молоко");
     await user.click(screen.getByRole("button", { name: /Создать/i }));
 
-    expect(await screen.findByText("Too many")).toBeInTheDocument();
+    // Translated, not the backend's English violation text.
+    expect(
+      await screen.findByText("Недопустимое значение"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Too many")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Проверьте введённые данные."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("toasts a 422 it cannot place on a field", async () => {
+    const onSubmit = vi.fn().mockRejectedValue(
+      new ApiError(422, {
+        type: "VALIDATION_ERROR",
+        errors: [{ property: "something_else", violation: "Nope" }],
+      }),
+    );
+    const { user } = render(
+      <ProductForm {...defaultProps} onSubmit={onSubmit} />,
+    );
+    await user.type(screen.getByLabelText(/Название/i), "Молоко");
+    await user.click(screen.getByRole("button", { name: /Создать/i }));
+
+    expect(
+      await screen.findByText("Проверьте введённые данные."),
+    ).toBeInTheDocument();
   });
 
   it("toasts the owning product on a barcode conflict", async () => {
-    const onSubmit = vi
-      .fn()
-      .mockRejectedValue(new ApiError(409, "conflict", undefined, "Кефир"));
+    const onSubmit = vi.fn().mockRejectedValue(
+      new ApiError(409, {
+        type: "BARCODE_ALREADY_EXISTS",
+        barcode: "4600000000001",
+        product_name: "Кефир",
+      }),
+    );
     const { user } = render(
       <ProductForm {...defaultProps} onSubmit={onSubmit} />,
     );

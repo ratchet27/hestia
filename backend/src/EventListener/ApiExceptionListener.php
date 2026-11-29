@@ -8,7 +8,6 @@ use App\Exception\ApiException;
 use App\Exception\ApiProblem;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -43,11 +42,7 @@ final readonly class ApiExceptionListener
             ]);
         }
 
-        $response = new JsonResponse(data: $problem, status: $problem->code, headers: [
-            'Content-Type' => 'application/problem+json'
-        ]);
-
-        $event->setResponse($response);
+        $event->setResponse($problem->toResponse());
     }
 
     private function createProblem(\Throwable $exception): ApiProblem

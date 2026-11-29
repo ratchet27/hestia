@@ -20,7 +20,7 @@ use OpenApi\Attributes as OA;
 #[\Attribute(\Attribute::TARGET_METHOD | \Attribute::IS_REPEATABLE)]
 final class ProblemResponse extends OA\Response
 {
-    /** The schema is declared in config/packages/nelmio_api_doc.yaml, next to SecurityError. */
+    /** The schema is declared in config/packages/nelmio_api_doc.yaml. */
     public const string SCHEMA = '#/components/schemas/ApiProblem';
 
     public function __construct(int $status, string $description)

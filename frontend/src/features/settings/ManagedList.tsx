@@ -12,7 +12,7 @@ interface ManagedListProps {
   items: ManagedItem[];
   onAdd: (name: string) => Promise<unknown>;
   onRename: (id: string, name: string) => Promise<unknown>;
-  onDelete: (id: string) => Promise<unknown>;
+  onDelete: (id: string) => void;
 }
 
 export function ManagedList({
@@ -30,11 +30,17 @@ export function ManagedList({
   // ref makes the second call a no-op instead of a second PATCH.
   const renameInFlight = useRef(false);
 
+  // The callbacks reject on a failed request; the global handler has already
+  // reported it, so the catches only keep the input as it was (no unhandled rejection).
   const submitAdd = async () => {
     const name = newName.trim();
     if (!name) return;
-    await onAdd(name);
-    setNewName("");
+    try {
+      await onAdd(name);
+      setNewName("");
+    } catch {
+      // reported by the global handler
+    }
   };
 
   const submitRename = async (id: string) => {
@@ -46,6 +52,8 @@ export function ManagedList({
         await onRename(id, name);
       }
       setEditingId(null);
+    } catch {
+      // reported by the global handler; stay in edit mode
     } finally {
       renameInFlight.current = false;
     }

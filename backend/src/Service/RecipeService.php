@@ -8,7 +8,7 @@ use App\Entity\Recipe;
 use App\Entity\RecipeIngredient;
 use App\Entity\ShoppingListItem;
 use App\Enum\ShoppingListSource;
-use App\Exception\Product\ProductNotFoundException;
+use App\Exception\Reference\InvalidProductReferenceException;
 use App\Exception\Recipe\RecipeNotCookableException;
 use App\Exception\Recipe\RecipeNotFoundException;
 use App\Message\StockChangedMessage;
@@ -175,7 +175,7 @@ readonly class RecipeService
             $productId = Uuid::fromString($payload->product_id);
             $product = $this->productRepository->find($productId);
             if ($product === null) {
-                throw new ProductNotFoundException($productId);
+                throw new InvalidProductReferenceException($productId);
             }
 
             $ingredient = new RecipeIngredient();

@@ -1,7 +1,8 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import toast from "react-hot-toast";
+
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../../api/client";
+import { reportError } from "../../../api/errors";
 import type { ProductResponse } from "../../../api/generated/models";
 import { lookupBarcode } from "../../../api/queries/barcodes";
 import { Modal } from "../../../components/Modal";
@@ -34,10 +35,11 @@ export function ScanModal({
     try {
       onProductFound(await lookupBarcode(trimmed));
     } catch (error) {
-      if (error instanceof ApiError && error.isNotFound) {
+      // A plain call, not a TanStack query: no global handler, so this is the one reaction.
+      if (error instanceof ApiError && error.type === "BARCODE_NOT_FOUND") {
         onBarcodeNotFound(trimmed);
       } else {
-        toast.error(t("common.error"));
+        reportError(error);
       }
     } finally {
       setIsLoading(false);

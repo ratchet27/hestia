@@ -5,7 +5,6 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
-import type { UpdateProductRequestBarcodes } from './updateProductRequestBarcodes.ts';
 
 export interface UpdateProductRequest {
   /** @maxLength 255 */
@@ -29,5 +28,6 @@ export interface UpdateProductRequest {
      */
   unit?: string | null;
   active?: boolean;
-  barcodes?: UpdateProductRequestBarcodes;
+  /** @nullable */
+  barcodes?: string[] | null;
 }

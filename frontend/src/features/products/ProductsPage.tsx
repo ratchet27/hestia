@@ -17,12 +17,11 @@ import { Icons } from "../../components/Icons";
 import { Modal } from "../../components/Modal";
 import { PageHeader } from "../../components/PageHeader";
 import { ProductsGridSkeleton } from "../../components/ProductSkeleton";
-import { barcodesOf } from "./barcodes";
 import { ProductForm } from "./ProductForm";
 import { getCategoryColor } from "./utils/categoryColors";
 
 function firstBarcode(product: ProductResponse): string | undefined {
-  return barcodesOf(product)[0]?.barcode;
+  return product.barcodes?.[0]?.barcode;
 }
 
 export function ProductsPage(): ReactElement {
@@ -43,7 +42,7 @@ export function ProductsPage(): ReactElement {
     data: allProducts = [],
     isLoading: productsLoading,
     isError: productsError,
-  } = useProducts({ includeArchived: true });
+  } = useProducts({ includeArchived: true }, { handlesError: true }); // rendered as the error state below
 
   const products = useMemo(() => {
     let filtered = allProducts;
@@ -60,8 +59,9 @@ export function ProductsPage(): ReactElement {
   const { data: categories = [] } = useCategories();
   const { data: locations = [] } = useLocations();
 
-  const createProduct = useCreateProduct();
-  const updateProduct = useUpdateProduct();
+  // ProductForm reports these mutations' errors itself (field mapping).
+  const createProduct = useCreateProduct({ handlesError: true });
+  const updateProduct = useUpdateProduct({ handlesError: true });
 
   const handleCreateProduct = async (
     data: CreateProductRequest,

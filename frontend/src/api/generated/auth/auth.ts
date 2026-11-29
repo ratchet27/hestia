@@ -9,8 +9,7 @@ import type {
   ApiProblem,
   GetApiAuthMe200,
   PostApiAuthLogin200,
-  PostApiAuthLoginBody,
-  SecurityError
+  PostApiAuthLoginBody
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -26,14 +25,19 @@ export type postApiAuthLoginResponse400 = {
 }
 
 export type postApiAuthLoginResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
+}
+
+export type postApiAuthLoginResponse429 = {
+  data: ApiProblem
+  status: 429
 }
 
 export type postApiAuthLoginResponseSuccess = (postApiAuthLoginResponse200) & {
   headers: Headers;
 };
-export type postApiAuthLoginResponseError = (postApiAuthLoginResponse400 | postApiAuthLoginResponse401) & {
+export type postApiAuthLoginResponseError = (postApiAuthLoginResponse400 | postApiAuthLoginResponse401 | postApiAuthLoginResponse429) & {
   headers: Headers;
 };
 
@@ -69,7 +73,7 @@ export type postApiAuthLogoutResponse204 = {
 }
 
 export type postApiAuthLogoutResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -112,7 +116,7 @@ export type getApiAuthMeResponse200 = {
 }
 
 export type getApiAuthMeResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 

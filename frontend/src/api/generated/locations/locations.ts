@@ -10,8 +10,7 @@ import type {
   GetApiLocationsList200,
   PostApiLocationsCreate201,
   PutApiLocationsUpdate200,
-  SaveLocationRequest,
-  SecurityError
+  SaveLocationRequest
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -22,7 +21,7 @@ export type getApiLocationsListResponse200 = {
 }
 
 export type getApiLocationsListResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -70,12 +69,12 @@ export type postApiLocationsCreateResponse400 = {
 }
 
 export type postApiLocationsCreateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiLocationsCreateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -133,12 +132,12 @@ export type putApiLocationsUpdateResponse400 = {
 }
 
 export type putApiLocationsUpdateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type putApiLocationsUpdateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -197,12 +196,12 @@ export type deleteApiLocationsDeleteResponse204 = {
 }
 
 export type deleteApiLocationsDeleteResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type deleteApiLocationsDeleteResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 

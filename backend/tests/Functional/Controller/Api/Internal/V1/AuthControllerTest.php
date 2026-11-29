@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Controller\Api\Internal\V1;
 
 use App\Tests\Factory\UserFactory;
 use App\Tests\Functional\Trait\ApiTestTrait;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Zenstruck\Foundry\Test\Factories;
@@ -43,15 +44,44 @@ class AuthControllerTest extends WebTestCase
 
         // @mago-ignore lint:no-literal-password
         $response = $this->apiPost('/auth/login', ['username' => 'pavel', 'password' => 'wrong']);
+        $data = static::assertErrorResponse($response, Response::HTTP_UNAUTHORIZED);
 
-        static::assertSame(Response::HTTP_UNAUTHORIZED, $response->getStatusCode());
+        static::assertSame('INVALID_CREDENTIALS', $data['type']);
+    }
+
+    public function testLoginIsThrottledAfterFiveFailures(): void
+    {
+        // @mago-ignore lint:no-literal-password
+        UserFactory::createOne(['username' => 'pavel', 'plainPassword' => 'secret123']);
+        // The limiter state persists in a filesystem cache; start clean and leave
+        // clean, or the lockout leaks into other tests (and runs) for a minute.
+        $this->clearLoginThrottling();
+
+        try {
+            for ($attempt = 0; $attempt < 5; $attempt++) {
+                // @mago-ignore lint:no-literal-password
+                $this->apiPost('/auth/login', ['username' => 'pavel', 'password' => 'wrong']);
+            }
+
+            // Locked out even with the right password.
+            // @mago-ignore lint:no-literal-password
+            $response = $this->apiPost('/auth/login', ['username' => 'pavel', 'password' => 'secret123']);
+        } finally {
+            $this->clearLoginThrottling();
+        }
+
+        $data = static::assertErrorResponse($response, Response::HTTP_TOO_MANY_REQUESTS);
+
+        static::assertSame('TOO_MANY_LOGIN_ATTEMPTS', $data['type']);
+        static::assertSame(1, $data['retry_after_minutes']);
     }
 
     public function testMeReturns401WhenAnonymous(): void
     {
         $response = $this->apiGet('/auth/me');
+        $data = static::assertErrorResponse($response, Response::HTTP_UNAUTHORIZED);
 
-        static::assertSame(Response::HTTP_UNAUTHORIZED, $response->getStatusCode());
+        static::assertSame('UNAUTHENTICATED', $data['type']);
     }
 
     public function testMeReturnsCurrentUserWhenAuthenticated(): void
@@ -74,5 +104,12 @@ class AuthControllerTest extends WebTestCase
         $response = $this->apiGet('/auth/me');
 
         static::assertSame(Response::HTTP_UNAUTHORIZED, $response->getStatusCode());
+    }
+
+    private function clearLoginThrottling(): void
+    {
+        /** @var CacheItemPoolInterface $pool */
+        $pool = static::getContainer()->get('cache.rate_limiter');
+        $pool->clear();
     }
 }

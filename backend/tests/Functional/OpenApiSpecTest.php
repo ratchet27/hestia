@@ -40,21 +40,15 @@ final class OpenApiSpecTest extends KernelTestCase
      * @param array<int|string, array<string, mixed>> $responses
      */
     #[DataProvider('operations')]
-    public function testClientErrorsReferenceTheirSchema(string $name, array $responses): void
+    public function testClientErrorsAreProblemDocuments(string $name, array $responses): void
     {
         static::assertNotEmpty($responses);
 
         foreach (self::inRange($responses, 400) as $status => $response) {
-            $status = (int) $status;
-            // 401/403 come from the firewall and the CSRF subscriber as `{message}`, not as a problem document.
-            [$mediaType, $schema] = in_array($status, [401, 403], true)
-                ? ['application/json', '#/components/schemas/SecurityError']
-                : ['application/problem+json', '#/components/schemas/ApiProblem'];
-
             static::assertSame(
-                $schema,
-                $response['content'][$mediaType]['schema']['$ref'] ?? null,
-                sprintf('%s: %d must reference %s as %s', $name, $status, $schema, $mediaType)
+                '#/components/schemas/ApiProblem',
+                $response['content']['application/problem+json']['schema']['$ref'] ?? null,
+                sprintf('%s: %s must be an application/problem+json ApiProblem', $name, $status)
             );
         }
     }
@@ -95,7 +89,7 @@ final class OpenApiSpecTest extends KernelTestCase
 
     /**
      * A literal `null` anywhere (e.g. nelmio's `default: null`) crashes Spectral,
-     * super-linter's OPENAPI check; NullDefaultProcessor strips the known source.
+     * super-linter's OPENAPI check; InvalidDefaultProcessor strips the known source.
      */
     public function testSpecHasNoNullValues(): void
     {

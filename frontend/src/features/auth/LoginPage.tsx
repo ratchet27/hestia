@@ -1,7 +1,7 @@
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
-import { ApiError } from "../../api/client";
+import { errorMessage } from "../../api/errors";
 import { useAuth } from "../../data/hooks";
 
 export function LoginPage(): ReactElement {
@@ -34,13 +34,9 @@ export function LoginPage(): ReactElement {
     try {
       await login(username, password);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 429) {
-        setError(t("auth.tooManyAttempts"));
-      } else if (err instanceof ApiError && err.status === 401) {
-        setError(t("auth.invalidCredentials"));
-      } else {
-        setError(t("auth.genericError"));
-      }
+      // A plain call (no TanStack cache), so this inline message is the one
+      // reaction: INVALID_CREDENTIALS, TOO_MANY_LOGIN_ATTEMPTS, or generic.
+      setError(errorMessage(err));
     } finally {
       setIsSubmitting(false);
     }

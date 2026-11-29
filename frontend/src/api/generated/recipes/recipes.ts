@@ -13,8 +13,7 @@ import type {
   PostApiRecipesCook200,
   PostApiRecipesCreate201,
   PutApiRecipesUpdate200,
-  SaveRecipeRequest,
-  SecurityError
+  SaveRecipeRequest
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -25,7 +24,7 @@ export type getApiRecipesListResponse200 = {
 }
 
 export type getApiRecipesListResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -73,18 +72,13 @@ export type postApiRecipesCreateResponse400 = {
 }
 
 export type postApiRecipesCreateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiRecipesCreateResponse403 = {
-  data: SecurityError
-  status: 403
-}
-
-export type postApiRecipesCreateResponse404 = {
   data: ApiProblem
-  status: 404
+  status: 403
 }
 
 export type postApiRecipesCreateResponse422 = {
@@ -95,7 +89,7 @@ export type postApiRecipesCreateResponse422 = {
 export type postApiRecipesCreateResponseSuccess = (postApiRecipesCreateResponse201) & {
   headers: Headers;
 };
-export type postApiRecipesCreateResponseError = (postApiRecipesCreateResponse400 | postApiRecipesCreateResponse401 | postApiRecipesCreateResponse403 | postApiRecipesCreateResponse404 | postApiRecipesCreateResponse422) & {
+export type postApiRecipesCreateResponseError = (postApiRecipesCreateResponse400 | postApiRecipesCreateResponse401 | postApiRecipesCreateResponse403 | postApiRecipesCreateResponse422) & {
   headers: Headers;
 };
 
@@ -131,7 +125,7 @@ export type getApiRecipesShowResponse200 = {
 }
 
 export type getApiRecipesShowResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -184,12 +178,12 @@ export type putApiRecipesUpdateResponse400 = {
 }
 
 export type putApiRecipesUpdateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type putApiRecipesUpdateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -243,12 +237,12 @@ export type deleteApiRecipesDeleteResponse204 = {
 }
 
 export type deleteApiRecipesDeleteResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type deleteApiRecipesDeleteResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -296,12 +290,12 @@ export type postApiRecipesCookResponse200 = {
 }
 
 export type postApiRecipesCookResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiRecipesCookResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -354,12 +348,12 @@ export type postApiRecipesAddMissingToShoppingListResponse200 = {
 }
 
 export type postApiRecipesAddMissingToShoppingListResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiRecipesAddMissingToShoppingListResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 

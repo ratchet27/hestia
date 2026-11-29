@@ -160,17 +160,17 @@ pipeline; do not declare these yourself unless the same status also has an actio
 
 | Status | Body | Added when |
 |---|---|---|
-| 401 | `SecurityError` `{message}` | the path is not `PUBLIC_ACCESS` in `security.yaml` `access_control` |
-| 403 | `SecurityError` `{message}` | `CsrfDoubleSubmitSubscriber::protects()` (unsafe methods except login/logout) |
+| 401 | `ApiProblem` UNAUTHENTICATED | the path is not `PUBLIC_ACCESS` in `security.yaml` `access_control` |
+| 403 | `ApiProblem` CSRF_TOKEN_INVALID | `CsrfDoubleSubmitSubscriber::protects()` (unsafe methods except login/logout) |
 | 400 | `ApiProblem` BAD_REQUEST | the action has a `#[MapRequestPayload]` (malformed or empty JSON) |
 | 422 | `ApiProblem` VALIDATION_ERROR | the action has a `#[MapRequestPayload]` or `#[MapQueryString]` |
 
 If an action declares one of these statuses itself (e.g. a 422 that also covers
 `INVALID_*_REFERENCE`), its own entry wins, so its description must mention the pipeline cause too.
 
-The `ApiProblem` and `SecurityError` schemas are written by hand in
-`config/packages/nelmio_api_doc.yaml`, because `ApiProblem`'s PHP properties (`extraData`)
-are not its wire shape. Change them together with `ApiProblem::jsonSerialize()`.
+The `ApiProblem` schema is written by hand in `config/packages/nelmio_api_doc.yaml`,
+because `ApiProblem`'s PHP properties (`extraData`) are not its wire shape. Change it
+together with `ApiProblem::jsonSerialize()`.
 
 - Use `#[OA\Get]`, `#[OA\Post]`, `#[OA\Put]`, `#[OA\Patch]`, `#[OA\Delete]` with `summary` and `description`.
 - Path parameters are auto-documented from the route, so no `#[OA\Parameter]` is needed for them.
@@ -189,17 +189,33 @@ are not its wire shape. Change them together with `ApiProblem::jsonSerialize()`.
 
 ### Errors
 
-Every domain error is an `ApiException` carrying an RFC 7807 `ApiProblem`:
-`title` (generic, human), `type` (stable SCREAMING_SNAKE code the frontend matches on),
+Every error response, 4xx and 5xx, is an RFC 7807 `ApiProblem` sent as
+`application/problem+json`: `title` (generic, English, for logs and humans reading the
+wire), `type` (stable SCREAMING_SNAKE code the frontend translates and matches on),
 `code` (HTTP status), optional `detail` (specifics for this occurrence, e.g. "only 2
-available") and flat snake_case `extraData`. Rules:
+available") and flat snake_case `extraData`. Domain errors are an `ApiException`
+carrying one. Rules:
 
+- `ApiProblem::toResponse()` is the only place a problem becomes a response:
+  `ApiExceptionListener` and the security handlers (`JsonAuthenticationEntryPoint`,
+  `AuthenticationFailureHandler`, `CsrfDoubleSubmitSubscriber`) all go through it.
+- The status (`code`) is a required constructor argument; pick it with the rules below.
 - "Not found" errors extend `EntityNotFoundException` and only supply title + type.
-- Use `Response::HTTP_*` constants, never bare ints. 404 = missing, 409 = the current
-  state conflicts with a well-formed request (name taken, in use, insufficient stock,
-  not cookable), 422 = a reference in the payload does not resolve.
-- Put per-occurrence text in `detail`, not in `extraData['message']`; the frontend
-  already prefers `detail` for toasts.
+- Use `Response::HTTP_*` constants, never bare ints.
+  - 404 = the resource addressed by the **URL** does not exist (`PRODUCT_NOT_FOUND` for
+    `/products/{uuid}`).
+  - 409 = the current state conflicts with a well-formed request (name taken, in use,
+    insufficient stock, not cookable, product archived).
+  - 422 = a reference in the **payload** does not resolve: `Exception\Reference\Invalid{Product,Category,Location}ReferenceException`
+    (`INVALID_*_REFERENCE`), never the URL's `*_NOT_FOUND`. Validation failures are 422 too.
+- `extraData` keys are snake_case (`usage_count`, `product_name`). `ApiTestTrait::assertErrorResponse`
+  enforces it on every problem the functional suite asserts.
+- Security problems: 401 `UNAUTHENTICATED` (no session), 401 `INVALID_CREDENTIALS` (bad
+  login), 403 `CSRF_TOKEN_INVALID`, 429 `TOO_MANY_LOGIN_ATTEMPTS` (login throttling, with
+  `retry_after_minutes`).
+- Put per-occurrence text in `detail`, not in `extraData['message']`. The frontend shows
+  neither `title` nor `detail` to users: it translates `type` (`errors.<TYPE>` in its locales),
+  so a new `type` needs a translation there and the extra fields it interpolates.
 - Validation failures (`VALIDATION_ERROR`, 422) list `errors: [{property, violation}]` with
   `property` in the **wire** (snake_case) name, not the DTO property; the frontend maps
   it straight onto form fields.

@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types = 1);
+
+namespace App\Exception\Reference;
+
+use App\Exception\ApiException;
+use App\Exception\ApiProblem;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Uid\Uuid;
+
+final class InvalidProductReferenceException extends ApiException
+{
+    public function __construct(Uuid $id)
+    {
+        parent::__construct(new ApiProblem(
+            title: 'Invalid product reference',
+            type: 'INVALID_PRODUCT_REFERENCE',
+            code: Response::HTTP_UNPROCESSABLE_ENTITY,
+            extraData: ['id' => (string) $id]
+        ));
+    }
+}

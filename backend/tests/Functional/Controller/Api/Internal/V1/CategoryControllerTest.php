@@ -147,7 +147,7 @@ class CategoryControllerTest extends WebTestCase
         $response = $this->apiDelete('/categories/' . $category->getId());
         $data = static::assertErrorResponse($response, Response::HTTP_CONFLICT);
         static::assertSame('CATEGORY_IN_USE', $data['type']);
-        static::assertSame(1, $data['usageCount']);
+        static::assertSame(1, $data['usage_count']);
         $this->assertDatabaseHas(Category::class, ['name' => 'Снеки']);
     }
 

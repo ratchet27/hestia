@@ -7,7 +7,7 @@ namespace App\Service;
 use App\Entity\Product;
 use App\Entity\ShoppingListItem;
 use App\Enum\ShoppingListSource;
-use App\Exception\Product\ProductNotFoundException;
+use App\Exception\Reference\InvalidProductReferenceException;
 use App\Exception\ShoppingList\ShoppingListItemNotFoundException;
 use App\Repository\ProductRepository;
 use App\Repository\ShoppingListItemRepository;
@@ -120,7 +120,9 @@ readonly class ShoppingListService
         $product = null;
         if ($request->product_id !== null) {
             $productId = Uuid::fromString($request->product_id);
-            $product = $this->productRepository->find($productId) ?? throw new ProductNotFoundException($productId);
+            $product = $this->productRepository->find($productId) ?? throw new InvalidProductReferenceException(
+                $productId
+            );
         }
 
         // Check for existing item with same product

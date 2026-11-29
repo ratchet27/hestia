@@ -6,7 +6,7 @@ namespace App\Security;
 
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Cookie;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Exception\ApiProblem;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -45,7 +45,13 @@ final class CsrfDoubleSubmitSubscriber implements EventSubscriberInterface
         $header = $request->headers->get(self::HEADER_NAME);
 
         if ($cookie === null || $header === null || !hash_equals($cookie, $header)) {
-            $event->setResponse(new JsonResponse(['message' => 'Invalid CSRF token.'], Response::HTTP_FORBIDDEN));
+            $event->setResponse(
+                new ApiProblem(
+                    title: 'Invalid CSRF token',
+                    type: 'CSRF_TOKEN_INVALID',
+                    code: Response::HTTP_FORBIDDEN
+                )->toResponse()
+            );
         }
     }
 

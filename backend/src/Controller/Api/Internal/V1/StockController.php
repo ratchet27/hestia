@@ -115,14 +115,10 @@ final class StockController extends AbstractController
     #[OA\Post(summary: 'Add stock', description: 'Creates N stock entries (one per unit).')]
     #[OA\RequestBody(required: true, content: new Model(type: AddStockRequest::class))]
     #[DataResponse(AddStockResultResponse::class, 'Entries created', Response::HTTP_CREATED)]
-    #[ProblemResponse(
-        Response::HTTP_BAD_REQUEST,
-        'Malformed or empty JSON body (BAD_REQUEST), or the product is archived (PRODUCT_NOT_ACTIVE)'
-    )]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Product not found (PRODUCT_NOT_FOUND)')]
+    #[ProblemResponse(Response::HTTP_CONFLICT, 'The product is archived (PRODUCT_NOT_ACTIVE)')]
     #[ProblemResponse(
         Response::HTTP_UNPROCESSABLE_ENTITY,
-        'Validation failed (VALIDATION_ERROR), or the location does not exist (INVALID_LOCATION_REFERENCE)'
+        'Validation failed (VALIDATION_ERROR), or the product or location does not exist (INVALID_PRODUCT_REFERENCE, INVALID_LOCATION_REFERENCE)'
     )]
     public function add(#[MapRequestPayload] AddStockRequest $request): JsonResponse
     {
@@ -135,11 +131,10 @@ final class StockController extends AbstractController
     #[OA\Post(summary: 'Consume stock', description: 'Deletes N entries in FIFO order from specified location.')]
     #[OA\RequestBody(required: true, content: new Model(type: ConsumeStockRequest::class))]
     #[DataResponse(ConsumeResultResponse::class, 'Consumption result')]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Product not found (PRODUCT_NOT_FOUND)')]
     #[ProblemResponse(Response::HTTP_CONFLICT, 'Not enough stock at the location (INSUFFICIENT_STOCK)')]
     #[ProblemResponse(
         Response::HTTP_UNPROCESSABLE_ENTITY,
-        'Validation failed (VALIDATION_ERROR), or the location does not exist (INVALID_LOCATION_REFERENCE)'
+        'Validation failed (VALIDATION_ERROR), or the product or location does not exist (INVALID_PRODUCT_REFERENCE, INVALID_LOCATION_REFERENCE)'
     )]
     public function consume(#[MapRequestPayload] ConsumeStockRequest $request): JsonResponse
     {

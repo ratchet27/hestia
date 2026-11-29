@@ -5,13 +5,13 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
-import type { SaveRecipeRequestIngredients } from './saveRecipeRequestIngredients.ts';
+import type { RecipeIngredientPayload } from './recipeIngredientPayload.ts';
 
 export interface SaveRecipeRequest {
   /** @maxLength 255 */
   name: string;
   /** @minItems 1 */
-  ingredients?: SaveRecipeRequestIngredients;
+  ingredients?: RecipeIngredientPayload[];
   /** @nullable */
   instructions?: string | null;
   /**

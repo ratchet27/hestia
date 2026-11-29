@@ -11,7 +11,8 @@ nelmio_api_doc:
                 # The wire shape of App\Exception\ApiProblem::jsonSerialize(). Declared
                 # here rather than derived from the class because the class's
                 # properties (`extraData`) are not what goes on the wire.
-                # Referenced by App\OpenApi\ProblemResponse.
+                # Referenced by App\OpenApi\ProblemResponse; every 4xx/5xx body is one,
+                # including the firewall's 401, the CSRF 403 and the login 429.
                 ApiProblem:
                     description: >-
                         RFC 7807 problem details. Fields specific to one problem type
@@ -46,14 +47,6 @@ nelmio_api_doc:
                                     violation:
                                         type: string
                     additionalProperties: true
-                # Body of the firewall's 401 and the CSRF subscriber's 403 (App\Security).
-                # Not a problem document. Referenced by App\OpenApi\PipelineProblemsDescriber.
-                SecurityError:
-                    type: object
-                    required: [message]
-                    properties:
-                        message:
-                            type: string
     areas:
         path_patterns:
             - ^/api/internal/v1

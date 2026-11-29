@@ -36,14 +36,14 @@ export function SettingsPage(): ReactElement {
   const telegram = useTelegramStatus();
   const sendTest = useSendTelegramTest();
 
-  const onTest = async () => {
-    try {
-      const result = await sendTest.mutateAsync();
-      if (result?.ok) toast.success(t("settings.telegramTestOk"));
-      else toast.error(t("settings.telegramTestFailed"));
-    } catch {
-      toast.error(t("settings.telegramTestFailed"));
-    }
+  // A failed request gets the global toast; a delivered-or-not answer is a 200.
+  const onTest = () => {
+    sendTest.mutate(undefined, {
+      onSuccess: (result) => {
+        if (result.ok) toast.success(t("settings.telegramTestOk"));
+        else toast.error(t("settings.telegramTestFailed"));
+      },
+    });
   };
 
   return (
@@ -102,7 +102,7 @@ export function SettingsPage(): ReactElement {
             items={locations.data ?? []}
             onAdd={(name) => createLocation.mutateAsync(name)}
             onRename={(id, name) => renameLocation.mutateAsync({ id, name })}
-            onDelete={(id) => deleteLocation.mutateAsync(id)}
+            onDelete={(id) => deleteLocation.mutate(id)}
           />
 
           <ManagedList
@@ -110,7 +110,7 @@ export function SettingsPage(): ReactElement {
             items={categories.data ?? []}
             onAdd={(name) => createCategory.mutateAsync(name)}
             onRename={(id, name) => renameCategory.mutateAsync({ id, name })}
-            onDelete={(id) => deleteCategory.mutateAsync(id)}
+            onDelete={(id) => deleteCategory.mutate(id)}
           />
         </div>
       </div>

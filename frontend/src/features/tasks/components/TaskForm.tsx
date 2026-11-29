@@ -6,9 +6,9 @@ import { FormActions } from "../../../components/FormActions";
 
 interface TaskFormProps {
   task?: TaskResponse;
-  onSubmit: (data: TaskFormValues) => Promise<void>;
+  onSubmit: (data: TaskFormValues) => void;
   onCancel: () => void;
-  onDelete?: () => Promise<void>;
+  onDelete?: () => void;
   isSubmitting: boolean;
   isDeleting?: boolean;
 }
@@ -41,8 +41,8 @@ export function TaskForm({
     },
   });
 
-  const onFormSubmit = async (values: TaskFormValues): Promise<void> => {
-    await onSubmit(values);
+  const onFormSubmit = (values: TaskFormValues): void => {
+    onSubmit(values);
   };
 
   return (

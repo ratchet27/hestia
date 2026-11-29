@@ -16,7 +16,7 @@ use Symfony\Component\Uid\Uuid;
 final readonly class ProductResponse
 {
     /**
-     * @param BarcodeResponse[] $barcodes
+     * @param list<BarcodeResponse> $barcodes
      */
     // @mago-ignore lint:excessive-parameter-list
     public function __construct(
@@ -30,8 +30,20 @@ final readonly class ProductResponse
         public bool $active,
         public \DateTimeImmutable $createdAt,
         public ?\DateTimeImmutable $updatedAt,
-        #[Map(transform: MapCollection::class)]
+        // MapCollection keeps the collection's keys, and those have gaps once a
+        // barcode is removed (the JSON then becomes an object); reindex to a list.
+        #[Map(transform: [MapCollection::class, [self::class, 'toList']])]
         public array $barcodes = []
     ) {
+    }
+
+    /**
+     * @param array<array-key, BarcodeResponse> $barcodes
+     *
+     * @return list<BarcodeResponse>
+     */
+    public static function toList(array $barcodes): array
+    {
+        return array_values($barcodes);
     }
 }

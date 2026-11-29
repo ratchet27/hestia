@@ -1,6 +1,7 @@
 import { HttpResponse, http } from "msw";
 import type React from "react";
 import { describe, expect, it } from "vitest";
+import { problem } from "@/test/mocks/problem";
 import { server } from "@/test/mocks/server";
 import { render, screen, waitFor } from "@/test/utils";
 import { useAuth } from "./hooks";
@@ -34,10 +35,7 @@ describe("AuthProvider bootstrap", () => {
   it("treats a 401 from /auth/me as anonymous", async () => {
     server.use(
       http.get("*/api/internal/v1/auth/me", () =>
-        HttpResponse.json(
-          { message: "Authentication required." },
-          { status: 401 },
-        ),
+        problem(401, "UNAUTHENTICATED"),
       ),
     );
     render(<Probe />);

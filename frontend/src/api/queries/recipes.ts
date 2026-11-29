@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type MutationMeta,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type { SaveRecipeRequest } from "../generated/models";
 import {
   getApiRecipesList,
@@ -20,9 +25,11 @@ export function useRecipes() {
   });
 }
 
-export function useCreateRecipe() {
+/** Pass `{ handlesError: true }` when the caller reports this mutation's errors itself. */
+export function useCreateRecipe(meta?: MutationMeta) {
   const queryClient = useQueryClient();
   return useMutation({
+    meta,
     mutationFn: async (data: SaveRecipeRequest) => {
       return unwrap(await postApiRecipesCreate(data));
     },
@@ -32,9 +39,11 @@ export function useCreateRecipe() {
   });
 }
 
-export function useUpdateRecipe() {
+/** Pass `{ handlesError: true }` when the caller reports this mutation's errors itself. */
+export function useUpdateRecipe(meta?: MutationMeta) {
   const queryClient = useQueryClient();
   return useMutation({
+    meta,
     mutationFn: async ({
       id,
       data,

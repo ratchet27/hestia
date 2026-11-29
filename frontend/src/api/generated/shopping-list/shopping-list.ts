@@ -13,7 +13,6 @@ import type {
   PatchApiShoppingListUpdate200,
   PostApiShoppingListClearCompleted200,
   PostApiShoppingListCreate201,
-  SecurityError,
   UpdateShoppingItemRequest
 } from '../models';
 
@@ -25,7 +24,7 @@ export type getApiShoppingListListResponse200 = {
 }
 
 export type getApiShoppingListListResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -73,18 +72,13 @@ export type postApiShoppingListCreateResponse400 = {
 }
 
 export type postApiShoppingListCreateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiShoppingListCreateResponse403 = {
-  data: SecurityError
-  status: 403
-}
-
-export type postApiShoppingListCreateResponse404 = {
   data: ApiProblem
-  status: 404
+  status: 403
 }
 
 export type postApiShoppingListCreateResponse422 = {
@@ -95,7 +89,7 @@ export type postApiShoppingListCreateResponse422 = {
 export type postApiShoppingListCreateResponseSuccess = (postApiShoppingListCreateResponse201) & {
   headers: Headers;
 };
-export type postApiShoppingListCreateResponseError = (postApiShoppingListCreateResponse400 | postApiShoppingListCreateResponse401 | postApiShoppingListCreateResponse403 | postApiShoppingListCreateResponse404 | postApiShoppingListCreateResponse422) & {
+export type postApiShoppingListCreateResponseError = (postApiShoppingListCreateResponse400 | postApiShoppingListCreateResponse401 | postApiShoppingListCreateResponse403 | postApiShoppingListCreateResponse422) & {
   headers: Headers;
 };
 
@@ -131,7 +125,7 @@ export type getApiShoppingListShowResponse200 = {
 }
 
 export type getApiShoppingListShowResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -179,12 +173,12 @@ export type deleteApiShoppingListDeleteResponse204 = {
 }
 
 export type deleteApiShoppingListDeleteResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type deleteApiShoppingListDeleteResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -237,12 +231,12 @@ export type patchApiShoppingListUpdateResponse400 = {
 }
 
 export type patchApiShoppingListUpdateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type patchApiShoppingListUpdateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -296,12 +290,12 @@ export type postApiShoppingListClearCompletedResponse200 = {
 }
 
 export type postApiShoppingListClearCompletedResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiShoppingListClearCompletedResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 

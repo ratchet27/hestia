@@ -187,8 +187,15 @@ describe("RecipeForm", () => {
     );
     await user.click(screen.getByRole("button", { name: /сохранить/i }));
 
-    // The backend `errors[].property` is normalized to the source_url field error.
-    await screen.findByText(/сервер отклонил ссылку/i);
+    // The backend `errors[].property` lands on the source_url field, translated,
+    // and the mapped 422 produces no toast.
+    await screen.findByText("Недопустимое значение");
+    expect(
+      screen.queryByText(/сервер отклонил ссылку/i),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Проверьте введённые данные."),
+    ).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
 });

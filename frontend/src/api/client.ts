@@ -1,35 +1,40 @@
-import type { ApiProblem, SecurityError } from "./generated/models";
+import type { ApiProblem, ApiProblemErrorsItem } from "./generated/models";
 
 // Empty by default: the API is same-origin. In dev the Vite proxy forwards /api
 // to the backend; in prod Caddy serves the SPA and the API from one host.
 // Set VITE_API_BASE_URL only when the API lives elsewhere.
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
 
+/**
+ * A failed request. `problem` is the backend's RFC 7807 body (every error the
+ * API sends is one; see backend/AGENTS.md "Errors"), empty when there was no
+ * JSON body. Feature code matches on `type`, never on `title`/`detail`, which
+ * are English and not shown to users (see `errorMessage` in ./errors).
+ */
 export class ApiError extends Error {
+  readonly problem: Partial<ApiProblem>;
+
   constructor(
-    public status: number,
-    message: string,
-    public violations?: Array<{ propertyPath: string; message: string }>,
-    public productName?: string,
+    readonly status: number,
+    problem: Partial<ApiProblem> = {},
   ) {
-    super(message);
+    super(problem.title ?? `Request failed with ${status}`);
     this.name = "ApiError";
+    this.problem = problem;
   }
 
-  get isUnauthorized(): boolean {
-    return this.status === 401;
+  /** The backend's stable SCREAMING_SNAKE code, e.g. "PRODUCT_NOT_FOUND". */
+  get type(): string | undefined {
+    return this.problem.type;
   }
 
-  get isConflict(): boolean {
-    return this.status === 409;
+  get detail(): string | undefined {
+    return this.problem.detail;
   }
 
-  get isValidationError(): boolean {
-    return this.status === 422;
-  }
-
-  get isNotFound(): boolean {
-    return this.status === 404;
+  /** VALIDATION_ERROR's violations; `property` is the wire (snake_case) field name. */
+  get errors(): ApiProblemErrorsItem[] {
+    return this.problem.errors ?? [];
   }
 }
 
@@ -77,7 +82,7 @@ export async function apiFetch<T>(
   } catch {
     // Response body is not JSON
     if (!response.ok) {
-      throw new ApiError(response.status, "Request failed");
+      throw new ApiError(response.status);
     }
     return {
       data: undefined,
@@ -98,26 +103,7 @@ export async function apiFetch<T>(
       window.location.assign("/login");
     }
 
-    // An ApiProblem, except the firewall's 401 and the CSRF 403 (SecurityError).
-    const errorData = data as Partial<ApiProblem> & Partial<SecurityError>;
-    // Validation problems carry `errors: [{property, violation}]`; normalize to
-    // the `violations: [{propertyPath, message}]` shape the UI consumes.
-    const violations = errorData.errors?.map((e) => ({
-      propertyPath: e.property,
-      message: e.violation,
-    }));
-    throw new ApiError(
-      response.status,
-      errorData.detail ||
-        errorData.message ||
-        errorData.title ||
-        "Request failed",
-      violations,
-      // BARCODE_ALREADY_EXISTS names the product that owns the barcode.
-      typeof errorData.productName === "string"
-        ? errorData.productName
-        : undefined,
-    );
+    throw new ApiError(response.status, data as Partial<ApiProblem>);
   }
 
   // Wrap successful response as Orval expects: { data, status, headers }

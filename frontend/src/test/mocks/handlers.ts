@@ -1,12 +1,11 @@
 import { HttpResponse, http } from "msw";
 import { createStockEntry, wrapResponse } from "./data";
+import { problem } from "./problem";
 
 // Default success handlers: every GET a page issues on mount answers with an
 // empty (or minimal) list, so a test only overrides what it asserts on.
 export const handlers = [
-  http.get("*/api/internal/v1/auth/me", () =>
-    HttpResponse.json({ message: "Authentication required." }, { status: 401 }),
-  ),
+  http.get("*/api/internal/v1/auth/me", () => problem(401, "UNAUTHENTICATED")),
   http.get("*/api/internal/v1/recipes", () =>
     HttpResponse.json({ data: [], meta: {} }),
   ),

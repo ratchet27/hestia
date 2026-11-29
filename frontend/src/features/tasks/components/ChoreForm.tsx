@@ -9,9 +9,9 @@ import { FormActions } from "../../../components/FormActions";
 
 interface ChoreFormProps {
   chore?: ChoreResponse;
-  onSubmit: (data: ChoreFormValues) => Promise<void>;
+  onSubmit: (data: ChoreFormValues) => void;
   onCancel: () => void;
-  onDelete?: () => Promise<void>;
+  onDelete?: () => void;
   isSubmitting: boolean;
   isDeleting?: boolean;
 }
@@ -49,8 +49,8 @@ export function ChoreForm({
 
   const scheduleType = useWatch({ control, name: "schedule_type" });
 
-  const onFormSubmit = async (values: ChoreFormValues): Promise<void> => {
-    await onSubmit(values);
+  const onFormSubmit = (values: ChoreFormValues): void => {
+    onSubmit(values);
   };
 
   return (

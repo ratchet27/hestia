@@ -12,8 +12,7 @@ import type {
   PostApiChoresCreate201,
   PostApiChoresDone200,
   PutApiChoresUpdate200,
-  SaveChoreRequest,
-  SecurityError
+  SaveChoreRequest
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -24,7 +23,7 @@ export type getApiChoresListResponse200 = {
 }
 
 export type getApiChoresListResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -72,12 +71,12 @@ export type postApiChoresCreateResponse400 = {
 }
 
 export type postApiChoresCreateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiChoresCreateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -125,7 +124,7 @@ export type getApiChoresShowResponse200 = {
 }
 
 export type getApiChoresShowResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -178,12 +177,12 @@ export type putApiChoresUpdateResponse400 = {
 }
 
 export type putApiChoresUpdateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type putApiChoresUpdateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -237,12 +236,12 @@ export type deleteApiChoresDeleteResponse204 = {
 }
 
 export type deleteApiChoresDeleteResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type deleteApiChoresDeleteResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -290,12 +289,12 @@ export type postApiChoresDoneResponse200 = {
 }
 
 export type postApiChoresDoneResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiChoresDoneResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
