@@ -21,7 +21,9 @@ interface ButtonProps extends ComponentPropsWithRef<"button"> {
 
 const variantClass: Record<ButtonVariant, string> = {
   primary: "bg-brand text-white hover:bg-brand-strong",
-  secondary: "border border-line hover:bg-surface-muted",
+  // Filled, not transparent: on a muted panel (e.g. a card footer) a transparent
+  // button would hover to the panel's own colour and show no feedback.
+  secondary: "border border-line bg-surface hover:bg-surface-muted",
   dark: "bg-ink text-white hover:bg-ink-soft",
   success: "bg-success text-white hover:bg-success-strong",
   danger: "bg-danger text-white hover:bg-danger-strong",
