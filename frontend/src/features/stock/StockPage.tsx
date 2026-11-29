@@ -6,7 +6,8 @@ import type {
   ProductResponse,
   StockEntryResponse,
 } from "../../api/generated/models";
-import { useLocations, useProducts } from "../../api/queries";
+import { useLocations } from "../../api/queries/locations";
+import { useProducts } from "../../api/queries/products";
 import {
   useAddStock,
   useConsumeStock,
@@ -45,7 +46,7 @@ export function StockPage(): ReactElement {
   const { data: products = [] } = useProducts();
   const { data: allEntries = [], isLoading: entriesLoading } =
     useStockEntries();
-  const { data: expiringItems = [] } = useExpiringStock(7);
+  const { data: expiringItems = [] } = useExpiringStock();
 
   const addStock = useAddStock();
   const consumeStock = useConsumeStock();

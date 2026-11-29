@@ -6,13 +6,11 @@ import {
   useDeleteShoppingItem,
   useShoppingList,
   useUpdateShoppingItem,
-} from "@/api/queries";
+} from "@/api/queries/shoppingList";
 import { PageHeader } from "@/components/PageHeader";
-import {
-  EditItemModal,
-  ProductSearchInput,
-  ShoppingListItem,
-} from "./components";
+import { EditItemModal } from "./components/EditItemModal";
+import { ProductSearchInput } from "./components/ProductSearchInput";
+import { ShoppingListItem } from "./components/ShoppingListItem";
 
 export function ShoppingPage(): ReactElement {
   const { t } = useTranslation();

@@ -18,6 +18,8 @@ import {
 } from "../../api/queries/tasks";
 import { Modal } from "../../components/Modal";
 import { PageHeader } from "../../components/PageHeader";
+import { QueryState } from "../../components/QueryState";
+import { Button } from "../../components/ui/Button";
 import { ChoreCard } from "./components/ChoreCard";
 import { ChoreForm, type ChoreFormValues } from "./components/ChoreForm";
 import { TaskCard } from "./components/TaskCard";
@@ -29,6 +31,66 @@ type Editor =
   | { type: "none" }
   | { type: "task"; task?: TaskResponse }
   | { type: "chore"; chore?: ChoreResponse };
+
+function ColumnHeader({
+  title,
+  addLabel,
+  createTitle,
+  onAdd,
+}: {
+  title: string;
+  addLabel: string;
+  createTitle: string;
+  onAdd: () => void;
+}): ReactElement {
+  return (
+    <div className="flex items-center justify-between mb-4">
+      <h3 className="text-xl font-semibold text-stone-800">{title}</h3>
+      <Button variant="link" onClick={onAdd} aria-label={createTitle}>
+        + {addLabel}
+      </Button>
+    </div>
+  );
+}
+
+// An "overdue" group and the rest. The rest only gets a sub-heading when there
+// is an overdue group above it to tell it apart from.
+function CardGroups<T extends { id: string }>({
+  overdue,
+  rest,
+  overdueLabel,
+  restLabel,
+  renderItem,
+}: {
+  overdue: T[];
+  rest: T[];
+  overdueLabel: string;
+  restLabel: string;
+  renderItem: (item: T) => ReactElement;
+}): ReactElement {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-4">
+      {overdue.length > 0 && (
+        <div className="space-y-3">
+          <h4 className="text-sm font-medium text-red-600">{overdueLabel}</h4>
+          {overdue.map(renderItem)}
+        </div>
+      )}
+      {rest.length > 0 && (
+        <div className="space-y-3">
+          {overdue.length > 0 && (
+            <h4 className="text-sm font-medium text-stone-500">{restLabel}</h4>
+          )}
+          {rest.map(renderItem)}
+        </div>
+      )}
+      {overdue.length === 0 && rest.length === 0 && (
+        <p className="text-stone-500 text-sm">{t("common.noItems")}</p>
+      )}
+    </div>
+  );
+}
 
 export function TasksPage(): ReactElement {
   const { t } = useTranslation();
@@ -156,154 +218,81 @@ export function TasksPage(): ReactElement {
   const openChore = (chore?: ChoreResponse) =>
     setEditor({ type: "chore", chore });
 
-  // The header is rendered once; only the body below it changes with state.
-  let body: ReactElement;
-  if (isLoading) {
-    body = <div className="text-stone-500">{t("common.loading")}</div>;
-  } else if (isError) {
-    body = (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
-        {t("tasks.errors.loadFailed")}
-      </div>
-    );
-  } else {
-    body = (
-      <div className="grid grid-cols-2 gap-6">
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-semibold text-stone-800">
-              {t("tasks.chores.title")}
-            </h3>
-            <button
-              type="button"
-              onClick={() => openChore()}
-              aria-label={t("tasks.chores.form.createTitle")}
-              className="text-sm text-amber-600 hover:underline"
-            >
-              + {t("tasks.chores.add")}
-            </button>
-          </div>
-          <div className="space-y-4">
-            {choreGroups.overdue.length > 0 && (
-              <div className="space-y-3">
-                <h4 className="text-sm font-medium text-red-600">
-                  {t("tasks.chores.sections.overdue")}
-                </h4>
-                {choreGroups.overdue.map((chore) => (
-                  <ChoreCard
-                    key={chore.id}
-                    chore={chore}
-                    onMarkDone={handleMarkChoreDone}
-                    onClick={openChore}
-                  />
-                ))}
-              </div>
-            )}
-            {choreGroups.upcoming.length > 0 && (
-              <div className="space-y-3">
-                {choreGroups.overdue.length > 0 && (
-                  <h4 className="text-sm font-medium text-stone-500">
-                    {t("tasks.chores.sections.upcoming")}
-                  </h4>
-                )}
-                {choreGroups.upcoming.map((chore) => (
-                  <ChoreCard
-                    key={chore.id}
-                    chore={chore}
-                    onMarkDone={handleMarkChoreDone}
-                    onClick={openChore}
-                  />
-                ))}
-              </div>
-            )}
-            {choreGroups.overdue.length === 0 &&
-              choreGroups.upcoming.length === 0 && (
-                <p className="text-stone-500 text-sm">{t("common.noItems")}</p>
-              )}
-          </div>
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-semibold text-stone-800">
-              {t("tasks.items.title")}
-            </h3>
-            <button
-              type="button"
-              onClick={() => openTask()}
-              aria-label={t("tasks.items.form.createTitle")}
-              className="text-sm text-amber-600 hover:underline"
-            >
-              + {t("tasks.items.add")}
-            </button>
-          </div>
-
-          <div className="space-y-4">
-            {taskGroups.overdue.length > 0 && (
-              <div className="space-y-3">
-                <h4 className="text-sm font-medium text-red-600">
-                  {t("tasks.items.sections.overdue")}
-                </h4>
-                {taskGroups.overdue.map((task) => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    onToggleDone={handleToggleTaskDone}
-                    onClick={openTask}
-                  />
-                ))}
-              </div>
-            )}
-            {taskGroups.active.length > 0 && (
-              <div className="space-y-3">
-                {taskGroups.overdue.length > 0 && (
-                  <h4 className="text-sm font-medium text-stone-500">
-                    {t("tasks.items.sections.active")}
-                  </h4>
-                )}
-                {taskGroups.active.map((task) => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    onToggleDone={handleToggleTaskDone}
-                    onClick={openTask}
-                  />
-                ))}
-              </div>
-            )}
-            {taskGroups.overdue.length === 0 &&
-              taskGroups.active.length === 0 && (
-                <p className="text-stone-500 text-sm">{t("common.noItems")}</p>
-              )}
-          </div>
-
-          {completedTasks.length > 0 && (
-            <div className="mt-6">
-              <h4 className="text-sm font-medium text-stone-500 mb-3">
-                {t("tasks.items.completed")}
-              </h4>
-              <div className="space-y-2 opacity-60">
-                {completedTasks.map((task) => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    onToggleDone={handleToggleTaskDone}
-                    onClick={openTask}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="p-8">
       <PageHeader title={t("tasks.title")} subtitle={t("tasks.subtitle")} />
 
-      {body}
+      <QueryState
+        isLoading={isLoading}
+        isError={isError}
+        errorMessage={t("tasks.errors.loadFailed")}
+      >
+        <div className="grid grid-cols-2 gap-6">
+          <div>
+            <ColumnHeader
+              title={t("tasks.chores.title")}
+              addLabel={t("tasks.chores.add")}
+              createTitle={t("tasks.chores.form.createTitle")}
+              onAdd={() => openChore()}
+            />
+            <CardGroups
+              overdue={choreGroups.overdue}
+              rest={choreGroups.upcoming}
+              overdueLabel={t("tasks.chores.sections.overdue")}
+              restLabel={t("tasks.chores.sections.upcoming")}
+              renderItem={(chore) => (
+                <ChoreCard
+                  key={chore.id}
+                  chore={chore}
+                  onMarkDone={handleMarkChoreDone}
+                  onClick={openChore}
+                />
+              )}
+            />
+          </div>
+
+          <div>
+            <ColumnHeader
+              title={t("tasks.items.title")}
+              addLabel={t("tasks.items.add")}
+              createTitle={t("tasks.items.form.createTitle")}
+              onAdd={() => openTask()}
+            />
+            <CardGroups
+              overdue={taskGroups.overdue}
+              rest={taskGroups.active}
+              overdueLabel={t("tasks.items.sections.overdue")}
+              restLabel={t("tasks.items.sections.active")}
+              renderItem={(task) => (
+                <TaskCard
+                  key={task.id}
+                  task={task}
+                  onToggleDone={handleToggleTaskDone}
+                  onClick={openTask}
+                />
+              )}
+            />
+
+            {completedTasks.length > 0 && (
+              <div className="mt-6">
+                <h4 className="text-sm font-medium text-stone-500 mb-3">
+                  {t("tasks.items.completed")}
+                </h4>
+                <div className="space-y-2 opacity-60">
+                  {completedTasks.map((task) => (
+                    <TaskCard
+                      key={task.id}
+                      task={task}
+                      onToggleDone={handleToggleTaskDone}
+                      onClick={openTask}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </QueryState>
 
       {editor.type === "task" && (
         <Modal

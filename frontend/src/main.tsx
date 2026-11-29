@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { Toaster } from "react-hot-toast";
 import { BrowserRouter } from "react-router-dom";
 import { queryClient } from "./api/queryClient";
-import { AuthProvider } from "./data/context";
+import { AuthProvider } from "./auth/context";
 import "./i18n";
 import "./index.css";
 import App from "./App";

@@ -8,6 +8,7 @@ import {
   createStockLevel,
   wrapResponse,
 } from "@/test/mocks/data";
+import { problem } from "@/test/mocks/problem";
 import { server } from "@/test/mocks/server";
 import { render, screen } from "@/test/utils";
 import { DashboardPage } from "./DashboardPage";
@@ -208,5 +209,41 @@ describe("DashboardPage", () => {
     expect(await screen.findByText("Нет активных задач")).toBeInTheDocument();
     expect(await screen.findByText("На сегодня дел нет!")).toBeInTheDocument();
     expect(requestedDays).toBeNull();
+  });
+  it("shows placeholders, not zeros or 'all good', until the data arrives", async () => {
+    const never = http.get("*/api/internal/v1/*", () => new Promise(() => {}));
+    server.use(never);
+
+    render(<DashboardPage />);
+
+    // 4 stat tiles + 4 panels are still loading.
+    expect(screen.getAllByRole("status")).toHaveLength(8);
+    expect(screen.queryByText("0")).not.toBeInTheDocument();
+    expect(screen.queryByText("Всё в порядке!")).not.toBeInTheDocument();
+    expect(screen.queryByText("На сегодня дел нет!")).not.toBeInTheDocument();
+  });
+
+  it("shows an error state, not zeros, for what failed, with no toast", async () => {
+    setupMocks({ stockEntries: [createStockEntry(), createStockEntry()] });
+    server.use(
+      http.get("*/api/internal/v1/stocks/expiring", () =>
+        problem(500, "INTERNAL_ERROR"),
+      ),
+    );
+
+    render(<DashboardPage />);
+
+    // The expiring stat tile and its panel fail; the stock tile still loads.
+    expect(await screen.findByText("2")).toBeInTheDocument();
+    const failed = await screen.findAllByText(
+      "Не удалось загрузить данные. Проверьте подключение к серверу.",
+    );
+    expect(failed).toHaveLength(1);
+    expect(screen.getByText("–")).toBeInTheDocument();
+    expect(screen.queryByText("Всё в порядке!")).not.toBeInTheDocument();
+    // The error box is the one reaction: the global toast stays out.
+    expect(
+      screen.queryByText("Что-то пошло не так. Попробуйте ещё раз."),
+    ).not.toBeInTheDocument();
   });
 });

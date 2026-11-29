@@ -2,8 +2,9 @@ import { type FormEvent, type ReactElement, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
 import { errorMessage } from "../../api/errors";
+import { useAuth } from "../../auth/hooks";
 import { Button } from "../../components/ui/Button";
-import { useAuth } from "../../data/hooks";
+import { paths } from "../../paths";
 
 export function LoginPage(): ReactElement {
   const { t } = useTranslation();
@@ -14,7 +15,7 @@ export function LoginPage(): ReactElement {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={paths.home} replace />;
   }
 
   const handleSubmit = async (e: FormEvent): Promise<void> => {

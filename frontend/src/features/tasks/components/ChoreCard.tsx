@@ -4,6 +4,7 @@ import type {
   ChoreResponse,
   ScheduleType,
 } from "../../../api/generated/models";
+import { Button } from "../../../components/ui/Button";
 
 interface ChoreCardProps {
   chore: ChoreResponse;
@@ -52,7 +53,7 @@ export function ChoreCard({
   );
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: card wraps an action button; a real <button> would nest interactive elements
+    // biome-ignore lint/a11y/useSemanticElements: card wraps an action button; a real button element would nest interactive elements
     <div
       role="button"
       tabIndex={0}
@@ -81,16 +82,17 @@ export function ChoreCard({
             <p className="text-xs text-stone-400 mt-1">{chore.assignee}</p>
           )}
         </div>
-        <button
-          type="button"
+        <Button
+          variant="success"
+          size="sm"
           onClick={(e) => {
             e.stopPropagation();
             onMarkDone(chore.id);
           }}
-          className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-sm shrink-0 ml-3"
+          className="shrink-0 ml-3"
         >
           {t("tasks.chores.done")}
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryMeta,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type {
   AddShoppingItemRequest,
   ShoppingItemResponse,
@@ -14,8 +19,10 @@ import { invalidateAfter } from "./invalidation";
 import { queryKeys } from "./keys";
 import { unwrap } from "./unwrap";
 
-export function useShoppingList() {
+/** Pass `{ handlesError: true }` when the caller renders this query's error itself. */
+export function useShoppingList(meta?: QueryMeta) {
   return useQuery({
+    meta,
     queryKey: queryKeys.shoppingList.list(),
     queryFn: async () => {
       return unwrap(await getApiShoppingListList());

@@ -1,55 +1,27 @@
 import type { ReactElement } from "react";
-import { useTranslation } from "react-i18next";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
+import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { Layout } from "./components/Layout";
-import { useAuth } from "./data/hooks";
+import { NotFoundPage } from "./components/NotFoundPage";
 import { LoginPage } from "./features/auth/LoginPage";
-import { DashboardPage } from "./features/dashboard/DashboardPage";
-import { ProductsPage } from "./features/products/ProductsPage";
-import { RecipesPage } from "./features/recipes/RecipesPage";
-import { SettingsPage } from "./features/settings/SettingsPage";
-import { ShoppingPage } from "./features/shopping/ShoppingPage";
-import { StockPage } from "./features/stock/StockPage";
-import { TasksPage } from "./features/tasks/TasksPage";
-
-function ProtectedRoute({
-  children,
-}: {
-  children: ReactElement;
-}): ReactElement {
-  const { t } = useTranslation();
-  const { user, isLoading } = useAuth();
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-stone-900 flex items-center justify-center text-stone-400">
-        {t("common.loading")}
-      </div>
-    );
-  }
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-  return children;
-}
+import { paths } from "./paths";
+import { sections } from "./routes";
 
 export default function App(): ReactElement {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route path={paths.login} element={<LoginPage />} />
       <Route
         element={
           <ProtectedRoute>
-            <Layout />
+            <Layout navItems={sections} />
           </ProtectedRoute>
         }
       >
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/stock" element={<StockPage />} />
-        <Route path="/products" element={<ProductsPage />} />
-        <Route path="/shopping" element={<ShoppingPage />} />
-        <Route path="/recipes" element={<RecipesPage />} />
-        <Route path="/tasks" element={<TasksPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
+        {sections.map(({ path, page: Page }) => (
+          <Route key={path} path={path} element={<Page />} />
+        ))}
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

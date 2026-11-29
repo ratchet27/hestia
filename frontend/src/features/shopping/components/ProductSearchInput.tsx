@@ -7,7 +7,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import type { ProductResponse } from "@/api/generated/models";
-import { useProducts } from "@/api/queries";
+import { useProducts } from "@/api/queries/products";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/controls";
 

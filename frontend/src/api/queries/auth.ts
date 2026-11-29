@@ -7,7 +7,7 @@ import {
 import type { UserResponse } from "../generated/models";
 import { unwrap } from "./unwrap";
 
-// Thin wrappers for `AuthProvider` (src/data/context.tsx), which owns the
+// Thin wrappers for `AuthProvider` (src/auth/context.tsx), which owns the
 // session query and decides how each failure is treated.
 
 export async function fetchCurrentUser(): Promise<UserResponse> {

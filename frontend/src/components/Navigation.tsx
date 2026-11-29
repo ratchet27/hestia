@@ -1,20 +1,22 @@
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router-dom";
-import { Icons } from "./Icons";
 import { UserProfile } from "./UserProfile";
 
-const navItems = [
-  { path: "/", labelKey: "nav.home", icon: Icons.Dashboard },
-  { path: "/stock", labelKey: "nav.stock", icon: Icons.Stock },
-  { path: "/products", labelKey: "nav.products", icon: Icons.Products },
-  { path: "/shopping", labelKey: "nav.shopping", icon: Icons.Shopping },
-  { path: "/recipes", labelKey: "nav.recipes", icon: Icons.Recipes },
-  { path: "/tasks", labelKey: "nav.tasks", icon: Icons.Tasks },
-  { path: "/settings", labelKey: "nav.settings", icon: Icons.Settings },
-];
+export interface NavItem {
+  path: string;
+  /** i18n key of the label. */
+  labelKey: string;
+  icon: () => ReactElement;
+}
 
-export function Navigation(): ReactElement {
+interface NavigationProps {
+  // Passed in by `App` from the route table: this folder must not import
+  // `routes.tsx`, which imports every feature page.
+  items: readonly NavItem[];
+}
+
+export function Navigation({ items }: NavigationProps): ReactElement {
   const { t } = useTranslation();
 
   return (
@@ -26,7 +28,7 @@ export function Navigation(): ReactElement {
         <p className="text-xs text-stone-500 mt-1">{t("nav.tagline")}</p>
       </div>
       <div className="flex-1 py-4">
-        {navItems.map((item) => {
+        {items.map((item) => {
           const Icon = item.icon;
           return (
             <NavLink

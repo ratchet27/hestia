@@ -6,17 +6,18 @@ import type {
   ProductResponse,
   SaveProductRequest,
 } from "../../api/generated/models";
+import { useCategories } from "../../api/queries/categories";
+import { useLocations } from "../../api/queries/locations";
 import {
-  useCategories,
   useCreateProduct,
-  useLocations,
   useProducts,
   useUpdateProduct,
-} from "../../api/queries";
+} from "../../api/queries/products";
 import { Icons } from "../../components/Icons";
 import { Modal } from "../../components/Modal";
 import { PageHeader } from "../../components/PageHeader";
 import { ProductsGridSkeleton } from "../../components/ProductSkeleton";
+import { QueryState } from "../../components/QueryState";
 import { Button } from "../../components/ui/Button";
 import { SearchInput, Select } from "../../components/ui/controls";
 import { ProductForm } from "./ProductForm";
@@ -84,102 +85,86 @@ export function ProductsPage(): ReactElement {
     setEditingProduct(null);
   };
 
-  // The header is rendered once; only the body below it changes with state.
-  let body: ReactElement;
-  if (productsLoading) {
-    body = <ProductsGridSkeleton count={9} />;
-  } else if (productsError) {
-    body = (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
-        {t("products.loadFailed")}
-      </div>
-    );
-  } else {
-    body = (
-      <>
-        <div className="flex gap-4 mb-6">
-          <SearchInput
-            placeholder={t("products.searchPlaceholder")}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="flex-1"
-          />
-          <div>
-            <Select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-            >
-              <option value="all">{t("products.allCategories")}</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </Select>
-          </div>
+  const loaded = (
+    <>
+      <div className="flex gap-4 mb-6">
+        <SearchInput
+          placeholder={t("products.searchPlaceholder")}
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="flex-1"
+        />
+        <div>
+          <Select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+          >
+            <option value="all">{t("products.allCategories")}</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+          </Select>
         </div>
+      </div>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
-          {products.map((product: ProductResponse) => (
-            <button
-              type="button"
-              key={product.id}
-              className="bg-white rounded-xl p-4 pb-5 shadow-sm border border-stone-200 border-l-4 hover:border-amber-400 hover:border-l-4 transition-colors cursor-pointer text-left flex flex-col"
-              style={{
-                borderLeftColor: getCategoryColor(product.category.name),
-              }}
-              onClick={() => setEditingProduct(product)}
-            >
-              <div className="flex justify-between items-start">
-                <span className="px-2 py-1 bg-stone-100 rounded text-xs text-stone-600">
-                  {product.category.name}
-                </span>
-                <span
-                  className={`text-sm ${product.active ? "text-green-600" : "text-stone-400"}`}
-                >
-                  {product.active
-                    ? t("products.active")
-                    : t("products.archived")}
-                </span>
-              </div>
-              <h3 className="font-semibold text-stone-800 mt-3">
-                {product.name}
-              </h3>
-              <div className="space-y-1 text-sm text-stone-500 mt-2">
-                {firstBarcode(product) && (
-                  <p>
-                    {t("products.barcode", { code: firstBarcode(product) })}
-                  </p>
-                )}
-                <p>{t("products.unit", { unit: product.unit })}</p>
-                {product.default_expiry_days && (
-                  <p>
-                    {t("products.expiryDays", {
-                      days: product.default_expiry_days,
-                    })}
-                  </p>
-                )}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
+        {products.map((product: ProductResponse) => (
+          <button
+            type="button"
+            key={product.id}
+            className="bg-white rounded-xl p-4 pb-5 shadow-sm border border-stone-200 border-l-4 hover:border-amber-400 hover:border-l-4 transition-colors cursor-pointer text-left flex flex-col"
+            style={{
+              borderLeftColor: getCategoryColor(product.category.name),
+            }}
+            onClick={() => setEditingProduct(product)}
+          >
+            <div className="flex justify-between items-start">
+              <span className="px-2 py-1 bg-stone-100 rounded text-xs text-stone-600">
+                {product.category.name}
+              </span>
+              <span
+                className={`text-sm ${product.active ? "text-green-600" : "text-stone-400"}`}
+              >
+                {product.active ? t("products.active") : t("products.archived")}
+              </span>
+            </div>
+            <h3 className="font-semibold text-stone-800 mt-3">
+              {product.name}
+            </h3>
+            <div className="space-y-1 text-sm text-stone-500 mt-2">
+              {firstBarcode(product) && (
+                <p>{t("products.barcode", { code: firstBarcode(product) })}</p>
+              )}
+              <p>{t("products.unit", { unit: product.unit })}</p>
+              {product.default_expiry_days && (
                 <p>
-                  {t("products.location", {
-                    name: product.default_location.name,
+                  {t("products.expiryDays", {
+                    days: product.default_expiry_days,
                   })}
                 </p>
-                {product.min_stock > 0 && (
-                  <p>{t("products.minStock", { count: product.min_stock })}</p>
-                )}
-              </div>
-            </button>
-          ))}
-        </div>
+              )}
+              <p>
+                {t("products.location", {
+                  name: product.default_location.name,
+                })}
+              </p>
+              {product.min_stock > 0 && (
+                <p>{t("products.minStock", { count: product.min_stock })}</p>
+              )}
+            </div>
+          </button>
+        ))}
+      </div>
 
-        {products.length === 0 && (
-          <div className="text-center py-12 text-stone-500">
-            {t("products.noneFound")}
-          </div>
-        )}
-      </>
-    );
-  }
+      {products.length === 0 && (
+        <div className="text-center py-12 text-stone-500">
+          {t("products.noneFound")}
+        </div>
+      )}
+    </>
+  );
 
   return (
     <div className="p-8">
@@ -194,7 +179,14 @@ export function ProductsPage(): ReactElement {
         }
       />
 
-      {body}
+      <QueryState
+        isLoading={productsLoading}
+        isError={productsError}
+        loading={<ProductsGridSkeleton count={9} />}
+        errorMessage={t("products.loadFailed")}
+      >
+        {loaded}
+      </QueryState>
 
       {showAddModal && (
         <Modal
