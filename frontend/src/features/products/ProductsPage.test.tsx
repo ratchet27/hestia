@@ -6,6 +6,7 @@ import {
   createProductResponse,
   wrapResponse,
 } from "@/test/mocks/data";
+import { problem } from "@/test/mocks/problem";
 import { server } from "@/test/mocks/server";
 import { render, screen, waitFor } from "@/test/utils";
 import { ProductsPage } from "./ProductsPage";
@@ -82,7 +83,7 @@ describe("ProductsPage", () => {
     setupMocks();
     server.use(
       http.get("*/api/internal/v1/products", () =>
-        HttpResponse.json({ error: "Server error" }, { status: 500 }),
+        problem(500, "INTERNAL_SERVER_ERROR"),
       ),
     );
 
@@ -145,6 +146,33 @@ describe("ProductsPage", () => {
 
     // Modal should open - check for the form inside the modal
     expect(screen.getByLabelText(/Название/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Создать/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows exactly one toast when saving a product hits a 409", async () => {
+    setupMocks();
+    server.use(
+      http.post("*/api/internal/v1/products", () =>
+        problem(409, "BARCODE_ALREADY_EXISTS", {
+          barcode: "4600000000001",
+          product_name: "Кефир",
+        }),
+      ),
+    );
+    const { user } = render(<ProductsPage />);
+    await screen.findByText("Молоко");
+
+    await user.click(screen.getByRole("button", { name: /Новый товар/i }));
+    await user.type(screen.getByLabelText(/Название/i), "Ряженка");
+    await user.click(screen.getByRole("button", { name: /Создать/i }));
+
+    const message = "Штрихкод 4600000000001 уже привязан к «Кефир»";
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    // The form owns this mutation's errors; the global handler stays out.
+    expect(screen.getAllByText(message)).toHaveLength(1);
+    // The modal stays open for a retry.
     expect(
       screen.getByRole("button", { name: /Создать/i }),
     ).toBeInTheDocument();

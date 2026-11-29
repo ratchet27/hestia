@@ -1,6 +1,7 @@
 import { HttpResponse, http } from "msw";
 import { describe, expect, it, vi } from "vitest";
 import { createProductResponse } from "@/test/mocks/data";
+import { problem } from "@/test/mocks/problem";
 import { server } from "@/test/mocks/server";
 import { render, screen, waitFor } from "@/test/utils";
 import { ScanModal } from "./ScanModal";
@@ -53,7 +54,7 @@ describe("ScanModal", () => {
 
     server.use(
       http.get("*/api/internal/v1/barcodes/9999999999", () =>
-        HttpResponse.json({ error: "Not found" }, { status: 404 }),
+        problem(404, "BARCODE_NOT_FOUND", { barcode: "4600000000000" }),
       ),
     );
 

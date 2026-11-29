@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryMeta,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type { SaveTaskRequest, TaskListStatus } from "../generated/models";
 import {
   deleteApiTasksDelete,
@@ -11,8 +16,10 @@ import { invalidateAfter } from "./invalidation";
 import { queryKeys } from "./keys";
 import { unwrap } from "./unwrap";
 
-export function useTasks(status: TaskListStatus = "active") {
+/** Pass `{ handlesError: true }` when the caller renders this query's error itself. */
+export function useTasks(status: TaskListStatus = "active", meta?: QueryMeta) {
   return useQuery({
+    meta,
     queryKey: queryKeys.tasks.list(status),
     queryFn: async () => unwrap(await getApiTasksList({ status })),
   });

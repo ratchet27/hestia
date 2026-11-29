@@ -16,7 +16,7 @@ export function unwrap<R extends { status: number; data: unknown }>(
 ): SuccessPayload<R> {
   const body = response.data as { data?: SuccessPayload<R> } | undefined;
   if (body?.data === undefined) {
-    throw new ApiError(response.status, "Empty response body");
+    throw new ApiError(response.status, { title: "Empty response body" });
   }
   return body.data;
 }

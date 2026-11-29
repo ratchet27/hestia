@@ -6,6 +6,7 @@ import {
   createTaskResponse,
   wrapResponse,
 } from "@/test/mocks/data";
+import { problem } from "@/test/mocks/problem";
 import { server } from "@/test/mocks/server";
 import { render, screen, waitFor } from "@/test/utils";
 import { TasksPage } from "./TasksPage";
@@ -33,7 +34,7 @@ describe("TasksPage", () => {
   it("renders error state when API fails", async () => {
     server.use(
       http.get("*/api/internal/v1/tasks", () =>
-        HttpResponse.json({ message: "Server error" }, { status: 500 }),
+        problem(500, "INTERNAL_SERVER_ERROR"),
       ),
     );
 
@@ -45,6 +46,10 @@ describe("TasksPage", () => {
         ),
       ).toBeInTheDocument();
     });
+    // The error state is the one reaction: no toast on top of it.
+    expect(
+      screen.queryByText("Что-то пошло не так. Попробуйте ещё раз."),
+    ).not.toBeInTheDocument();
   });
 
   it("renders tasks from API", async () => {
@@ -153,5 +158,55 @@ describe("TasksPage", () => {
       within(section as HTMLElement).getByText("Просроченное дело"),
     ).toBeInTheDocument();
     expect(screen.getByText("Предстоящее дело")).toBeInTheDocument();
+  });
+
+  // TaskForm maps no server errors, so a 422 must still reach the user. Any
+  // unhandled rejection from the failed mutation would fail this test run.
+  it("toasts a 422 from the task form and keeps the editor open", async () => {
+    server.use(
+      http.post("*/api/internal/v1/tasks", () =>
+        problem(422, "VALIDATION_ERROR", {
+          errors: [{ property: "name", violation: "Too long" }],
+        }),
+      ),
+    );
+    const { user } = render(<TasksPage />);
+    await waitFor(() => {
+      expect(screen.queryByText("Загрузка...")).not.toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Новая задача" }));
+    await user.type(screen.getByLabelText("Название"), "Купить хлеб");
+    await user.click(screen.getByRole("button", { name: "Создать" }));
+
+    expect(
+      await screen.findByText("Проверьте введённые данные."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Проверьте введённые данные.")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Создать" })).toBeInTheDocument();
+  });
+
+  it("toasts a failed toggle once, without an unhandled rejection", async () => {
+    const task = createTaskResponse({ id: "t-1", name: "Купить молоко" });
+    server.use(
+      http.get("*/api/internal/v1/tasks", ({ request }) => {
+        const status = new URL(request.url).searchParams.get("status");
+        return HttpResponse.json(
+          wrapResponse(status === "completed" ? [] : [task]),
+        );
+      }),
+      http.patch("*/api/internal/v1/tasks/t-1/done", () =>
+        problem(404, "TASK_NOT_FOUND", { id: "t-1" }),
+      ),
+    );
+    const { user } = render(<TasksPage />);
+    await screen.findByText("Купить молоко");
+
+    await user.click(
+      screen.getByRole("button", { name: /Отметить выполненной/i }),
+    );
+
+    expect(await screen.findByText("Задача не найдена")).toBeInTheDocument();
+    expect(screen.getAllByText("Задача не найдена")).toHaveLength(1);
   });
 });

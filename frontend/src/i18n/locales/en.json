@@ -9,8 +9,7 @@
     "edit": "Edit",
     "all": "All",
     "noItems": "No items",
-    "logout": "Logout",
-    "error": "An error occurred"
+    "logout": "Logout"
   },
   "scan": {
     "title": "Scan barcode",
@@ -21,8 +20,7 @@
     "title": "Barcodes",
     "add": "Add",
     "placeholder": "Enter barcode",
-    "duplicate": "Already added",
-    "belongsTo": "Barcode already assigned to \"{{product}}\""
+    "duplicate": "Already added"
   },
   "products": {
     "newProduct": "New product",
@@ -160,8 +158,7 @@
     "addToShoppingList": "Add to shopping list",
     "staple": "(staple)",
     "ingredientsRequired": "Add at least one ingredient",
-    "invalidUrl": "Enter a valid URL (http:// or https://)",
-    "saveFailed": "Could not save the recipe. Check the fields."
+    "invalidUrl": "Enter a valid URL (http:// or https://)"
   },
   "expiry": {
     "today": "today",
@@ -182,10 +179,7 @@
     "submit": "Sign in",
     "submitting": "Signing in...",
     "usernameRequired": "Enter your username",
-    "passwordRequired": "Enter your password",
-    "invalidCredentials": "Invalid username or password",
-    "tooManyAttempts": "Too many attempts. Try again later.",
-    "genericError": "Could not sign in. Please try again."
+    "passwordRequired": "Enter your password"
   },
   "tasks": {
     "title": "Tasks & Chores",
@@ -322,5 +316,36 @@
       "save": "Save",
       "saving": "Saving..."
     }
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "field_invalid": "Invalid value",
+    "VALIDATION_ERROR": "Please check the fields.",
+    "BAD_REQUEST": "The request was malformed.",
+    "UNAUTHENTICATED": "Your session has expired. Please sign in again.",
+    "INVALID_CREDENTIALS": "Invalid username or password",
+    "TOO_MANY_LOGIN_ATTEMPTS": "Too many attempts. Try again in {{retry_after_minutes}} min.",
+    "CSRF_TOKEN_INVALID": "Your session is out of date. Reload the page and try again.",
+    "BARCODE_ALREADY_EXISTS": "Barcode {{barcode}} is already assigned to \"{{product_name}}\"",
+    "BARCODE_NOT_FOUND": "Barcode {{barcode}} not found",
+    "CATEGORY_NOT_FOUND": "Category not found",
+    "CATEGORY_NAME_TAKEN": "Category \"{{name}}\" already exists",
+    "CATEGORY_IN_USE": "Cannot delete the category: {{usage_count}} products use it",
+    "LOCATION_NOT_FOUND": "Location not found",
+    "LOCATION_NAME_TAKEN": "Location \"{{name}}\" already exists",
+    "LOCATION_IN_USE": "Cannot delete the location: it is in use ({{usage_count}})",
+    "PRODUCT_NOT_FOUND": "Product not found",
+    "PRODUCT_NOT_ACTIVE": "The product is archived: restore it first",
+    "PRODUCT_IN_USE": "Cannot delete the product: recipes or stock still use it",
+    "INVALID_PRODUCT_REFERENCE": "The selected product no longer exists",
+    "INVALID_CATEGORY_REFERENCE": "The selected category no longer exists",
+    "INVALID_LOCATION_REFERENCE": "The selected location no longer exists",
+    "INSUFFICIENT_STOCK": "Not enough stock: {{available}} available, {{requested}} requested",
+    "STOCK_ENTRY_NOT_FOUND": "Stock entry not found",
+    "RECIPE_NOT_FOUND": "Recipe not found",
+    "RECIPE_NOT_COOKABLE": "Not all ingredients are in stock",
+    "SHOPPING_LIST_ITEM_NOT_FOUND": "Shopping list item not found",
+    "TASK_NOT_FOUND": "Task not found",
+    "CHORE_NOT_FOUND": "Chore not found"
   }
 }

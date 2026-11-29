@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type MutationMeta,
+  type QueryMeta,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type {
   CreateProductRequest,
   UpdateProductRequest,
@@ -12,10 +18,12 @@ import { invalidateAfter } from "./invalidation";
 import { type ProductFilters, queryKeys } from "./keys";
 import { unwrap } from "./unwrap";
 
-export function useProducts(filters: ProductFilters = {}) {
+/** Pass `{ handlesError: true }` when the caller renders this query's error itself. */
+export function useProducts(filters: ProductFilters = {}, meta?: QueryMeta) {
   const { includeArchived = false } = filters;
 
   return useQuery({
+    meta,
     queryKey: queryKeys.products.list({ includeArchived }),
     queryFn: async () =>
       unwrap(
@@ -26,10 +34,12 @@ export function useProducts(filters: ProductFilters = {}) {
   });
 }
 
-export function useCreateProduct() {
+/** Pass `{ handlesError: true }` when the caller reports this mutation's errors itself. */
+export function useCreateProduct(meta?: MutationMeta) {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta,
     mutationFn: async (data: CreateProductRequest) =>
       unwrap(await postApiProductsCreate(data)),
     onSuccess: () => {
@@ -38,10 +48,12 @@ export function useCreateProduct() {
   });
 }
 
-export function useUpdateProduct() {
+/** Pass `{ handlesError: true }` when the caller reports this mutation's errors itself. */
+export function useUpdateProduct(meta?: MutationMeta) {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta,
     mutationFn: async ({
       id,
       data,

@@ -23,7 +23,8 @@ export function CreateProductModal({
   const { t } = useTranslation();
   const { data: categories = [] } = useCategories();
   const { data: locations = [] } = useLocations();
-  const createProduct = useCreateProduct();
+  // ProductForm reports this mutation's errors itself (field mapping).
+  const createProduct = useCreateProduct({ handlesError: true });
 
   const handleSubmit = async (data: CreateProductRequest): Promise<void> => {
     await createProduct.mutateAsync(data);

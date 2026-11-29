@@ -3,12 +3,12 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../api/client";
+import { reportError } from "../../api/errors";
 import type {
   CreateProductRequest,
   ProductResponse,
 } from "../../api/generated/models";
 import { FormActions } from "../../components/FormActions";
-import { barcodesOf } from "./barcodes";
 
 interface ProductFormProps {
   product?: ProductResponse;
@@ -65,7 +65,7 @@ export function ProductForm({
   const [barcodesExpanded, setBarcodesExpanded] = useState(!!initialBarcode);
   const [barcodes, setBarcodes] = useState<string[]>(() => {
     if (initialBarcode) return [initialBarcode];
-    return barcodesOf(product).map((b) => b.barcode);
+    return (product?.barcodes ?? []).map((b) => b.barcode);
   });
   const [newBarcode, setNewBarcode] = useState("");
 
@@ -87,27 +87,22 @@ export function ProductForm({
     },
   });
 
+  // The caller's mutation opts out of the global toast ({ handlesError: true }),
+  // so this is the one reaction: a 422 lands on its fields (the backend reports
+  // wire, snake_case, names, the same as FormValues); anything it cannot place
+  // gets the standard translated toast.
   const applyServerError = (error: unknown): void => {
-    if (!(error instanceof ApiError)) throw error;
-
-    // 409: the barcode belongs to another product
-    if (error.isConflict && error.productName) {
-      toast.error(t("barcodes.belongsTo", { product: error.productName }));
-      return;
+    const fields =
+      error instanceof ApiError && error.status === 422
+        ? error.errors.filter((e) => isFormField(e.property))
+        : [];
+    for (const { property } of fields) {
+      setError(property as keyof FormValues, {
+        type: "server",
+        message: t("errors.field_invalid"),
+      });
     }
-
-    // 422: the backend reports wire (snake_case) names, the same as FormValues
-    if (error.isValidationError && error.violations) {
-      for (const violation of error.violations) {
-        const field = violation.propertyPath;
-        if (isFormField(field)) {
-          setError(field, { type: "server", message: violation.message });
-        }
-      }
-      return;
-    }
-
-    // Anything else already produced the global toast (queryClient onError).
+    if (fields.length === 0) reportError(error);
   };
 
   const handleAddBarcode = () => {

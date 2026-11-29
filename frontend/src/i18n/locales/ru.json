@@ -9,8 +9,7 @@
     "edit": "Редактировать",
     "all": "Все",
     "noItems": "Нет записей",
-    "logout": "Выйти",
-    "error": "Произошла ошибка"
+    "logout": "Выйти"
   },
   "scan": {
     "title": "Сканировать штрихкод",
@@ -21,8 +20,7 @@
     "title": "Штрихкоды",
     "add": "Добавить",
     "placeholder": "Введите штрихкод",
-    "duplicate": "Уже добавлен",
-    "belongsTo": "Штрихкод уже привязан к «{{product}}»"
+    "duplicate": "Уже добавлен"
   },
   "products": {
     "newProduct": "Новый товар",
@@ -164,8 +162,7 @@
     "addToShoppingList": "В список покупок",
     "staple": "(запас)",
     "ingredientsRequired": "Добавьте хотя бы один ингредиент",
-    "invalidUrl": "Введите корректную ссылку (http:// или https://)",
-    "saveFailed": "Не удалось сохранить рецепт. Проверьте поля."
+    "invalidUrl": "Введите корректную ссылку (http:// или https://)"
   },
   "expiry": {
     "today": "сегодня",
@@ -188,10 +185,7 @@
     "submit": "Войти",
     "submitting": "Вход...",
     "usernameRequired": "Введите имя пользователя",
-    "passwordRequired": "Введите пароль",
-    "invalidCredentials": "Неверное имя пользователя или пароль",
-    "tooManyAttempts": "Слишком много попыток. Попробуйте позже.",
-    "genericError": "Не удалось войти. Попробуйте ещё раз."
+    "passwordRequired": "Введите пароль"
   },
   "tasks": {
     "title": "Задачи и дела",
@@ -331,5 +325,36 @@
       "save": "Сохранить",
       "saving": "Сохранение..."
     }
+  },
+  "errors": {
+    "generic": "Что-то пошло не так. Попробуйте ещё раз.",
+    "field_invalid": "Недопустимое значение",
+    "VALIDATION_ERROR": "Проверьте введённые данные.",
+    "BAD_REQUEST": "Некорректный запрос.",
+    "UNAUTHENTICATED": "Сессия истекла. Войдите снова.",
+    "INVALID_CREDENTIALS": "Неверное имя пользователя или пароль",
+    "TOO_MANY_LOGIN_ATTEMPTS": "Слишком много попыток. Попробуйте через {{retry_after_minutes}} мин.",
+    "CSRF_TOKEN_INVALID": "Сессия устарела. Обновите страницу и повторите.",
+    "BARCODE_ALREADY_EXISTS": "Штрихкод {{barcode}} уже привязан к «{{product_name}}»",
+    "BARCODE_NOT_FOUND": "Штрихкод {{barcode}} не найден",
+    "CATEGORY_NOT_FOUND": "Категория не найдена",
+    "CATEGORY_NAME_TAKEN": "Категория «{{name}}» уже существует",
+    "CATEGORY_IN_USE": "Категорию нельзя удалить: товаров в ней — {{usage_count}}",
+    "LOCATION_NOT_FOUND": "Место хранения не найдено",
+    "LOCATION_NAME_TAKEN": "Место «{{name}}» уже существует",
+    "LOCATION_IN_USE": "Место нельзя удалить: оно используется ({{usage_count}})",
+    "PRODUCT_NOT_FOUND": "Товар не найден",
+    "PRODUCT_NOT_ACTIVE": "Товар в архиве: сначала верните его",
+    "PRODUCT_IN_USE": "Товар нельзя удалить: он используется в рецептах или запасах",
+    "INVALID_PRODUCT_REFERENCE": "Выбранный товар больше не существует",
+    "INVALID_CATEGORY_REFERENCE": "Выбранная категория больше не существует",
+    "INVALID_LOCATION_REFERENCE": "Выбранное место хранения больше не существует",
+    "INSUFFICIENT_STOCK": "Недостаточно запаса: доступно {{available}}, нужно {{requested}}",
+    "STOCK_ENTRY_NOT_FOUND": "Запись о запасе не найдена",
+    "RECIPE_NOT_FOUND": "Рецепт не найден",
+    "RECIPE_NOT_COOKABLE": "Не все ингредиенты есть в наличии",
+    "SHOPPING_LIST_ITEM_NOT_FOUND": "Позиция списка покупок не найдена",
+    "TASK_NOT_FOUND": "Задача не найдена",
+    "CHORE_NOT_FOUND": "Дело не найдено"
   }
 }

@@ -37,13 +37,16 @@ export function TasksPage(): ReactElement {
     data: activeTasks = [],
     isLoading: tasksLoading,
     isError: tasksError,
-  } = useTasks("active");
-  const { data: completedTasks = [] } = useTasks("completed");
+  } = useTasks("active", { handlesError: true }); // rendered as the error state below
+  const { data: completedTasks = [], isError: completedError } = useTasks(
+    "completed",
+    { handlesError: true }, // rendered as the error state below
+  );
   const {
     data: chores = [],
     isLoading: choresLoading,
     isError: choresError,
-  } = useChores();
+  } = useChores({ handlesError: true }); // rendered as the error state below
 
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
@@ -57,30 +60,45 @@ export function TasksPage(): ReactElement {
   const [editor, setEditor] = useState<Editor>({ type: "none" });
   const close = () => setEditor({ type: "none" });
 
-  const saveTask = async (data: TaskFormValues): Promise<void> => {
+  // mutate + onSuccess: a failed request gets the global toast and the editor
+  // stays open; nothing here awaits, so nothing can reject unhandled.
+  const saveTask = (data: TaskFormValues): void => {
     const payload = {
       name: data.name,
       due_date: data.due_date || undefined,
       priority: data.priority,
     };
     if (editor.type === "task" && editor.task) {
-      await updateTask.mutateAsync({ id: editor.task.id, data: payload });
-      toast.success(t("tasks.items.form.updated"));
+      updateTask.mutate(
+        { id: editor.task.id, data: payload },
+        {
+          onSuccess: () => {
+            toast.success(t("tasks.items.form.updated"));
+            close();
+          },
+        },
+      );
     } else {
-      await createTask.mutateAsync(payload);
-      toast.success(t("tasks.items.form.created"));
+      createTask.mutate(payload, {
+        onSuccess: () => {
+          toast.success(t("tasks.items.form.created"));
+          close();
+        },
+      });
     }
-    close();
   };
 
-  const removeTask = async (): Promise<void> => {
+  const removeTask = (): void => {
     if (editor.type !== "task" || !editor.task) return;
-    await deleteTask.mutateAsync(editor.task.id);
-    toast.success(t("tasks.items.form.deleted"));
-    close();
+    deleteTask.mutate(editor.task.id, {
+      onSuccess: () => {
+        toast.success(t("tasks.items.form.deleted"));
+        close();
+      },
+    });
   };
 
-  const saveChore = async (data: ChoreFormValues): Promise<void> => {
+  const saveChore = (data: ChoreFormValues): void => {
     const payload = {
       name: data.name,
       schedule_type: data.schedule_type,
@@ -88,34 +106,49 @@ export function TasksPage(): ReactElement {
       assignee: data.assignee || undefined,
     };
     if (editor.type === "chore" && editor.chore) {
-      await updateChore.mutateAsync({ id: editor.chore.id, data: payload });
-      toast.success(t("tasks.chores.form.updated"));
+      updateChore.mutate(
+        { id: editor.chore.id, data: payload },
+        {
+          onSuccess: () => {
+            toast.success(t("tasks.chores.form.updated"));
+            close();
+          },
+        },
+      );
     } else {
-      await createChore.mutateAsync(payload);
-      toast.success(t("tasks.chores.form.created"));
+      createChore.mutate(payload, {
+        onSuccess: () => {
+          toast.success(t("tasks.chores.form.created"));
+          close();
+        },
+      });
     }
-    close();
   };
 
-  const removeChore = async (): Promise<void> => {
+  const removeChore = (): void => {
     if (editor.type !== "chore" || !editor.chore) return;
-    await deleteChore.mutateAsync(editor.chore.id);
-    toast.success(t("tasks.chores.form.deleted"));
-    close();
+    deleteChore.mutate(editor.chore.id, {
+      onSuccess: () => {
+        toast.success(t("tasks.chores.form.deleted"));
+        close();
+      },
+    });
   };
 
-  const handleToggleTaskDone = async (id: string): Promise<void> => {
-    await toggleTaskDone.mutateAsync(id);
-    toast.success(t("tasks.items.form.toggled"));
+  const handleToggleTaskDone = (id: string): void => {
+    toggleTaskDone.mutate(id, {
+      onSuccess: () => toast.success(t("tasks.items.form.toggled")),
+    });
   };
 
-  const handleMarkChoreDone = async (id: string): Promise<void> => {
-    await markChoreDone.mutateAsync(id);
-    toast.success(t("tasks.chores.form.markedDone"));
+  const handleMarkChoreDone = (id: string): void => {
+    markChoreDone.mutate(id, {
+      onSuccess: () => toast.success(t("tasks.chores.form.markedDone")),
+    });
   };
 
   const isLoading = tasksLoading || choresLoading;
-  const isError = tasksError || choresError;
+  const isError = tasksError || completedError || choresError;
   const choreGroups = groupChores(chores);
   const taskGroups = groupTasks(activeTasks, completedTasks);
 

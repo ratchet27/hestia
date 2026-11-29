@@ -71,8 +71,37 @@ difference. `API_SPEC_URL=<url-or-path> bun run generate-api` overrides the inpu
 backend's `https://localhost/api/doc.json`, which also needs `NODE_TLS_REJECT_UNAUTHORIZED=0`
 for the self-signed certificate), but commit only output generated from `backend/openapi.json`.
 
-Error bodies are typed too: `ApiProblem` (every 4xx except 401/403) and `SecurityError`
-(`{message}`, the 401/403 from the firewall and CSRF check). `apiFetch` reads both.
+Every error body is a generated `ApiProblem` (`application/problem+json`, 401/403/429 included).
+
+## Errors (one reaction per failed request)
+
+- `apiFetch` throws `ApiError` for every non-2xx: `status`, `type` (the backend's SCREAMING_SNAKE
+  code), `detail`, `errors` (VALIDATION_ERROR's `[{property, violation}]`) and `problem`, the whole
+  typed body for the extra fields. Match on `type`, never on `title`/`detail` text.
+- **User-facing text is translated, never the backend's English.** `errorMessage(error)` in
+  `src/api/errors.ts` maps `type` → `errors.<TYPE>` (both locales; interpolate the problem's
+  snake_case fields, e.g. `{{product_name}}`, `{{usage_count}}`, `{{available}}`) and falls back to
+  `errors.generic`. A new backend `type` the user can hit gets an `errors.<TYPE>` entry.
+- **The global handler** (`createQueryClient()` in `src/api/queryClient.ts`) is the default
+  reaction: `reportError` → one translated toast, for every failed query and mutation. The only
+  status it skips is 401: `apiFetch` already redirected to `/login`.
+- **Opting out is explicit and per call site:** pass `{ handlesError: true }` to the hook
+  (`useCreateProduct({ handlesError: true })`, `useTasks("active", { handlesError: true })`). The
+  caller then owns the one reaction: an error state, field errors, or `reportError(error)` for
+  whatever it does not handle. A 422 that a form cannot place on a field still gets
+  `reportError`. Today: ProductForm/RecipeForm (field mapping), TasksPage/ProductsPage
+  (error states). Plain calls outside TanStack (`login`, `lookupBarcode`) have no global
+  handler, so they react themselves (LoginPage's inline message, ScanModal's
+  BARCODE_NOT_FOUND → "create it").
+- **Calling mutations:** from an event handler, `mutation.mutate(vars, { onSuccess })`, and
+  never await or catch: a failure is reported by the global handler and `onSuccess`
+  (close, toast) does not run. `mutateAsync` only as a callback handed to a child that awaits
+  it inside `try/catch` (ProductForm's `onSubmit`, ManagedList's `onAdd`/`onRename`). Its
+  catch either reports (the hook opted out) or deliberately does nothing (already reported). A
+  bare `await mutateAsync(...)` with no catch is an unhandled rejection.
+- Tests render with the production wiring (`render` from `@/test/utils` uses
+  `createQueryClient`), so toasts and opt-outs behave as in the app. Mock errors with
+  `problem(status, type, extra)` from `@/test/mocks/problem`.
 
 ## API Client Contract (`src/api/client.ts`)
 
