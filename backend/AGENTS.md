@@ -20,7 +20,7 @@ Symfony 8.1 API backend running on FrankenPHP with PostgreSQL.
 
 - PHP 8.4+ with Symfony 8.1
 - FrankenPHP (Caddy-based PHP server)
-- PostgreSQL 18
+- PostgreSQL 18 (also holds the Messenger queues; there is no message broker)
 - Docker Compose for development
 
 ## Development
@@ -253,6 +253,17 @@ Date formatting: `DateTimeImmutable` fields serialize as ISO-8601/ATOM via
 
 Opportunistic migration (not yet converted): `RecipeService::toResponse` (it is a
 private method building the DTO plus computed stock fields; case 3 in spirit).
+
+### Messaging
+
+- Transports (`config/packages/messenger.yaml`): `async` and `failed` are Doctrine queues in
+  the `messenger_messages` table (`auto_setup: false`; its schema comes from a migration).
+  Tests swap both for `in-memory://`.
+- Only `SendDailyExpirySummary` is routed to `async`. `StockChangedMessage` stays unrouted on
+  purpose: it is handled in the request (`ShoppingListAutoAddTest::*ReconcilesInRequest`,
+  `MessageRoutingTest`). Routing a message makes it wait for the `messenger` worker.
+- The `messenger` service runs `messenger:consume async scheduler_main`; the scheduled summary
+  is handled inside the worker, the manual `app:telegram:send-summary` goes through `async`.
 
 ### Configuration (environment variables)
 

@@ -3,14 +3,27 @@ framework:
         failure_transport: failed
 
         # JSON on the wire instead of the default PhpSerializer: a message
-        # pulled from the broker can then only carry data, never a PHP object
+        # pulled from the queue can then only carry data, never a PHP object
         # graph for unserialize() to instantiate.
         serializer:
             default_serializer: messenger.transport.symfony_serializer
 
         transports:
+            # Both queues live in PostgreSQL's messenger_messages table
+            # (migrations/Version20260604093058.php; auto_setup is off so the
+            # schema stays under migrations). Fixed config, not an env var:
+            # nothing about it differs between deployments.
             async:
-                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                dsn: 'doctrine://default'
+                options:
+                    queue_name: async
+                    auto_setup: false
+                    # Plain polling (the worker's 1 s --sleep, one indexed query on a
+                    # near-empty table) instead of LISTEN/NOTIFY: NOTIFY needs a trigger
+                    # that auto_setup: false never creates, and without it the
+                    # PostgreSQL connection only re-checks every check_delayed_interval
+                    # (60 s). At one message a day, polling is the simpler choice.
+                    use_notify: false
                 retry_strategy:
                     max_retries: 3
                     delay: 1000

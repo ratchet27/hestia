@@ -124,6 +124,12 @@ This makes future external APIs possible without refactors.
   copies `dist/` into `/app/public`; the Caddyfile rewrites non-file, non-`/api`
   paths to `index.html`. One deployable artifact, no CORS, strict CSP. Trade-off
   accepted: a frontend-only change rebuilds the image. See `docs/deployment.md`.
+- Implemented 2026-11: Messenger's `async` queue moved from RabbitMQ to the
+  Doctrine transport (a `messenger_messages` table in PostgreSQL, already used
+  for `failed`). The broker carried one message a day, the web process never
+  published to it yet waited for it at startup, and it cost a container, a PHP
+  extension, a package and four settings. Trade-off accepted: the worker polls
+  the table once a second instead of being pushed messages. See `docs/deployment.md`.
 
 _History: originally planned as two subdomains (`ui` + `api`) with a shared cookie
 domain; superseded by the single-origin model above._

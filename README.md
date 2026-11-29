@@ -63,8 +63,8 @@ The reasoning is written down as it happened:
 | Layer | Choices |
 | ----- | ------- |
 | Backend | PHP 8.4, Symfony 8, Doctrine ORM 3 (UUID v7 primary keys) |
-| Runtime | FrankenPHP / Caddy, PostgreSQL 18, RabbitMQ |
-| Async | Symfony Messenger + Scheduler, Notifier (Telegram) |
+| Runtime | FrankenPHP / Caddy, PostgreSQL 18 (also the Messenger queue) |
+| Async | Symfony Messenger (Doctrine transport) + Scheduler, Notifier (Telegram) |
 | API | REST under `/api/internal/v1`, OpenAPI via NelmioApiDocBundle |
 | Frontend | React 19, TypeScript, Vite 7, Tailwind 4, TanStack Query 5, React Hook Form, i18next |
 | Client | Fully generated from the OpenAPI spec with [orval](https://orval.dev/) |
@@ -78,17 +78,16 @@ flowchart LR
     SPA["React SPA<br/>(built into the prod image;<br/>Vite dev server proxies /api)"]
     Caddy["FrankenPHP / Caddy"]
     App["Symfony API<br/>/api/internal/v1"]
-    DB[("PostgreSQL")]
-    MQ[["RabbitMQ"]]
+    DB[("PostgreSQL<br/>data + messenger_messages queue")]
     Worker["Messenger worker<br/>+ Scheduler"]
+    CLI["app:telegram:send-summary<br/>(manual trigger)"]
     TG["Telegram"]
 
     SPA -->|"session cookie + CSRF token"| Caddy
     Caddy --> App
     App --> DB
-    App -->|"async messages"| MQ
-    MQ --> Worker
-    Worker --> DB
+    CLI -->|"queues the summary"| DB
+    DB <-->|"polls the queue, reads stock"| Worker
     Worker -->|"daily expiry summary"| TG
 ```
 
