@@ -17,6 +17,10 @@ final readonly class TaskResponse
         public string $name,
         #[OA\Property(format: 'date')]
         public ?string $dueDate,
+        #[OA\Property(
+            description: 'Whole household calendar days from today to due_date: 0 = due today, negative = overdue; null without a due date.'
+        )]
+        public ?int $daysUntilDue,
         public TaskPriority $priority,
         public bool $done,
         public ?\DateTimeImmutable $doneAt,
@@ -24,12 +28,14 @@ final readonly class TaskResponse
     ) {
     }
 
-    public static function fromEntity(Task $task): self
+    /** $daysUntilDue comes from HouseholdCalendar::daysUntil() (the service computes it). */
+    public static function fromEntity(Task $task, ?int $daysUntilDue): self
     {
         return new self(
             id: $task->getId(),
             name: $task->getName(),
             dueDate: $task->getDueDate()?->format('Y-m-d'),
+            daysUntilDue: $daysUntilDue,
             priority: $task->getPriority(),
             done: $task->isDone(),
             doneAt: $task->getDoneAt(),

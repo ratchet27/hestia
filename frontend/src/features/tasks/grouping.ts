@@ -1,5 +1,4 @@
 import type { ChoreResponse, TaskResponse } from "../../api/generated/models";
-import { getDaysUntil } from "../../lib/dates";
 
 interface GroupedChores {
   overdue: ChoreResponse[];
@@ -12,12 +11,14 @@ interface GroupedTasks {
   completed: TaskResponse[];
 }
 
+// "Overdue" is a negative days_until_due, which the backend counts in household calendar
+// days (HouseholdCalendar). No day arithmetic here: the browser's timezone is irrelevant.
 export function groupChores(chores: ChoreResponse[]): GroupedChores {
   const overdue: ChoreResponse[] = [];
   const upcoming: ChoreResponse[] = [];
 
   for (const chore of chores) {
-    if (getDaysUntil(chore.next_due_at) < 0) {
+    if (chore.days_until_due < 0) {
       overdue.push(chore);
     } else {
       upcoming.push(chore);
@@ -35,7 +36,7 @@ export function groupTasks(
   const active: TaskResponse[] = [];
 
   for (const task of activeTasks) {
-    if (task.due_date && getDaysUntil(task.due_date) < 0) {
+    if (task.days_until_due != null && task.days_until_due < 0) {
       overdue.push(task);
     } else {
       active.push(task);

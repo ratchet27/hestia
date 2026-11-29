@@ -20,9 +20,11 @@ class TaskRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param \DateTimeImmutable $completedSince COMPLETED lists only tasks done at or after this instant
+     *
      * @return Task[]
      */
-    public function findByStatus(TaskListStatus $status): array
+    public function findByStatus(TaskListStatus $status, \DateTimeImmutable $completedSince): array
     {
         $qb = $this->createQueryBuilder('t');
 
@@ -31,7 +33,7 @@ class TaskRepository extends ServiceEntityRepository
             TaskListStatus::COMPLETED => $qb
                 ->where('t.done = true')
                 ->andWhere('t.doneAt >= :since')
-                ->setParameter('since', new \DateTimeImmutable('-3 days')),
+                ->setParameter('since', $completedSince),
             TaskListStatus::ALL => $qb
         };
 

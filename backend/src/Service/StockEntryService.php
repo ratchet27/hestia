@@ -71,7 +71,7 @@ class StockEntryService
 
         // Calculate best_before
         $bestBefore = match (true) {
-            $request->bestBefore !== null => new \DateTimeImmutable($request->bestBefore),
+            $request->bestBefore !== null => $this->householdCalendar->parseDate($request->bestBefore),
             $product->getDefaultExpiryDays() !== null => $this->householdCalendar
                 ->today()
                 ->modify(sprintf('+%d days', (int) $product->getDefaultExpiryDays())),
@@ -214,7 +214,7 @@ class StockEntryService
         }
 
         if ($request->bestBefore !== null) {
-            $entry->setBestBefore(new \DateTimeImmutable($request->bestBefore));
+            $entry->setBestBefore($this->householdCalendar->parseDate($request->bestBefore));
         }
 
         $this->entityManager->flush();

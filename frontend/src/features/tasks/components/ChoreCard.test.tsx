@@ -1,16 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createChoreResponse } from "@/test/mocks/data";
 import { render, screen, userEvent } from "@/test/utils";
 import { ChoreCard } from "./ChoreCard";
 
 describe("ChoreCard", () => {
-  // Local noon on a fixed day: day arithmetic must not depend on when CI runs.
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date(2026, 2, 10, 12, 0));
-  });
-  afterEach(() => vi.useRealTimers());
-
   const defaultProps = {
     onMarkDone: vi.fn(),
     onClick: vi.fn(),
@@ -71,29 +64,31 @@ describe("ChoreCard", () => {
   });
 
   it("shows overdue styling when past due", () => {
-    const chore = createChoreResponse({
-      next_due_at: new Date(Date.now() - 86400000 * 2).toISOString(),
-    });
+    const chore = createChoreResponse({ days_until_due: -2 });
     render(<ChoreCard {...defaultProps} chore={chore} />);
-    expect(screen.getByText(/Просрочено/)).toBeInTheDocument();
+    expect(screen.getByText(/Просрочено на 2 дня/)).toBeInTheDocument();
   });
 
   it("shows today label when due today", () => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const chore = createChoreResponse({
-      next_due_at: today.toISOString(),
-    });
+    const chore = createChoreResponse({ days_until_due: 0 });
     render(<ChoreCard {...defaultProps} chore={chore} />);
     expect(screen.getByText(/Сегодня/)).toBeInTheDocument();
   });
 
   it("shows days left for future chores", () => {
-    const chore = createChoreResponse({
-      next_due_at: new Date(Date.now() + 86400000 * 5).toISOString(),
-    });
+    const chore = createChoreResponse({ days_until_due: 5 });
     render(<ChoreCard {...defaultProps} chore={chore} />);
     expect(screen.getByText(/Через 5 дней/)).toBeInTheDocument();
+  });
+
+  it("takes the day count from the server, not from the browser's clock", () => {
+    // The browser's own clock is irrelevant: the backend counts household days.
+    const chore = createChoreResponse({
+      next_due_date: "2030-01-01",
+      days_until_due: 1,
+    });
+    render(<ChoreCard {...defaultProps} chore={chore} />);
+    expect(screen.getByText(/Через 1 день/)).toBeInTheDocument();
   });
 
   it("calls onClick when card is clicked", async () => {

@@ -26,7 +26,7 @@ final class ChoreFactory extends PersistentObjectFactory
             'scheduleType' => self::faker()->randomElement(ScheduleType::cases()),
             'scheduleValue' => self::faker()->numberBetween(1, 30),
             'assignee' => self::faker()->optional(0.5)->firstName(),
-            'nextDueAt' => \DateTimeImmutable::createFromMutable(self::faker()->dateTimeBetween('now', '+1 month'))
+            'nextDueDate' => \DateTimeImmutable::createFromMutable(self::faker()->dateTimeBetween('now', '+1 month'))
         ];
     }
 }

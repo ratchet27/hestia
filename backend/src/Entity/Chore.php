@@ -9,6 +9,7 @@ use App\Repository\ChoreRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: ChoreRepository::class)]
@@ -32,11 +33,17 @@ class Chore
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $assignee = null;
 
+    /** The instant the chore was last done (stored as UTC like every timestamp). */
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $lastDoneAt = null;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
-    private \DateTimeImmutable $nextDueAt;
+    /**
+     * The household calendar day the chore is next due on: a date, not an instant. The recurrence
+     * rules ("every Monday", "on the 5th") are about household days, so the day is computed in the
+     * household zone (see calculateNextDueDate) and stored as a plain DATE.
+     */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    private \DateTimeImmutable $nextDueDate;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
@@ -47,8 +54,7 @@ class Chore
     public function __construct()
     {
         $this->id = Uuid::v7();
-        $this->createdAt = new \DateTimeImmutable();
-        $this->nextDueAt = new \DateTimeImmutable();
+        $this->createdAt = new DatePoint();
     }
 
     public function getId(): Uuid
@@ -111,14 +117,14 @@ class Chore
         return $this;
     }
 
-    public function getNextDueAt(): \DateTimeImmutable
+    public function getNextDueDate(): \DateTimeImmutable
     {
-        return $this->nextDueAt;
+        return $this->nextDueDate;
     }
 
-    public function setNextDueAt(\DateTimeImmutable $nextDueAt): static
+    public function setNextDueDate(\DateTimeImmutable $nextDueDate): static
     {
-        $this->nextDueAt = $nextDueAt;
+        $this->nextDueDate = $nextDueDate;
         return $this;
     }
 
@@ -135,24 +141,28 @@ class Chore
     #[ORM\PreUpdate]
     public function updateTimestamp(): void
     {
-        $this->updatedAt = new \DateTimeImmutable();
+        $this->updatedAt = new DatePoint();
     }
 
-    public function initializeNextDueAt(\DateTimeImmutable $now): static
+    /**
+     * $now everywhere below is the current instant in the household timezone
+     * (HouseholdCalendar::now()): its date part is the household's "today".
+     */
+    public function initializeNextDueDate(\DateTimeImmutable $now): static
     {
-        $this->nextDueAt = $this->calculateNextDueAt($now);
+        $this->nextDueDate = $this->calculateNextDueDate($now);
         return $this;
     }
 
     public function markDone(\DateTimeImmutable $now): static
     {
         $this->lastDoneAt = $now;
-        $this->nextDueAt = $this->calculateNextDueAt($now);
+        $this->nextDueDate = $this->calculateNextDueDate($now);
         return $this;
     }
 
     /**
-     * Apply a new schedule and restart the next-due clock from $now.
+     * Apply a new schedule and restart the next-due day from $now.
      *
      * Anchored to $now (not lastDoneAt): an explicit schedule edit means "from now on,
      * this cadence", so it never lands in the past. lastDoneAt (completion history) is
@@ -162,18 +172,17 @@ class Chore
     {
         $this->scheduleType = $type;
         $this->scheduleValue = $value;
-        $this->nextDueAt = $this->calculateNextDueAt($now);
+        $this->nextDueDate = $this->calculateNextDueDate($now);
         return $this;
     }
 
-    private function calculateNextDueAt(\DateTimeImmutable $from): \DateTimeImmutable
+    private function calculateNextDueDate(\DateTimeImmutable $from): \DateTimeImmutable
     {
-        $date = $from->setTime(0, 0);
-
+        // Day arithmetic only (modify/setDate keep the time of day); the time is dropped at the end.
         $result = match ($this->scheduleType) {
-            ScheduleType::INTERVAL => $date->modify(sprintf('+%d days', $this->scheduleValue)),
-            ScheduleType::FIXED_WEEKLY => $this->nextWeekday($date, $this->scheduleValue),
-            ScheduleType::FIXED_MONTHLY => $this->nextMonthDay($date, $this->scheduleValue)
+            ScheduleType::INTERVAL => $from->modify(sprintf('+%d days', $this->scheduleValue)),
+            ScheduleType::FIXED_WEEKLY => $this->nextWeekday($from, $this->scheduleValue),
+            ScheduleType::FIXED_MONTHLY => $this->nextMonthDay($from, $this->scheduleValue)
         };
 
         return $result->setTime(0, 0);

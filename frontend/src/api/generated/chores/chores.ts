@@ -45,7 +45,7 @@ export const getGetApiChoresListUrl = () => {
 }
 
 /**
- * Returns a list of all chores ordered by next due date.
+ * Returns a list of all chores ordered by next due day.
  * @summary List chores
  */
 export const getApiChoresList = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getApiChoresListResponse> => {
@@ -321,7 +321,7 @@ export const getPostApiChoresDoneUrl = (uuid: string,) => {
 }
 
 /**
- * Marks a chore as done and calculates next due date.
+ * Marks a chore as done and calculates the next due day.
  * @summary Mark chore done
  */
 export const postApiChoresDone = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<postApiChoresDoneResponse> => {

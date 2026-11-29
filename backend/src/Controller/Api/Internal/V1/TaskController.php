@@ -30,15 +30,18 @@ final class TaskController extends AbstractController
     }
 
     #[Route('/tasks', name: 'api_tasks_list', methods: ['GET'])]
-    #[OA\Get(description: 'Returns a list of tasks.', summary: 'List tasks')]
+    #[OA\Get(
+        description: 'Returns a list of tasks. `completed` lists tasks done within the last '
+        . TaskService::COMPLETED_VISIBLE_HOURS
+        . ' hours.',
+        summary: 'List tasks'
+    )]
     #[ListResponse(TaskResponse::class, 'List of tasks')]
     public function list(
         #[MapQueryString]
         TaskListQuery $query = new TaskListQuery()
     ): JsonResponse {
-        $data = array_map(TaskResponse::fromEntity(...), $this->taskService->listTasks($query->status));
-
-        return $this->json(ListResponse::body($data));
+        return $this->json(ListResponse::body($this->taskService->listTasks($query->status)));
     }
 
     #[Route('/tasks/{uuid}', name: 'api_tasks_show', requirements: ['uuid' => Requirement::UUID_V7], methods: ['GET'])]
@@ -47,9 +50,7 @@ final class TaskController extends AbstractController
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Task not found (TASK_NOT_FOUND)')]
     public function show(Uuid $uuid): JsonResponse
     {
-        $task = $this->taskService->getTask($uuid);
-
-        return $this->json(DataResponse::body(TaskResponse::fromEntity($task)));
+        return $this->json(DataResponse::body($this->taskService->getTask($uuid)));
     }
 
     #[Route('/tasks', name: 'api_tasks_create', methods: ['POST'])]
@@ -59,9 +60,7 @@ final class TaskController extends AbstractController
         #[MapRequestPayload]
         SaveTaskRequest $request
     ): JsonResponse {
-        $task = $this->taskService->createTask($request);
-
-        return $this->json(DataResponse::body(TaskResponse::fromEntity($task)), Response::HTTP_CREATED);
+        return $this->json(DataResponse::body($this->taskService->createTask($request)), Response::HTTP_CREATED);
     }
 
     #[Route(
@@ -78,9 +77,7 @@ final class TaskController extends AbstractController
         #[MapRequestPayload]
         SaveTaskRequest $request
     ): JsonResponse {
-        $task = $this->taskService->updateTask($uuid, $request);
-
-        return $this->json(DataResponse::body(TaskResponse::fromEntity($task)));
+        return $this->json(DataResponse::body($this->taskService->updateTask($uuid, $request)));
     }
 
     #[Route(
@@ -110,8 +107,6 @@ final class TaskController extends AbstractController
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Task not found (TASK_NOT_FOUND)')]
     public function toggleDone(Uuid $uuid): JsonResponse
     {
-        $task = $this->taskService->toggleTaskDone($uuid);
-
-        return $this->json(DataResponse::body(TaskResponse::fromEntity($task)));
+        return $this->json(DataResponse::body($this->taskService->toggleTaskDone($uuid)));
     }
 }

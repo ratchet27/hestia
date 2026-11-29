@@ -547,7 +547,7 @@
                     "Chores"
                 ],
                 "summary": "List chores",
-                "description": "Returns a list of all chores ordered by next due date.",
+                "description": "Returns a list of all chores ordered by next due day.",
                 "operationId": "get_api_chores_list",
                 "responses": {
                     "200": {
@@ -894,7 +894,7 @@
                     "Chores"
                 ],
                 "summary": "Mark chore done",
-                "description": "Marks a chore as done and calculates next due date.",
+                "description": "Marks a chore as done and calculates the next due day.",
                 "operationId": "post_api_chores_done",
                 "parameters": [
                     {
@@ -3250,7 +3250,7 @@
                     "Tasks"
                 ],
                 "summary": "List tasks",
-                "description": "Returns a list of tasks.",
+                "description": "Returns a list of tasks. `completed` lists tasks done within the last 72 hours.",
                 "operationId": "get_api_tasks_list",
                 "parameters": [
                     {
@@ -4373,7 +4373,8 @@
                     "name",
                     "schedule_type",
                     "schedule_value",
-                    "next_due_at",
+                    "next_due_date",
+                    "days_until_due",
                     "created_at"
                 ],
                 "properties": {
@@ -4399,9 +4400,14 @@
                         "format": "date-time",
                         "nullable": true
                     },
-                    "next_due_at": {
+                    "next_due_date": {
+                        "description": "The household calendar day the chore is next due on.",
                         "type": "string",
-                        "format": "date-time"
+                        "format": "date"
+                    },
+                    "days_until_due": {
+                        "description": "Whole household calendar days from today to next_due_date: 0 = due today, negative = overdue.",
+                        "type": "integer"
                     },
                     "created_at": {
                         "type": "string",
@@ -4822,6 +4828,11 @@
                     "due_date": {
                         "type": "string",
                         "format": "date",
+                        "nullable": true
+                    },
+                    "days_until_due": {
+                        "description": "Whole household calendar days from today to due_date: 0 = due today, negative = overdue; null without a due date.",
+                        "type": "integer",
                         "nullable": true
                     },
                     "priority": {

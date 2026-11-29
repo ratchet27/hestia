@@ -1,5 +1,5 @@
 import { HttpResponse, http } from "msw";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   createChoreResponse,
   createExpiringEntry,
@@ -13,13 +13,6 @@ import { render, screen } from "@/test/utils";
 import { DashboardPage } from "./DashboardPage";
 
 describe("DashboardPage", () => {
-  // Local noon on a fixed day: day arithmetic must not depend on when CI runs.
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date(2026, 2, 10, 12, 0));
-  });
-  afterEach(() => vi.useRealTimers());
-
   function setupMocks({
     stockEntries = [],
     lowStock = [],
@@ -143,8 +136,9 @@ describe("DashboardPage", () => {
     const chore = createChoreResponse({
       id: "chore-test-1",
       name: "Помыть полы",
-      // before the fixed clock (2026-03-10), so getDaysUntil <= 0: a today-chore
-      next_due_at: "2026-03-01T00:00:00+00:00",
+      // overdue, so it is in "to do today"
+      next_due_date: "2026-03-01",
+      days_until_due: -9,
     });
 
     let markDoneHit = false;
@@ -173,5 +167,46 @@ describe("DashboardPage", () => {
 
     // Verify the POST was hit
     await expect.poll(() => markDoneHit).toBe(true);
+  });
+
+  it("lists overdue and due-today chores under today, not upcoming ones", async () => {
+    setupMocks();
+    server.use(
+      http.get("*/api/internal/v1/chores", () =>
+        HttpResponse.json(
+          wrapResponse([
+            createChoreResponse({ name: "Просроченное", days_until_due: -2 }),
+            createChoreResponse({ name: "Сегодняшнее", days_until_due: 0 }),
+            createChoreResponse({ name: "Завтрашнее", days_until_due: 1 }),
+          ]),
+        ),
+      ),
+    );
+
+    render(<DashboardPage />);
+
+    expect(await screen.findByText("Просроченное")).toBeInTheDocument();
+    expect(screen.getByText("Сегодняшнее")).toBeInTheDocument();
+    expect(screen.queryByText("Завтрашнее")).not.toBeInTheDocument();
+  });
+
+  it("asks for expiring stock with the backend's default window", async () => {
+    let requestedDays: string | null = "unset";
+    setupMocks();
+    server.use(
+      http.get("*/api/internal/v1/stocks/expiring", ({ request }) => {
+        requestedDays = new URL(request.url).searchParams.get("days");
+        return HttpResponse.json(wrapResponse([]));
+      }),
+    );
+
+    render(<DashboardPage />);
+
+    // Let every dashboard query settle before asserting (no updates after the test).
+    expect(await screen.findByText("Всё в порядке!")).toBeInTheDocument();
+    expect(await screen.findByText("Всего достаточно!")).toBeInTheDocument();
+    expect(await screen.findByText("Нет активных задач")).toBeInTheDocument();
+    expect(await screen.findByText("На сегодня дел нет!")).toBeInTheDocument();
+    expect(requestedDays).toBeNull();
   });
 });
