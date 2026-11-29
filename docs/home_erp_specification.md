@@ -52,7 +52,8 @@ Perfection does not.
 - Symfony 8.1 on PHP 8.4
 - FrankenPHP (Caddy-based application server, serves HTTP/HTTPS directly)
 - PostgreSQL 18 (Doctrine ORM)
-- RabbitMQ via Symfony Messenger (async) + Symfony Scheduler (cron)
+- Symfony Messenger on the Doctrine transport (queues in PostgreSQL, no broker) +
+  Symfony Scheduler (cron), run by one worker process
 - OpenAPI documented via NelmioApiDocBundle (`/api/doc`, `/api/doc.json`)
 
 **Frontend**

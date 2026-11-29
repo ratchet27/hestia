@@ -37,12 +37,32 @@ Request routing in `backend/frankenphp/Caddyfile`:
 The image starts with `docker-entrypoint`, which waits for the database and
 runs `doctrine:migrations:migrate` before serving.
 
+## Services and volumes
+
+`compose.yaml` + `compose.prod.yaml` run three containers and no broker:
+
+| Service | What it runs | Volume |
+| ------- | ------------ | ------ |
+| `php` | the image above: Caddy, the API, the SPA | `caddy_data`, `caddy_config` (certificates) |
+| `messenger` | the same image, `bin/console messenger:consume async scheduler_main --time-limit=3600`: the scheduler and the queue worker | none |
+| `database` | `postgres:18`: the app's data **and** the Messenger queues | `database_data` |
+
+Messenger's queues are rows in PostgreSQL's `messenger_messages` table
+(Doctrine transport, created by a migration): `async` for the daily expiry
+summary when it is triggered by hand (`app:telegram:send-summary`), `failed`
+for messages that exhausted their three retries. The scheduled summary is
+produced inside the worker and handled there directly. The worker polls the
+`async` queue once a second (`use_notify: false`, see
+`config/packages/messenger.yaml`). Backing up `database_data` backs up the
+queues too. List or retry parked messages with
+`bin/console messenger:failed:show` / `messenger:failed:retry`.
+
 ## Build and run locally in prod mode
 
 From `backend/`:
 
 ```bash
-export APP_SECRET=$(openssl rand -hex 32) POSTGRES_PASSWORD=change-me RABBITMQ_PASSWORD=change-me
+export APP_SECRET=$(openssl rand -hex 32) POSTGRES_PASSWORD=change-me
 docker compose -f compose.yaml -f compose.prod.yaml build
 docker compose -f compose.yaml -f compose.prod.yaml up -d
 docker compose -f compose.yaml -f compose.prod.yaml exec php bin/console app:seed
@@ -67,7 +87,6 @@ start without it.
 | -------- | -------- | ------- |
 | `APP_SECRET` | yes | Symfony secret (CSRF, remember-me signatures). `openssl rand -hex 32`. |
 | `POSTGRES_PASSWORD` | yes | Database password; the `database` service and `DATABASE_URL` share it. |
-| `RABBITMQ_PASSWORD` | yes | Broker password for the Messenger transport. |
 | `SERVER_NAME` | for a real host | Public hostname, e.g. `hestia.example.com`. A public name makes Caddy obtain a Let's Encrypt certificate automatically (ports 80 and 443 must be reachable). |
 | `TRUSTED_PROXIES` | behind a proxy | Comma-separated proxy IPs or CIDRs when another reverse proxy sits in front of Caddy (`Symfony` then honours `X-Forwarded-*`). Leave empty when Caddy is the edge. |
 | `TELEGRAM_DSN` | optional | Notifier transport for the daily expiry summary, `telegram://<BOT_TOKEN>@default?channel=<CHAT_ID>`. Default `null://null`, which means "not configured": see [Telegram](#telegram). |
@@ -81,10 +100,9 @@ containers at runtime, so changing one needs `docker compose up -d`, not an
 image rebuild. Defaults also sit in `backend/.env`, which the image bakes in
 (`composer dump-env prod`); the runtime value wins.
 
-`DATABASE_URL` and `MESSENGER_TRANSPORT_DSN` are also read by the app, but
-compose builds them from `POSTGRES_PASSWORD` / `RABBITMQ_PASSWORD` (plus the
-optional `POSTGRES_USER`, `POSTGRES_DB`, `RABBITMQ_USER`); do not set them
-yourself.
+`DATABASE_URL` is also read by the app, but compose builds it from
+`POSTGRES_PASSWORD` (plus the optional `POSTGRES_USER`, `POSTGRES_DB`); do not
+set it yourself.
 
 Never put these in a committed file. On a server, a `.env` next to the compose
 files (mode `600`) or the host's secret store is enough.
@@ -128,9 +146,9 @@ Ranked for a single-household deployment.
 2. **VPS + Coolify / Dokploy.** Same VM with a deploy UI, git-push deploys and
    built-in Postgres backups. Their proxy (Traefik) is the edge, so set
    `SERVER_NAME=:80` and `TRUSTED_PROXIES` to the proxy network.
-3. **Fly.io / Railway.** Push the image, they run it. RabbitMQ and the
-   worker cost extra, Postgres is a managed add-on; realistic cost is
-   15 to 25 USD/month. Also needs `TRUSTED_PROXIES`.
+3. **Fly.io / Railway.** Push the image, they run it. The worker costs
+   extra, Postgres (which also holds the queue) is a managed add-on; realistic
+   cost is 15 to 25 USD/month. Also needs `TRUSTED_PROXIES`.
 4. **Split hosting** (SPA on a static CDN, API on a VPS). Not the current
    design; it would need a CORS bundle (none is installed) that allows the
    `X-CSRF-Token` header with credentials, `SameSite=None` cookies and a second

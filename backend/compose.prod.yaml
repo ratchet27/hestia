@@ -2,8 +2,8 @@
 # Production environment override
 #
 # Passwords have no defaults here: `${VAR:?}` makes compose refuse to start
-# unless POSTGRES_PASSWORD and RABBITMQ_PASSWORD are set, so the dev
-# placeholders from compose.yaml can never reach a real deployment.
+# unless POSTGRES_PASSWORD is set, so the dev placeholder from compose.yaml
+# can never reach a real deployment.
 #
 # The prod image runs as www-data (rootless, synced from symfony-docker). If a
 # deployment predates that and its caddy_data/caddy_config volumes were
@@ -20,7 +20,6 @@ services:
     environment:
       APP_SECRET: ${APP_SECRET:?}
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?}@database:5432/${POSTGRES_DB:-app}?serverVersion=18&charset=${POSTGRES_CHARSET:-utf8}
-      MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-hestia}:${RABBITMQ_PASSWORD:?}@rabbitmq:5672/%2f/messages
       # Telegram is optional: null://null means "not configured" (messages are dropped).
       TELEGRAM_DSN: ${TELEGRAM_DSN:-null://null}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
@@ -39,7 +38,6 @@ services:
       APP_ENV: prod
       APP_SECRET: ${APP_SECRET:?}
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?}@database:5432/${POSTGRES_DB:-app}?serverVersion=18&charset=${POSTGRES_CHARSET:-utf8}
-      MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-hestia}:${RABBITMQ_PASSWORD:?}@rabbitmq:5672/%2f/messages
       # Telegram is optional: null://null means "not configured" (messages are dropped).
       TELEGRAM_DSN: ${TELEGRAM_DSN:-null://null}
       APP_TIMEZONE: ${APP_TIMEZONE:-+05:00}
@@ -48,7 +46,3 @@ services:
   database:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
-
-  rabbitmq:
-    environment:
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?}
