@@ -25,10 +25,9 @@ final readonly class TelegramSender
         try {
             $this->chatter->send($chatMessage);
         } catch (\Throwable $throwable) {
-            // http_client request/response logs are silenced, so emit an explicit
-            // failure line here (Messenger separately logs retry WARNINGs + a final
-            // CRITICAL — this ERROR is the immediate per-attempt domain signal).
-            // Re-throw so Messenger's async retry (3x) + failed transport still apply.
+            // http_client logs are silenced, so this ERROR is the per-attempt signal
+            // (Messenger adds retry WARNINGs and a final CRITICAL). Re-throw so the
+            // async retry and the failed transport still apply.
             $this->logger->error('Telegram delivery failed', [
                 'exception' => $throwable,
                 'length' => mb_strlen($message)

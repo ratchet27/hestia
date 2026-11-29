@@ -90,15 +90,15 @@ class ChoreTest extends TestCase
         yield 'day 30 clamps to end of February' => ['2026-02-05', 30, '2026-02-28'];
         yield 'done on the 31st does not skip February' => ['2026-01-31', 31, '2026-02-28'];
 
-        // Regression: when $from is already the last day of a short month and $targetDay
-        // exceeds that last day, nextMonthDay must advance to the NEXT month, not stay on $from.
+        // When $from is already the last day of a short month and $targetDay exceeds it,
+        // nextMonthDay must advance to the NEXT month, not stay on $from.
         yield 'from end of non-leap Feb, target 31 advances to March' => ['2026-02-28', 31, '2026-03-31'];
         yield 'from end of April, target 31 advances to May' => ['2026-04-30', 31, '2026-05-31'];
     }
 
     public function testMarkDoneNormalizesNextDueToMidnightForEverySchedule(): void
     {
-        // The done-instant carries a wall-clock time; nextDueAt must always be 00:00:00.
+        // The done-instant carries a wall-clock time; the next due date must always be 00:00:00.
         $doneAt = new \DateTimeImmutable('2026-02-05 14:37:11');
 
         foreach ([ScheduleType::INTERVAL, ScheduleType::FIXED_WEEKLY, ScheduleType::FIXED_MONTHLY] as $type) {

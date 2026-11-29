@@ -59,10 +59,6 @@ readonly class ShoppingListService
         });
     }
 
-    /**
-     * Remove an auto-generated item when stock is sufficient.
-     * Only removes items with source=auto.
-     */
     private function removeAutoItem(Product $product): void
     {
         $item = $this->shoppingListItemRepository->findAutoItemByProduct($product);
@@ -75,8 +71,7 @@ readonly class ShoppingListService
     }
 
     /**
-     * Add a manual item to the shopping list.
-     * If product already exists, converts to manual and uses max(existing, new) for amount.
+     * A product already on the list is claimed MANUAL with amount max(existing, new).
      */
     public function addItem(AddShoppingItemRequest $request): ShoppingItemResponse
     {

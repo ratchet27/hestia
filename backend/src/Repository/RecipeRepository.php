@@ -25,7 +25,7 @@ class RecipeRepository extends ServiceEntityRepository
     public function findAllOrdered(): array
     {
         // Fetch-join ingredients and their products: the list response reads
-        // both for every recipe, which was R x I lazy loads.
+        // both for every recipe, otherwise R x I lazy loads.
         return $this
             ->createQueryBuilder('r')
             ->leftJoin('r.ingredients', 'i')

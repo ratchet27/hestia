@@ -19,9 +19,8 @@
             "User.php"
         ]
     },
-    // Local regression guard (CI does not run Infection). Floor reflects the
-    // achieved value; residual equivalent/framework mutants are accepted, not
-    // masked by lowering this further.
+    // Local regression guard (CI does not run Infection). The floor is the achieved
+    // value; remaining equivalent/framework mutants are accepted, not hidden by lowering it.
     "minMsi": 90,
     "minCoveredMsi": 90,
     "logs": {
@@ -34,8 +33,7 @@
     "phpUnit": {
         "configDir": "."
     },
-    // Timeout per test in seconds - functional tests are slower
+    // Seconds per test; functional tests are slow.
     "timeout": 30,
-    // Run tests in parallel using available CPU cores
     "threads": 16
 }

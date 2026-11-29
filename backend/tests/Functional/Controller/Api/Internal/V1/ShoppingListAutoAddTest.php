@@ -25,9 +25,6 @@ use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
-/**
- * Tests for the auto-add/remove shopping list functionality triggered by stock changes.
- */
 // @mago-ignore lint:too-many-methods
 class ShoppingListAutoAddTest extends WebTestCase
 {
@@ -100,8 +97,6 @@ class ShoppingListAutoAddTest extends WebTestCase
         }
     }
 
-    // ========== handleStockChange Direct Tests ==========
-
     public function testAutoAddWhenStockBelowMinimum(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -117,7 +112,6 @@ class ShoppingListAutoAddTest extends WebTestCase
         $this->setStockLevel($product, $location, 2);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Should create auto item with deficit amount (5 - 2 = 3)
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
 
@@ -195,18 +189,15 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 5
         ]);
 
-        // Create auto item
         $this->createItem([
             'product' => $product,
             'amount' => 3,
             'source' => ShoppingListSource::AUTO
         ]);
 
-        // Stock reaches minimum
         $this->setStockLevel($product, $location, 5);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Auto item should be removed
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertListResponse($data, 0);
@@ -223,18 +214,15 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 5
         ]);
 
-        // Create auto item
         $this->createItem([
             'product' => $product,
             'amount' => 3,
             'source' => ShoppingListSource::AUTO
         ]);
 
-        // Stock exceeds minimum
         $this->setStockLevel($product, $location, 10);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Auto item should be removed
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertListResponse($data, 0);
@@ -251,18 +239,15 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 5
         ]);
 
-        // Create manual item
         $this->createItem([
             'product' => $product,
             'amount' => 3,
             'source' => ShoppingListSource::MANUAL
         ]);
 
-        // Stock reaches minimum
         $this->setStockLevel($product, $location, 5);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Manual item should NOT be removed
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertListResponse($data, 1);
@@ -280,18 +265,15 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 5
         ]);
 
-        // Create recipe item
         $this->createItem([
             'product' => $product,
             'amount' => 3,
             'source' => ShoppingListSource::RECIPE
         ]);
 
-        // Stock reaches minimum
         $this->setStockLevel($product, $location, 5);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Recipe item should NOT be removed
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertListResponse($data, 1);
@@ -313,7 +295,6 @@ class ShoppingListAutoAddTest extends WebTestCase
         $this->setStockLevel($product, $location, 0);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // No shopping item should be created
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertListResponse($data, 0);
@@ -398,7 +379,6 @@ class ShoppingListAutoAddTest extends WebTestCase
         $this->setStockLevel($product, $location, 5);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Should NOT create an item (deficit is 0)
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertListResponse($data, 0);
@@ -436,7 +416,6 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 10
         ]);
 
-        // Create auto item with amount 5
         $this->createItem([
             'product' => $product,
             'amount' => 5,
@@ -447,7 +426,6 @@ class ShoppingListAutoAddTest extends WebTestCase
         $this->setStockLevel($product, $location, 5);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Amount should stay at 5 (> not >=)
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertSame(5, $data['data'][0]['amount']);
@@ -464,7 +442,6 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 10
         ]);
 
-        // Create manual item with amount 5
         $this->createItem([
             'product' => $product,
             'amount' => 5,
@@ -475,7 +452,6 @@ class ShoppingListAutoAddTest extends WebTestCase
         $this->setStockLevel($product, $location, 2);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Manual item should remain unchanged
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertListResponse($data, 1);
@@ -497,8 +473,6 @@ class ShoppingListAutoAddTest extends WebTestCase
         static::assertListResponse($data, 1); // exactly one auto item despite repeated calls
         static::assertSame(3, $data['data'][0]['amount']);
     }
-
-    // ========== Integration with Stock API ==========
 
     public function testConsumeBelowMinReconcilesInRequestWithoutWorker(): void
     {
@@ -535,7 +509,6 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 5
         ]);
 
-        // Create 6 stock entries
         for ($i = 0; $i < 6; $i++) {
             StockEntryFactory::createOne(['product' => $product, 'location' => $location]);
         }
@@ -565,7 +538,6 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 5
         ]);
 
-        // Add stock
         $response = $this->apiPost('/stocks/add', [
             'product_id' => (string) $product->getId(),
             'location_id' => (string) $location->getId(),
@@ -579,11 +551,6 @@ class ShoppingListAutoAddTest extends WebTestCase
         static::assertSame(2, $data['data'][0]['amount']); // min 5 - stock 3
     }
 
-    // ========== Mutation Killing Tests ==========
-
-    /**
-     * When minStock is 0, no item should be created regardless of stock level.
-     */
     public function testMinStockZeroNeverCreatesItem(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -595,20 +562,15 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 0
         ]);
 
-        // Even with stock at 0, no item should be created when minStock is 0
         $this->setStockLevel($product, $location, 0);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Verify via database - no shopping list items should exist
         $this->assertDatabaseMissing(ShoppingListItem::class, [
             'product' => $product
         ]);
     }
 
-    /**
-     * When minStock is changed to 0, existing auto items should be cleaned up.
-     * minStock=0 means "I don't care about this threshold anymore" - stale items removed.
-     */
+    /** min_stock 0 means "no threshold", so an existing auto item is stale and goes. */
     public function testMinStockChangedToZeroCleansUpAutoItems(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -620,7 +582,6 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 5
         ]);
 
-        // Create an auto item (simulating previous low stock scenario)
         $autoItem = $this->createItem([
             'product' => $product,
             'amount' => 3,
@@ -628,24 +589,18 @@ class ShoppingListAutoAddTest extends WebTestCase
         ]);
         $autoItemId = $autoItem->getId();
 
-        // Now change minStock to 0 (disable threshold)
         $product->setMinStock(0);
         /** @var \Doctrine\ORM\EntityManagerInterface $em */
         $em = static::getContainer()->get('doctrine.orm.entity_manager');
         $em->flush();
 
-        // Trigger a stock change - with minStock=0, auto item should be cleaned up
         $this->setStockLevel($product, $location, 10);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Auto item should be removed - minStock=0 means no threshold, stale items cleaned up
         $this->assertDatabaseMissing(ShoppingListItem::class, ['id' => $autoItemId]);
     }
 
-    /**
-     * Kills mutant #4: max(0, deficit) → max(-1, deficit).
-     * When stock exceeds minStock, deficit must be 0, not negative.
-     */
+    /** When stock exceeds min_stock the deficit is 0, not negative. */
     public function testNoAutoAddWhenStockExceedsMinStock(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -657,11 +612,9 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 5
         ]);
 
-        // Stock is 10, minStock is 5 - deficit would be -5, but max(0, -5) = 0
         $this->setStockLevel($product, $location, 10);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // No item should be created (deficit is 0, not -5)
         $this->assertDatabaseMissing(ShoppingListItem::class, [
             'product' => $product
         ]);
@@ -678,7 +631,6 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 10
         ]);
 
-        // Create auto item with amount 5
         $item = $this->createItem([
             'product' => $product,
             'amount' => 5,
@@ -690,17 +642,12 @@ class ShoppingListAutoAddTest extends WebTestCase
         $this->setStockLevel($product, $location, 7);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Amount should update to 3 (current deficit)
         $this->assertDatabaseHas(ShoppingListItem::class, [
             'id' => $itemId,
             'amount' => 3
         ]);
     }
 
-    /**
-     * Kills mutant #6: removes early return in upsertAutoItem.
-     * When auto item exists and deficit <= existing, should not create duplicate.
-     */
     public function testUpsertAutoItemDoesNotDuplicateOnNoUpdate(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -712,7 +659,6 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 10
         ]);
 
-        // Create auto item with amount 8
         $this->createItem([
             'product' => $product,
             'amount' => 8,
@@ -723,15 +669,11 @@ class ShoppingListAutoAddTest extends WebTestCase
         $this->setStockLevel($product, $location, 5);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Should still have exactly 1 item
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertListResponse($data, 1);
     }
 
-    /**
-     * Verifies add reconciles to the real stock level in-request (no deficit at min).
-     */
     public function testAddStockNoDeficitAtMin(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -743,12 +685,10 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 5
         ]);
 
-        // Create 3 existing entries
         for ($i = 0; $i < 3; $i++) {
             StockEntryFactory::createOne(['product' => $product, 'location' => $location]);
         }
 
-        // Add 2 more
         $this->apiPost('/stocks/add', [
             'product_id' => (string) $product->getId(),
             'location_id' => (string) $location->getId(),
@@ -759,9 +699,6 @@ class ShoppingListAutoAddTest extends WebTestCase
         static::assertListResponse($data, 0); // 5 == min, nothing to buy
     }
 
-    /**
-     * Verifies delete reconciles to the real stock level in-request.
-     */
     public function testDeleteStockReconcilesInRequest(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -773,13 +710,11 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 5
         ]);
 
-        // Create 5 entries
         $entries = [];
         for ($i = 0; $i < 5; $i++) {
             $entries[] = StockEntryFactory::createOne(['product' => $product, 'location' => $location]);
         }
 
-        // Delete one entry
         $this->apiDelete('/stocks/entries/' . $entries[0]->getId());
 
         $data = static::assertJsonResponse($this->apiGet('/shopping-list'), Response::HTTP_OK);
@@ -788,9 +723,6 @@ class ShoppingListAutoAddTest extends WebTestCase
         static::assertSame(1, $data['data'][0]['amount']); // min 5 - stock 4
     }
 
-    /**
-     * Consuming below min yields exactly one auto item (no duplicates).
-     */
     public function testConsumeStockReconcilesOnceInRequest(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -802,12 +734,10 @@ class ShoppingListAutoAddTest extends WebTestCase
             'minStock' => 5
         ]);
 
-        // Create 5 stock entries
         for ($i = 0; $i < 5; $i++) {
             StockEntryFactory::createOne(['product' => $product, 'location' => $location]);
         }
 
-        // Consume 2
         $this->apiPost('/stocks/consume', [
             'product_id' => (string) $product->getId(),
             'location_id' => (string) $location->getId(),
@@ -819,8 +749,6 @@ class ShoppingListAutoAddTest extends WebTestCase
         static::assertSame('auto', $data['data'][0]['source']);
         static::assertSame(2, $data['data'][0]['amount']);
     }
-
-    // ========== minStock Change Tests ==========
 
     public function testMinStockIncreaseCreatesAutoItem(): void
     {
@@ -838,7 +766,6 @@ class ShoppingListAutoAddTest extends WebTestCase
             StockEntryFactory::createOne(['product' => $product, 'location' => $location]);
         }
 
-        // Verify no shopping list item exists
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertListResponse($data, 0);
@@ -852,7 +779,6 @@ class ShoppingListAutoAddTest extends WebTestCase
             'active' => true
         ]);
 
-        // Should now have auto item with amount 2
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertListResponse($data, 1);
@@ -872,7 +798,7 @@ class ShoppingListAutoAddTest extends WebTestCase
         ]);
         $this->setStockLevel($product, $location, 2); // at min 1, no deficit
 
-        // Raise min to 5 -> deficit 3, must reconcile in-request via the same mechanism.
+        // Raise min to 5 -> deficit 3, reconciled in the same request.
         $response = $this->apiPut('/products/' . $product->getId(), [
             'name' => 'Butter',
             'category_id' => (string) $category->getId(),
@@ -903,7 +829,6 @@ class ShoppingListAutoAddTest extends WebTestCase
         $this->setStockLevel($product, $location, 3);
         $this->shoppingListService->handleStockChange($product->getId());
 
-        // Verify auto item exists with amount 2
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertListResponse($data, 1);
@@ -918,7 +843,6 @@ class ShoppingListAutoAddTest extends WebTestCase
             'active' => true
         ]);
 
-        // Auto item should be removed
         $response = $this->apiGet('/shopping-list');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertListResponse($data, 0);

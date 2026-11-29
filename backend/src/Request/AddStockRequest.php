@@ -20,7 +20,7 @@ final readonly class AddStockRequest
         public string $locationId,
 
         #[Assert\Positive]
-        // Cap per-request units (W5, #59): stock is one row per unit, so guard against fat-finger mass inserts. Consume is uncapped by design.
+        // Cap per-request units: stock is one row per unit, so guard against fat-finger mass inserts. Consume is uncapped by design.
         #[Assert\LessThanOrEqual(value: self::MAX_QUANTITY, message: 'Quantity must not exceed {{ compared_value }}.')]
         public int $quantity = 1,
 

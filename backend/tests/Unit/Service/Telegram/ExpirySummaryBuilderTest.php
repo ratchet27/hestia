@@ -56,7 +56,6 @@ final class ExpirySummaryBuilderTest extends TestCase
         static::assertStringContainsString('🔔 Скоро истекает', $text);
         static::assertStringContainsString('Йогурт (Холодильник) — сегодня', $text);
         static::assertStringContainsString('Хлеб (Кладовая) — через 2 дн.', $text);
-        // App name is Гестия, never Хестия.
         static::assertStringNotContainsString('Хестия', $text);
     }
 

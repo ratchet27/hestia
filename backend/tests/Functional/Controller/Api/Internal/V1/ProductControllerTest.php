@@ -63,8 +63,6 @@ class ProductControllerTest extends WebTestCase
         return LocationFactory::createOne($attributes);
     }
 
-    // ========== List Tests ==========
-
     public function testListReturnsEmptyWhenNoData(): void
     {
         $response = $this->apiGet('/products');
@@ -165,8 +163,6 @@ class ProductControllerTest extends WebTestCase
         static::assertSame('Apple Juice', $data['data'][0]['name']);
     }
 
-    // ========== Show Tests ==========
-
     public function testShowReturnsProduct(): void
     {
         $product = $this->createProduct(['name' => 'Test Product']);
@@ -242,8 +238,6 @@ class ProductControllerTest extends WebTestCase
         static::assertSame(5, $productData['min_stock']);
         static::assertTrue($productData['active']);
     }
-
-    // ========== Create Tests ==========
 
     public function testCreateProductWithMinimalFields(): void
     {
@@ -578,11 +572,7 @@ class ProductControllerTest extends WebTestCase
         );
     }
 
-    // ========== Update Tests ==========
-
     /**
-     * Build a full PUT payload from a product with optional overrides.
-     *
      * @param array<string, mixed> $overrides
      * @return array<string, mixed>
      */
@@ -723,8 +713,6 @@ class ProductControllerTest extends WebTestCase
         static::assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
     }
 
-    // ========== Delete Tests ==========
-
     public function testDeleteProductSoftDeleteByDefault(): void
     {
         $product = $this->createProduct(['active' => true]);
@@ -734,7 +722,6 @@ class ProductControllerTest extends WebTestCase
 
         static::assertSame(Response::HTTP_NO_CONTENT, $response->getStatusCode(), (string) $response->getContent());
 
-        // Verify product is deactivated but still exists
         $response = $this->apiGet('/products/' . $productId);
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
 
@@ -750,7 +737,6 @@ class ProductControllerTest extends WebTestCase
 
         static::assertSame(Response::HTTP_NO_CONTENT, $response->getStatusCode(), (string) $response->getContent());
 
-        // Verify product no longer exists
         $response = $this->apiGet('/products/' . $productId);
         static::assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode(), (string) $response->getContent());
     }
@@ -771,12 +757,6 @@ class ProductControllerTest extends WebTestCase
         static::assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
     }
 
-    // ========== Mutation Killing Tests ==========
-
-    /**
-     * Kills mutant #1: Removes setUnit() in updateProduct.
-     * Verifies unit is actually updated in the response AND database.
-     */
     public function testUpdateProductPersistsUnitToDatabase(): void
     {
         $product = $this->createProduct(['unit' => ProductUnit::PIECE]);
@@ -786,10 +766,8 @@ class ProductControllerTest extends WebTestCase
         ]));
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
 
-        // Verify unit is updated in response
         static::assertSame('kg', $data['data']['unit']);
 
-        // Verify persisted to database
         $this->assertDatabaseHas(Product::class, [
             'id' => $product->getId(),
             'unit' => ProductUnit::KG
@@ -830,8 +808,6 @@ class ProductControllerTest extends WebTestCase
         $this->assertDatabaseHas(Product::class, ['id' => $product->getId(), 'minStock' => 1]);
         $this->assertDatabaseMissing(\App\Entity\Barcode::class, ['barcode' => '222']);
     }
-
-    // ========== Barcode Sync Tests ==========
 
     public function testCreateProductWithBarcodes(): void
     {
@@ -885,17 +861,14 @@ class ProductControllerTest extends WebTestCase
 
     public function testUpdateProductRemoveBarcodes(): void
     {
-        // Create product WITHOUT barcodes first
         $product = $this->createProduct();
 
-        // Add barcodes via update
         $response = $this->apiPut('/products/' . $product->getId(), $this->buildUpdatePayload($product, [
             'barcodes' => ['1111111111111', '2222222222222']
         ]));
         $addData = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertCount(2, $addData['data']['barcodes'], 'Expected 2 barcodes after adding');
 
-        // Now remove one barcode
         $response = $this->apiPut('/products/' . $product->getId(), $this->buildUpdatePayload($product, [
             'barcodes' => ['1111111111111']
         ]));
@@ -911,8 +884,8 @@ class ProductControllerTest extends WebTestCase
         BarcodeFactory::createOne(['barcode' => '1111111111111', 'product' => $product]);
         BarcodeFactory::createOne(['barcode' => '2222222222222', 'product' => $product]);
 
-        // Removing the first element leaves the collection keyed [1 => ...], which
-        // used to serialise as {"1": {...}}.
+        // Removing the first element leaves the collection keyed [1 => ...]; it must
+        // still serialise as a JSON array, not as {"1": {...}}.
         $response = $this->apiPut('/products/' . $product->getId(), $this->buildUpdatePayload($product, [
             'barcodes' => ['2222222222222']
         ]));
@@ -941,7 +914,6 @@ class ProductControllerTest extends WebTestCase
         $product = $this->createProduct();
         BarcodeFactory::createOne(['barcode' => '1111111111111', 'product' => $product]);
 
-        // Update with same barcode - should not error
         $response = $this->apiPut('/products/' . $product->getId(), $this->buildUpdatePayload($product, [
             'barcodes' => ['1111111111111', '2222222222222']
         ]));
@@ -989,32 +961,23 @@ class ProductControllerTest extends WebTestCase
         static::assertSame('Existing Product', $data['product_name']);
     }
 
-    /**
-     * Kills mutant: Removes $product->removeBarcode($barcode) in syncBarcodes.
-     * Verifies barcode is actually deleted from database when removed via update.
-     */
     public function testUpdateProductRemovesBarcodeFromDatabase(): void
     {
         $product = $this->createProduct();
         BarcodeFactory::createOne(['barcode' => '1111111111111', 'product' => $product]);
         BarcodeFactory::createOne(['barcode' => '2222222222222', 'product' => $product]);
 
-        // Update product keeping only one barcode
         $response = $this->apiPut('/products/' . $product->getId(), $this->buildUpdatePayload($product, [
             'barcodes' => ['1111111111111']
         ]));
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
 
-        // Verify response shows only the kept barcode
         static::assertCount(1, $data['data']['barcodes']);
         static::assertSame('1111111111111', $data['data']['barcodes'][0]['barcode']);
 
-        // Verify database: kept barcode exists, removed barcode is deleted
         $this->assertDatabaseHas(Barcode::class, ['barcode' => '1111111111111']);
         $this->assertDatabaseMissing(Barcode::class, ['barcode' => '2222222222222']);
     }
-
-    // ========== Audit follow-ups (B-A1, B-A2, B-A4, SEC-4) ==========
 
     public function testHardDeleteWithStockEntriesReturnsConflict(): void
     {

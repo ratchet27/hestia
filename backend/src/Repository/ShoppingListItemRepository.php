@@ -21,9 +21,6 @@ class ShoppingListItemRepository extends ServiceEntityRepository
         parent::__construct($registry, ShoppingListItem::class);
     }
 
-    /**
-     * Find an existing item by product (for upsert logic).
-     */
     public function findByProduct(Product $product): ?ShoppingListItem
     {
         return $this
@@ -74,9 +71,6 @@ class ShoppingListItemRepository extends ServiceEntityRepository
             ) === 1;
     }
 
-    /**
-     * Find an auto-generated item by product (for auto-removal check).
-     */
     public function findAutoItemByProduct(Product $product): ?ShoppingListItem
     {
         return $this
@@ -89,11 +83,7 @@ class ShoppingListItemRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
-    /**
-     * Find all items ordered by done status, then creation date.
-     *
-     * @return ShoppingListItem[]
-     */
+    /** @return ShoppingListItem[] */
     public function findAllOrdered(): array
     {
         // The response reads the product name per row; fetch-join it.
@@ -107,11 +97,7 @@ class ShoppingListItemRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    /**
-     * Delete all completed items.
-     *
-     * @return int Number of deleted items
-     */
+    /** @return int number of deleted items */
     public function deleteCompleted(): int
     {
         return (int) $this

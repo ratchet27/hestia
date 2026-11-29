@@ -58,8 +58,6 @@ class ShoppingListControllerTest extends WebTestCase
         return LocationFactory::createOne($attributes);
     }
 
-    // ========== List Tests ==========
-
     public function testIndexReturnsEmptyArray(): void
     {
         $response = $this->apiGet('/shopping-list');
@@ -118,8 +116,6 @@ class ShoppingListControllerTest extends WebTestCase
         static::assertTrue($data['data'][1]['done']);
     }
 
-    // ========== Show Tests ==========
-
     public function testShowReturnsItem(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -147,8 +143,6 @@ class ShoppingListControllerTest extends WebTestCase
 
         static::assertSame('SHOPPING_LIST_ITEM_NOT_FOUND', $data['type']);
     }
-
-    // ========== Create Tests ==========
 
     public function testCreateWithProduct(): void
     {
@@ -195,25 +189,21 @@ class ShoppingListControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Create existing item with amount 2
         $this->createItem([
             'product' => $product,
             'amount' => 2,
             'source' => ShoppingListSource::AUTO
         ]);
 
-        // Add same product with amount 5
         $response = $this->apiPost('/shopping-list', [
             'product_id' => (string) $product->getId(),
             'amount' => 5
         ]);
         $data = static::assertJsonResponse($response, Response::HTTP_CREATED);
 
-        // Should use max(2, 5) = 5 and convert to manual
         static::assertSame(5, $data['data']['amount']);
         static::assertSame('manual', $data['data']['source']);
 
-        // Should only have 1 item total
         $listResponse = $this->apiGet('/shopping-list');
         $listData = static::assertJsonResponse($listResponse, Response::HTTP_OK);
         static::assertListResponse($listData, 1);
@@ -229,17 +219,14 @@ class ShoppingListControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Create existing item with amount 10
         $this->createItem(['product' => $product, 'amount' => 10]);
 
-        // Add same product with amount 3 (less than existing)
         $response = $this->apiPost('/shopping-list', [
             'product_id' => (string) $product->getId(),
             'amount' => 3
         ]);
         $data = static::assertJsonResponse($response, Response::HTTP_CREATED);
 
-        // Should keep max(10, 3) = 10
         static::assertSame(10, $data['data']['amount']);
     }
 
@@ -253,14 +240,12 @@ class ShoppingListControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Create existing AUTO item with amount 10
         $this->createItem([
             'product' => $product,
             'amount' => 10,
             'source' => ShoppingListSource::AUTO
         ]);
 
-        // Add same product with amount 3 (non-increasing, so max stays 10)
         $response = $this->apiPost('/shopping-list', [
             'product_id' => (string) $product->getId(),
             'amount' => 3
@@ -282,10 +267,8 @@ class ShoppingListControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Create existing item with no note
         $this->createItem(['product' => $product, 'amount' => 2, 'note' => null]);
 
-        // Add same product with a note
         $response = $this->apiPost('/shopping-list', [
             'product_id' => (string) $product->getId(),
             'amount' => 1,
@@ -293,7 +276,6 @@ class ShoppingListControllerTest extends WebTestCase
         ]);
         $data = static::assertJsonResponse($response, Response::HTTP_CREATED);
 
-        // Note should be updated
         static::assertSame('New note added', $data['data']['note']);
     }
 
@@ -307,17 +289,14 @@ class ShoppingListControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Create existing item with a note
         $this->createItem(['product' => $product, 'amount' => 2, 'note' => 'Original note']);
 
-        // Add same product without a note
         $response = $this->apiPost('/shopping-list', [
             'product_id' => (string) $product->getId(),
             'amount' => 1
         ]);
         $data = static::assertJsonResponse($response, Response::HTTP_CREATED);
 
-        // Original note should be preserved
         static::assertSame('Original note', $data['data']['note']);
     }
 
@@ -331,8 +310,6 @@ class ShoppingListControllerTest extends WebTestCase
 
         static::assertSame('manual', $data['data']['source']);
     }
-
-    // ========== Update Tests ==========
 
     public function testUpdateAmount(): void
     {
@@ -414,20 +391,17 @@ class ShoppingListControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Create AUTO item
         $item = $this->createItem([
             'product' => $product,
             'amount' => 5,
             'source' => ShoppingListSource::AUTO
         ]);
 
-        // Update amount
         $response = $this->apiPatch('/shopping-list/' . $item->getId(), [
             'amount' => 3
         ]);
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
 
-        // Should be converted to MANUAL
         static::assertSame(3, $data['data']['amount']);
         static::assertSame('manual', $data['data']['source']);
     }
@@ -442,20 +416,17 @@ class ShoppingListControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Create AUTO item
         $item = $this->createItem([
             'product' => $product,
             'amount' => 5,
             'source' => ShoppingListSource::AUTO
         ]);
 
-        // Update only note
         $response = $this->apiPatch('/shopping-list/' . $item->getId(), [
             'note' => 'Buy the organic one'
         ]);
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
 
-        // Should remain AUTO
         static::assertSame(5, $data['data']['amount']);
         static::assertSame('auto', $data['data']['source']);
     }
@@ -472,14 +443,12 @@ class ShoppingListControllerTest extends WebTestCase
 
         $item = $this->createItem(['product' => $product, 'amount' => 2, 'note' => null, 'done' => false]);
 
-        // Update multiple fields
         $this->apiPatch('/shopping-list/' . $item->getId(), [
             'amount' => 10,
             'note' => 'Updated note',
             'done' => true
         ]);
 
-        // Verify changes are persisted to database
         $this->assertDatabaseHas(ShoppingListItem::class, [
             'id' => $item->getId(),
             'amount' => 10,
@@ -487,8 +456,6 @@ class ShoppingListControllerTest extends WebTestCase
             'done' => true
         ]);
     }
-
-    // ========== Delete Tests ==========
 
     public function testDeleteRemovesItem(): void
     {
@@ -506,7 +473,6 @@ class ShoppingListControllerTest extends WebTestCase
         $response = $this->apiDelete('/shopping-list/' . $itemId);
         static::assertSame(Response::HTTP_NO_CONTENT, $response->getStatusCode());
 
-        // Verify it's removed from database
         $this->assertDatabaseMissing(ShoppingListItem::class, ['id' => $itemId]);
     }
 
@@ -517,8 +483,6 @@ class ShoppingListControllerTest extends WebTestCase
 
         static::assertSame('SHOPPING_LIST_ITEM_NOT_FOUND', $data['type']);
     }
-
-    // ========== Clear Completed Tests ==========
 
     public function testClearCompletedRemovesDoneItems(): void
     {
@@ -546,11 +510,9 @@ class ShoppingListControllerTest extends WebTestCase
 
         static::assertSame(2, $data['data']['cleared']);
 
-        // Verify done items are removed from database
         $this->assertDatabaseMissing(ShoppingListItem::class, ['id' => $doneItem1->getId()]);
         $this->assertDatabaseMissing(ShoppingListItem::class, ['id' => $doneItem2->getId()]);
 
-        // Verify pending item remains in database
         $this->assertDatabaseHas(ShoppingListItem::class, ['id' => $pendingItem->getId(), 'done' => false]);
     }
 
@@ -571,8 +533,6 @@ class ShoppingListControllerTest extends WebTestCase
 
         static::assertSame(0, $data['data']['cleared']);
     }
-
-    // ========== Source Types Tests ==========
 
     public function testItemSourceTypesArePreserved(): void
     {
@@ -607,12 +567,6 @@ class ShoppingListControllerTest extends WebTestCase
         static::assertContains('recipe', $sources);
     }
 
-    // ========== Mutation Killing Tests ==========
-
-    /**
-     * Kills mutant #7: Removes flush() in merge path.
-     * Verifies data is actually persisted after merging.
-     */
     public function testCreateMergePersistsToDatabase(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -623,20 +577,17 @@ class ShoppingListControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Create existing auto item
         $this->createItem([
             'product' => $product,
             'amount' => 2,
             'source' => ShoppingListSource::AUTO
         ]);
 
-        // Merge via API - this should persist the changes
         $this->apiPost('/shopping-list', [
             'product_id' => (string) $product->getId(),
             'amount' => 5
         ]);
 
-        // Verify in database (not just API response)
         $this->assertDatabaseHas(ShoppingListItem::class, [
             'product' => $product,
             'amount' => 5,
@@ -644,10 +595,6 @@ class ShoppingListControllerTest extends WebTestCase
         ]);
     }
 
-    /**
-     * Kills mutant #8: Removes setSource(MANUAL).
-     * Verifies source is set to manual for new items.
-     */
     public function testCreateNewItemSetsSourceToManualInDatabase(): void
     {
         $response = $this->apiPost('/shopping-list', [
@@ -656,17 +603,12 @@ class ShoppingListControllerTest extends WebTestCase
         ]);
         $data = static::assertJsonResponse($response, Response::HTTP_CREATED);
 
-        // Verify source in database
         $this->assertDatabaseHas(ShoppingListItem::class, [
             'id' => $data['data']['id'],
             'source' => 'manual'
         ]);
     }
 
-    /**
-     * Kills mutants #9, #10: Removes persist() and flush() for new items.
-     * Verifies new items are actually saved to database.
-     */
     public function testCreateNewItemPersistsToDatabase(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -684,7 +626,6 @@ class ShoppingListControllerTest extends WebTestCase
         ]);
         $data = static::assertJsonResponse($response, Response::HTTP_CREATED);
 
-        // Verify item exists in database with all fields
         $this->assertDatabaseHas(ShoppingListItem::class, [
             'id' => $data['data']['id'],
             'product' => $product,

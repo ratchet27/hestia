@@ -51,16 +51,13 @@ export function StockPage(): ReactElement {
   const addStock = useAddStock();
   const consumeStock = useConsumeStock();
 
-  // Filter entries by location and search term (client-side)
   const filteredEntries = useMemo(() => {
     let result = allEntries;
 
-    // Filter by location
     if (selectedLocationId) {
       result = result.filter((e) => e.location.id === selectedLocationId);
     }
 
-    // Filter by search term
     if (searchTerm.trim()) {
       const term = searchTerm.toLowerCase();
       result = result.filter((e) =>
@@ -71,7 +68,7 @@ export function StockPage(): ReactElement {
     return result;
   }, [allEntries, selectedLocationId, searchTerm]);
 
-  // Sort by expiry date
+  // Soonest expiry first; entries without a date last.
   const sortedEntries = useMemo(() => {
     return [...filteredEntries].sort((a, b) => {
       if (!a.best_before) return 1;
@@ -82,7 +79,7 @@ export function StockPage(): ReactElement {
     });
   }, [filteredEntries]);
 
-  // Count entries per location (from ALL entries, not filtered)
+  // From all entries: a tab's count ignores the search term.
   const locationCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const entry of allEntries) {
@@ -91,7 +88,6 @@ export function StockPage(): ReactElement {
     return counts;
   }, [allEntries]);
 
-  // Count expired and soon-to-expire items
   const expiredCount = expiringItems.filter(
     (item) => item.days_until_expiry < 0,
   ).length;
@@ -113,9 +109,9 @@ export function StockPage(): ReactElement {
     );
   };
 
-  // "Consumed", "done" and "thrown away" all mean the same thing to the API
-  // today: one entry of this product leaves this location. The UI keeps the
-  // separate buttons for intent; the model has no waste tracking yet.
+  // "Consumed", "done" and "thrown away" all mean the same thing to the API:
+  // one entry of this product leaves this location. The separate buttons only
+  // express intent; there is no waste tracking.
   const removeEntry = (entry: StockEntryResponse | ExpiringEntryResponse) => {
     consumeStock.mutate({
       product_id: entry.product.id,

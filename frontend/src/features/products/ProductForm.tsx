@@ -266,7 +266,6 @@ export function ProductForm({
         {...register("active")}
       />
 
-      {/* Barcodes section */}
       <div className="border-t border-stone-200 pt-4">
         <button
           type="button"

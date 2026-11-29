@@ -58,16 +58,12 @@ describe("RecipesPage", () => {
 
     render(<RecipesPage />);
 
-    // Recipe name appears
     expect(await screen.findByText("Паста")).toBeInTheDocument();
 
-    // Ingredient name appears
     expect(screen.getByText("Соус")).toBeInTheDocument();
 
-    // Stock count "1 / 2" appears
     expect(screen.getByText(/1 \/ 2/)).toBeInTheDocument();
 
-    // Cook button is disabled because not cookable
     const cookButton = screen.getByRole("button", { name: /Приготовить/i });
     expect(cookButton).toBeDisabled();
   });
@@ -105,10 +101,8 @@ describe("RecipesPage", () => {
 
     const { user } = render(<RecipesPage />);
 
-    // Wait for recipe to load
     expect(await screen.findByText("Паста")).toBeInTheDocument();
 
-    // Click "В список покупок"
     const addButton = screen.getByRole("button", { name: /В список покупок/i });
     await user.click(addButton);
 

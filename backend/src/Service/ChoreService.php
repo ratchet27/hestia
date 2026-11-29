@@ -62,7 +62,7 @@ class ChoreService
             $newType !== $chore->getScheduleType() || $request->scheduleValue !== $chore->getScheduleValue();
 
         // Recompute next-due only on a real schedule change; a name/assignee-only edit
-        // must leave nextDueDate untouched. Anchored to now (clock restart) via reschedule.
+        // must leave nextDueDate untouched.
         if ($scheduleChanged) {
             $chore->reschedule($newType, $request->scheduleValue, $this->calendar->now());
         }

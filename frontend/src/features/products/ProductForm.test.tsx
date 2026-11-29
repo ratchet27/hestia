@@ -88,7 +88,6 @@ describe("ProductForm", () => {
       <ProductForm {...defaultProps} onSubmit={onSubmit} />,
     );
 
-    // Submit without filling name
     await user.click(screen.getByRole("button", { name: /Создать/i }));
 
     await waitFor(() => {
@@ -100,27 +99,21 @@ describe("ProductForm", () => {
   it("toggles barcode section visibility", async () => {
     const { user } = render(<ProductForm {...defaultProps} />);
 
-    // Barcode section should be collapsed by default
     expect(screen.queryByPlaceholderText(/штрихкод/i)).not.toBeInTheDocument();
 
-    // Click to expand
     await user.click(screen.getByText(/Штрихкоды/i));
 
-    // Now barcode input should be visible
     expect(screen.getByPlaceholderText(/штрихкод/i)).toBeInTheDocument();
   });
 
   it("adds barcode to list", async () => {
     const { user } = render(<ProductForm {...defaultProps} />);
 
-    // Expand barcode section
     await user.click(screen.getByText(/Штрихкоды/i));
 
-    // Add barcode
     await user.type(screen.getByPlaceholderText(/штрихкод/i), "1234567890");
     await user.click(screen.getByRole("button", { name: /Добавить/i }));
 
-    // Barcode should appear in list
     expect(screen.getByText("1234567890")).toBeInTheDocument();
   });
 
@@ -129,13 +122,11 @@ describe("ProductForm", () => {
       <ProductForm {...defaultProps} initialBarcode="1234567890" />,
     );
 
-    // Barcode should be visible (section auto-expanded when initialBarcode provided)
+    // initialBarcode auto-expands the section.
     expect(screen.getByText("1234567890")).toBeInTheDocument();
 
-    // Remove barcode
     await user.click(screen.getByRole("button", { name: "×" }));
 
-    // Barcode should be gone
     expect(screen.queryByText("1234567890")).not.toBeInTheDocument();
   });
 
@@ -168,10 +159,8 @@ describe("ProductForm", () => {
       <ProductForm {...defaultProps} onSubmit={onSubmit} />,
     );
 
-    // Fill form
     await user.type(screen.getByLabelText(/Название/i), "Молоко 3.2%");
 
-    // Submit
     await user.click(screen.getByRole("button", { name: /Создать/i }));
 
     await waitFor(() => {

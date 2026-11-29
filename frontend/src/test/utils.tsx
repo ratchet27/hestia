@@ -22,7 +22,6 @@ interface WrapperProps {
   children: ReactNode;
 }
 
-// Wraps components with all necessary providers
 function AllProviders({ children }: WrapperProps) {
   const queryClient = createTestQueryClient();
 
@@ -38,7 +37,6 @@ function AllProviders({ children }: WrapperProps) {
   );
 }
 
-// Custom render that includes providers and user event
 function customRender(
   ui: ReactElement,
   options?: Omit<RenderOptions, "wrapper">,
@@ -49,9 +47,7 @@ function customRender(
   };
 }
 
-// Re-export everything from testing-library
 export * from "@testing-library/react";
 export { userEvent } from "@testing-library/user-event";
 
-// Override render with our custom version
 export { customRender as render };

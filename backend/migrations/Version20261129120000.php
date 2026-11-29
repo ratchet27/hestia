@@ -8,16 +8,12 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
 /**
- * Chores used to be scheduled with an instant in the household zone (+05:00) that the stock
- * datetime type wrote as wall-clock time into TIMESTAMP WITHOUT TIME ZONE, while every other
- * timestamp is UTC:
+ * Both chore columns held household (+05:00) wall-clock time in TIMESTAMP WITHOUT TIME ZONE,
+ * while every other timestamp is UTC:
  *
- * - next_due_at held household midnight of the due day. It becomes next_due_date (DATE); the
- *   date part of the stored value is the due day, so the cast keeps it.
- * - last_done_at held the household wall-clock time of completion, 5 hours ahead of the UTC
- *   instant. Every write since scheduling moved to the household zone (2ea7a67, before any
- *   real row existed) did so, and Asia/Almaty has been UTC+5 throughout, so all rows shift
- *   back by exactly 5 hours.
+ * - next_due_at held household midnight of the due day, so casting it to DATE keeps the due day.
+ * - last_done_at was 5 hours ahead of the UTC instant in every row (Asia/Almaty has been UTC+5
+ *   throughout), so all rows shift back by exactly 5 hours.
  */
 final class Version20261129120000 extends AbstractMigration
 {

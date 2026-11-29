@@ -29,7 +29,7 @@ final readonly class AddShoppingItemRequest
 
     /**
      * An item needs something to display: either a product or a custom name.
-     * Without this, `POST /shopping-list {}` used to create a nameless row.
+     * Without it, `POST /shopping-list {}` would create a nameless row.
      */
     #[Assert\Callback]
     public function validateHasName(ExecutionContextInterface $context): void

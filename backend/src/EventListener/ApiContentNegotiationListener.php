@@ -29,7 +29,6 @@ final readonly class ApiContentNegotiationListener
             return;
         }
 
-        // Skip content negotiation for API documentation endpoints
         if (str_starts_with($path, '/api/doc')) {
             return;
         }

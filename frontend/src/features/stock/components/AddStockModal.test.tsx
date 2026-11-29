@@ -80,7 +80,6 @@ describe("AddStockModal", () => {
       />,
     );
 
-    // Try to submit without selecting product
     await user.click(screen.getByRole("button", { name: /Добавить/i }));
 
     // The error text is attached to the product select, not just on screen.
@@ -137,7 +136,6 @@ describe("AddStockModal", () => {
       />,
     );
 
-    // Wait for useEffect to set the location
     await waitFor(() => {
       const locationSelect = screen.getByLabelText(
         /Место/i,

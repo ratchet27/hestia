@@ -7,9 +7,6 @@ namespace App\Exception;
 use RuntimeException;
 use Throwable;
 
-/**
- * Base exception for all API errors.
- */
 class ApiException extends RuntimeException
 {
     public function __construct(

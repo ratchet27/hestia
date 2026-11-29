@@ -9,14 +9,11 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
 /**
- * products.unit becomes App\Enum\ProductUnit. Until now it was free text: the SPA's form stored
- * Cyrillic abbreviations ("шт", "кг", …) while the backend defaulted to "piece". Every value the
- * form could write maps to a neutral code; "piece" stays.
+ * products.unit goes from free text (the SPA stored "шт", "кг", …; the backend defaulted to
+ * "piece") to App\Enum\ProductUnit codes.
  *
- * Any other value aborts the migration instead of being guessed: a unit is a measurement, so
- * silently turning an unknown "кор" or "liters" into "piece" would mislabel the product, and
- * nothing could recover the original afterwards. Only a direct API call could have stored such
- * a value; fix those rows by hand (the error lists them) and run the migration again.
+ * Any other value aborts instead of being guessed: turning an unknown "кор" into "piece" would
+ * mislabel the product irrecoverably. Fix the listed rows by hand and run the migration again.
  *
  * The column stays VARCHAR(50) DEFAULT 'piece' (no native PostgreSQL enum).
  */
@@ -33,10 +30,7 @@ final class Version20261129130000 extends AbstractMigration
         'уп' => 'pack',
     ];
 
-    /**
-     * ProductUnit code → the old form's value. "piece" goes back to "шт", the value the old form
-     * offers; rows that held the backend default "piece" before the migration come back as "шт".
-     */
+    /** ProductUnit code → the old form's value; rows that held the old default "piece" come back as "шт". */
     private const array DOWN = [
         'piece' => 'шт',
         'kg' => 'кг',

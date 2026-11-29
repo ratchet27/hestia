@@ -7,9 +7,6 @@ namespace DoctrineMigrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/**
- * Auto-generated Migration: Please modify to your needs!
- */
 final class Version20260117195104 extends AbstractMigration
 {
     public function getDescription(): string
@@ -19,7 +16,6 @@ final class Version20260117195104 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        // this up() migration is auto-generated, please modify it to your needs
         $this->addSql('CREATE TABLE barcodes (id UUID NOT NULL, barcode VARCHAR(50) NOT NULL, created_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, product_id UUID NOT NULL, PRIMARY KEY (id))');
         $this->addSql('CREATE UNIQUE INDEX UNIQ_BF48A56497AE0266 ON barcodes (barcode)');
         $this->addSql('CREATE INDEX IDX_BF48A5644584665A ON barcodes (product_id)');
@@ -38,7 +34,6 @@ final class Version20260117195104 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        // this down() migration is auto-generated, please modify it to your needs
         $this->addSql('ALTER TABLE barcodes DROP CONSTRAINT FK_BF48A5644584665A');
         $this->addSql('ALTER TABLE products DROP CONSTRAINT FK_B3BA5A5A12469DE2');
         $this->addSql('ALTER TABLE products DROP CONSTRAINT FK_B3BA5A5AD2BE3238');

@@ -11,7 +11,7 @@ use Zenstruck\Foundry\Attribute\AsFixture;
 use Zenstruck\Foundry\Story;
 
 #[AsFixture(name: 'main')]
-/** Dev fixtures: the same default taxonomy app:seed installs, plus nothing else yet. */
+/** Dev fixtures: the same default taxonomy app:seed installs. */
 final class AppStory extends Story
 {
     public function build(): void

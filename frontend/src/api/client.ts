@@ -1,9 +1,8 @@
 import { paths } from "../paths";
 import type { ApiProblem, ApiProblemErrorsItem } from "./generated/models";
 
-// Empty by default: the API is same-origin. In dev the Vite proxy forwards /api
-// to the backend; in prod Caddy serves the SPA and the API from one host.
-// VITE_API_BASE_URL stays empty: with no CORS a different origin cannot work.
+// Same-origin: the Vite proxy (dev) and Caddy (prod) serve /api beside the SPA.
+// The backend sends no CORS headers, so a different origin cannot work.
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
 
 /**
@@ -55,7 +54,6 @@ export async function apiFetch<T>(
     ...options?.headers,
   };
 
-  // Add CSRF token if available
   const csrfToken = getCsrfToken();
   if (csrfToken) {
     (reqHeaders as Record<string, string>)["X-CSRF-Token"] = csrfToken;
@@ -64,10 +62,9 @@ export async function apiFetch<T>(
   const response = await fetch(`${BASE_URL}${url}`, {
     ...options,
     headers: reqHeaders,
-    credentials: "include", // Include cookies for session auth
+    credentials: "include",
   });
 
-  // Handle 204 No Content
   if (response.status === 204) {
     return {
       data: undefined,
@@ -76,12 +73,10 @@ export async function apiFetch<T>(
     } as T;
   }
 
-  // Parse response body
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    // Response body is not JSON
     if (!response.ok) {
       throw new ApiError(response.status);
     }
@@ -92,7 +87,8 @@ export async function apiFetch<T>(
     } as T;
   }
 
-  // Handle errors - throw so they don't reach calling code
+  // A 401 from /auth/me or /auth/login is an answer ("anonymous", "wrong
+  // password"); any other 401 is an expired session.
   if (!response.ok) {
     if (
       response.status === 401 &&
@@ -107,7 +103,7 @@ export async function apiFetch<T>(
     throw new ApiError(response.status, data as Partial<ApiProblem>);
   }
 
-  // Wrap successful response as Orval expects: { data, status, headers }
+  // The shape Orval's generated calls expect.
   return {
     data,
     status: response.status,

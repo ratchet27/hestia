@@ -103,7 +103,6 @@ describe("ProductsPage", () => {
 
     expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
 
-    // Wait for products to load
     await screen.findByText("Молоко");
   });
 
@@ -129,14 +128,11 @@ describe("ProductsPage", () => {
 
     const { user } = render(<ProductsPage />);
 
-    // Wait for products to load
     await screen.findByText("Молоко");
     expect(screen.getByText("Курица")).toBeInTheDocument();
 
-    // Type in search
     await user.type(screen.getByPlaceholderText(/Поиск по названию/i), "Мол");
 
-    // Should show only Молоко
     expect(screen.getByText("Молоко")).toBeInTheDocument();
     expect(screen.queryByText("Курица")).not.toBeInTheDocument();
   });
@@ -146,17 +142,15 @@ describe("ProductsPage", () => {
 
     const { user } = render(<ProductsPage />);
 
-    // Wait for products to load
     await screen.findByText("Молоко");
     expect(screen.getByText("Курица")).toBeInTheDocument();
 
-    // Select category filter
     await user.selectOptions(
       screen.getByRole("combobox", { name: "" }),
       "cat-2",
     );
 
-    // Should show only Курица (Мясо category)
+    // cat-2 is Мясо, Курица's category.
     expect(screen.queryByText("Молоко")).not.toBeInTheDocument();
     expect(screen.getByText("Курица")).toBeInTheDocument();
   });
@@ -166,13 +160,10 @@ describe("ProductsPage", () => {
 
     const { user } = render(<ProductsPage />);
 
-    // Wait for products to load
     await screen.findByText("Молоко");
 
-    // Click add button
     await user.click(screen.getByRole("button", { name: /Новый товар/i }));
 
-    // Modal should open - check for the form inside the modal
     expect(screen.getByLabelText(/Название/i)).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /Создать/i }),
