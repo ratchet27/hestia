@@ -58,7 +58,7 @@ export const getGetApiTasksListUrl = (params?: GetApiTasksListParams,) => {
 }
 
 /**
- * Returns a list of tasks.
+ * Returns a list of tasks. `completed` lists tasks done within the last 72 hours.
  * @summary List tasks
  */
 export const getApiTasksList = async (params?: GetApiTasksListParams, options?: Parameters<typeof apiFetch>[1]): Promise<getApiTasksListResponse> => {

@@ -12,6 +12,11 @@ export interface TaskResponse {
   name: string;
   /** @nullable */
   due_date?: string | null;
+  /**
+     * Whole household calendar days from today to due_date: 0 = due today, negative = overdue; null without a due date.
+     * @nullable
+     */
+  days_until_due?: number | null;
   priority: TaskPriority;
   done: boolean;
   /** @nullable */

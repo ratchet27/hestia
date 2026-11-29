@@ -16,7 +16,10 @@ export interface ChoreResponse {
   assignee?: string | null;
   /** @nullable */
   last_done_at?: string | null;
-  next_due_at: string;
+  /** The household calendar day the chore is next due on. */
+  next_due_date: string;
+  /** Whole household calendar days from today to next_due_date: 0 = due today, negative = overdue. */
+  days_until_due: number;
   created_at: string;
   /** @nullable */
   updated_at?: string | null;
