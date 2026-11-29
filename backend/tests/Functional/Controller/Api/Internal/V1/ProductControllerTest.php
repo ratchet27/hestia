@@ -923,6 +923,41 @@ class ProductControllerTest extends WebTestCase
         $this->assertDatabaseMissing(ShoppingListItem::class, ['product' => $product->getId()]);
     }
 
+    /**
+     * Creating a product reconciles the shopping list like every other write to
+     * the deficit inputs: a new product with min_stock and no stock is already short.
+     */
+    public function testCreatingProductWithMinStockAddsAutoItemInRequest(): void
+    {
+        $response = $this->apiPost('/products', [
+            'name' => 'Rice',
+            'category_id' => $this->createCategory()->getId(),
+            'default_location_id' => $this->createLocation()->getId(),
+            'min_stock' => 3
+        ]);
+        static::assertJsonResponse($response, Response::HTTP_CREATED);
+
+        $data = static::assertJsonResponse($this->apiGet('/shopping-list'), Response::HTTP_OK);
+        static::assertListResponse($data, 1);
+        static::assertSame('Rice', $data['data'][0]['name']);
+        static::assertSame('auto', $data['data'][0]['source']);
+        static::assertSame(3, $data['data'][0]['amount']);
+    }
+
+    public function testCreatingArchivedProductWithMinStockAddsNoShoppingItem(): void
+    {
+        $response = $this->apiPost('/products', [
+            'name' => 'Rice',
+            'category_id' => $this->createCategory()->getId(),
+            'default_location_id' => $this->createLocation()->getId(),
+            'min_stock' => 3,
+            'active' => false
+        ]);
+        static::assertJsonResponse($response, Response::HTTP_CREATED);
+
+        static::assertListResponse(static::assertJsonResponse($this->apiGet('/shopping-list'), Response::HTTP_OK), 0);
+    }
+
     public function testDeactivatingViaUpdateRemovesAutoShoppingItem(): void
     {
         $product = $this->createProduct(['minStock' => 3, 'active' => true]);

@@ -5,7 +5,11 @@ declare(strict_types = 1);
 namespace App\Repository;
 
 use App\Entity\Product;
+use App\Entity\StockEntry;
+use App\Entity\StockLevel;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Uid\Uuid;
 
@@ -54,25 +58,49 @@ class ProductRepository extends ServiceEntityRepository
     }
 
     /**
-     * @param Uuid[] $ids
+     * Stock level of every active product, by name, in one query. Starts from the
+     * products, so a product without any stock entry is reported with 0 on hand.
      *
-     * @return array<string, Product> keyed by RFC 4122 id
+     * @return list<StockLevel>
      */
-    public function findByIdsIndexed(array $ids): array
+    public function findActiveStockLevels(): array
     {
-        if ($ids === []) {
-            return [];
-        }
+        return $this->stockLevels($this->stockLevelQuery()->where('p.active = true')->orderBy('p.name', 'ASC'));
+    }
 
-        /** @var Product[] $products */
-        $products = $this->findBy(['id' => $ids]);
+    /**
+     * Stock level of one product, archived or not (StockLevel decides what that means).
+     */
+    public function findStockLevel(Uuid $productId): ?StockLevel
+    {
+        return (
+            $this->stockLevels($this->stockLevelQuery()->where('p.id = :id')->setParameter('id', $productId))[0] ?? null
+        );
+    }
 
-        $indexed = [];
-        foreach ($products as $product) {
-            $indexed[$product->getId()->toRfc4122()] = $product;
-        }
+    private function stockLevelQuery(): QueryBuilder
+    {
+        return $this
+            ->createQueryBuilder('p')
+            ->select('p AS product', 'COUNT(e.id) AS on_hand', 'MIN(e.bestBefore) AS earliest_expiry')
+            ->leftJoin(StockEntry::class, 'e', Join::WITH, 'e.product = p')
+            ->groupBy('p.id');
+    }
 
-        return $indexed;
+    /** @return list<StockLevel> */
+    private function stockLevels(QueryBuilder $query): array
+    {
+        /** @var list<array{product: Product, on_hand: int|string, earliest_expiry: ?string}> $rows */
+        $rows = $query->getQuery()->getResult();
+
+        return array_map(
+            static fn(array $row): StockLevel => new StockLevel(
+                $row['product'],
+                (int) $row['on_hand'],
+                $row['earliest_expiry'] !== null ? new \DateTimeImmutable($row['earliest_expiry']) : null
+            ),
+            $rows
+        );
     }
 
     /**

@@ -12,6 +12,20 @@ use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\Uid\Uuid;
 
+/**
+ * One line of the household's shopping list.
+ *
+ * Invariants:
+ * - At most one item per product. The database enforces it with the partial unique
+ *   index `shopping_list_product_unique` (migration Version20260121080355; Doctrine
+ *   cannot map a partial index, hence the plain index below). Items with only a
+ *   custom_name are not limited.
+ * - App\Service\ShoppingListService is the only class that creates items: all
+ *   three sources (AUTO, MANUAL, RECIPE) go through its one get-or-create path,
+ *   which merges into the existing item instead of tripping the index.
+ *   tests/Unit/Architecture/ShoppingListItemWriterTest enforces this.
+ * - Source transitions live here: claimManual(), reviseAmount(), coverRecipeShortfall().
+ */
 #[ORM\Entity(repositoryClass: ShoppingListItemRepository::class)]
 #[ORM\Table(name: 'shopping_list_items')]
 #[ORM\Index(name: 'shopping_list_product_idx', columns: ['product_id'])]
@@ -153,6 +167,29 @@ class ShoppingListItem
         $this->amount = $amount;
 
         return $this;
+    }
+
+    /**
+     * Make the item cover a recipe's shortfall: the amount becomes
+     * max(amount, shortfall). An AUTO item that has to grow becomes RECIPE, since
+     * reconciliation would otherwise shrink it back to the min-stock deficit.
+     * MANUAL and RECIPE items keep their source.
+     *
+     * @return bool whether the amount grew
+     */
+    public function coverRecipeShortfall(int $shortfall): bool
+    {
+        if ($shortfall <= $this->amount) {
+            return false;
+        }
+
+        if ($this->source === ShoppingListSource::AUTO) {
+            $this->source = ShoppingListSource::RECIPE;
+        }
+
+        $this->amount = $shortfall;
+
+        return true;
     }
 
     public function isDone(): bool

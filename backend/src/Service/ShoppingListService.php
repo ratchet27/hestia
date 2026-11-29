@@ -11,7 +11,6 @@ use App\Exception\Reference\InvalidProductReferenceException;
 use App\Exception\ShoppingList\ShoppingListItemNotFoundException;
 use App\Repository\ProductRepository;
 use App\Repository\ShoppingListItemRepository;
-use App\Repository\StockEntryRepository;
 use App\Request\AddShoppingItemRequest;
 use App\Request\UpdateShoppingItemRequest;
 use App\Response\ShoppingList\ClearCompletedResultResponse;
@@ -24,76 +23,40 @@ readonly class ShoppingListService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private ShoppingListItemRepository $shoppingListItemRepository,
-        private ProductRepository $productRepository,
-        private StockEntryRepository $stockEntryRepository
+        private ProductRepository $productRepository
     ) {
     }
 
     /**
      * Reconcile the shopping list against a product's current stock level.
      *
-     * Re-queries the live stock count (does not trust any caller-supplied quantity),
+     * Re-queries the live stock level (does not trust any caller-supplied quantity),
      * so it is idempotent and order-independent.
      */
     public function handleStockChange(Uuid $productId): void
     {
-        $product = $this->productRepository->find($productId);
-        if ($product === null) {
+        $level = $this->productRepository->findStockLevel($productId);
+        if ($level === null) {
             return;
         }
 
-        // An archived product has no deficit: nothing should nag the household to
-        // buy it, so any AUTO item it left behind is removed. MANUAL items are kept.
-        if (!$product->isActive()) {
-            $this->removeAutoItem($product);
-
-            return;
-        }
-
-        $currentStock = $this->stockEntryRepository->countByProduct($productId);
-        // When minStock=0, deficit is 0, which removes any stale auto item below.
-        $deficit = max(0, $product->getMinStock() - $currentStock);
-
-        if ($deficit > 0) {
-            $this->upsertAutoItem($product, $deficit);
+        // Not low (stock at/above min_stock, min_stock 0, or archived): any AUTO item
+        // goes. MANUAL and RECIPE items belong to the household and stay.
+        if (!$level->isLow()) {
+            $this->removeAutoItem($level->product);
 
             return;
         }
 
-        $this->removeAutoItem($product);
-    }
-
-    /**
-     * Add or update an auto-generated shopping list item.
-     * Amount tracks current deficit (updates both up and down).
-     */
-    private function upsertAutoItem(Product $product, int $deficit): void
-    {
-        $existing = $this->shoppingListItemRepository->findByProduct($product);
-
-        if ($existing !== null) {
-            // If it's not an auto item (manual/recipe), don't touch it
-            if (!$existing->isAuto()) {
-                return;
+        $deficit = $level->deficit();
+        // An existing AUTO item tracks the deficit both ways; a MANUAL or RECIPE item is left alone.
+        $this->listProduct($level->product, ShoppingListSource::AUTO, $deficit, null, static function (
+            ShoppingListItem $item
+        ) use ($deficit): void {
+            if ($item->isAuto()) {
+                $item->setAmount($deficit);
             }
-
-            // Update amount to current deficit
-            if ($deficit !== $existing->getAmount()) {
-                $existing->setAmount($deficit);
-                $this->entityManager->flush();
-            }
-
-            return;
-        }
-
-        // Create new auto item
-        $item = new ShoppingListItem();
-        $item->setProduct($product);
-        $item->setAmount($deficit);
-        $item->setSource(ShoppingListSource::AUTO);
-
-        $this->entityManager->persist($item);
-        $this->entityManager->flush();
+        });
     }
 
     /**
@@ -117,32 +80,35 @@ readonly class ShoppingListService
      */
     public function addItem(AddShoppingItemRequest $request): ShoppingListItem
     {
-        $product = null;
-        if ($request->product_id !== null) {
-            $productId = Uuid::fromString($request->product_id);
-            $product = $this->productRepository->find($productId) ?? throw new InvalidProductReferenceException(
-                $productId
-            );
+        if ($request->product_id === null) {
+            return $this->addCustomItem($request);
         }
 
-        // Check for existing item with same product
-        if ($product !== null) {
-            $existing = $this->shoppingListItemRepository->findByProduct($product);
-            if ($existing !== null) {
-                $existing->setAmount(max($existing->getAmount(), $request->amount))->claimManual();
+        $productId = Uuid::fromString($request->product_id);
+        $product = $this->productRepository->find($productId) ?? throw new InvalidProductReferenceException($productId);
+
+        return $this->listProduct(
+            $product,
+            ShoppingListSource::MANUAL,
+            $request->amount,
+            $request->note,
+            static function (
+                ShoppingListItem $item
+            ) use ($request): void {
+                $item->setAmount(max($item->getAmount(), $request->amount))->claimManual();
                 if ($request->note !== null) {
-                    $existing->setNote($request->note);
+                    $item->setNote($request->note);
                 }
-
-                $this->entityManager->flush();
-
-                return $existing;
             }
-        }
+        );
+    }
 
-        // Create new item
+    /**
+     * An item without a product (custom_name only): not unique, so a plain insert.
+     */
+    private function addCustomItem(AddShoppingItemRequest $request): ShoppingListItem
+    {
         $item = new ShoppingListItem();
-        $item->setProduct($product);
         $item->setCustomName($request->custom_name);
         $item->setAmount($request->amount);
         $item->setNote($request->note);
@@ -153,6 +119,66 @@ readonly class ShoppingListService
         $this->entityManager->flush();
 
         return $item;
+    }
+
+    /**
+     * Put a recipe's shortfall for a product on the list (ShoppingListItem::coverRecipeShortfall).
+     *
+     * @return bool whether the list changed: a new item, or an existing one raised
+     */
+    public function addRecipeShortfall(Product $product, int $shortfall): bool
+    {
+        $changed = true;
+        $this->listProduct($product, ShoppingListSource::RECIPE, $shortfall, null, static function (
+            ShoppingListItem $item
+        ) use ($shortfall, &$changed): void {
+            $changed = $item->coverRecipeShortfall($shortfall);
+        });
+
+        return $changed;
+    }
+
+    /**
+     * The one get-or-create path for a product's item (one item per product, see
+     * ShoppingListItem). Creates the item from $source/$amount/$note when the
+     * product is not listed yet, otherwise applies $merge to the existing item.
+     *
+     * A concurrent request may list the product between the lookup and the insert;
+     * the insert then does nothing (no unique-violation 500, EntityManager stays
+     * open) and the winner's item is re-read and merged into, exactly as if it had
+     * been found first.
+     *
+     * @param \Closure(ShoppingListItem): void $merge
+     */
+    private function listProduct(
+        Product $product,
+        ShoppingListSource $source,
+        int $amount,
+        ?string $note,
+        \Closure $merge
+    ): ShoppingListItem {
+        $existing = $this->shoppingListItemRepository->findByProduct($product);
+
+        if ($existing === null) {
+            $new = new ShoppingListItem();
+            $new->setProduct($product);
+            $new->setAmount($amount);
+            $new->setNote($note);
+            $new->setSource($source);
+
+            $inserted = $this->shoppingListItemRepository->insertUnlessListed($new);
+            $existing = $this->shoppingListItemRepository->findByProduct($product) ?? throw new \LogicException(
+                'A listed product has an item.'
+            );
+            if ($inserted) {
+                return $existing;
+            }
+        }
+
+        $merge($existing);
+        $this->entityManager->flush();
+
+        return $existing;
     }
 
     /**

@@ -21,7 +21,7 @@ export type Resource = keyof typeof ROOTS;
 // X (verified against backend/src/Response/** and the *Service classes).
 // `auth` and `telegram` are intentionally absent: nothing else derives from them.
 export const AFFECTS = {
-  // - stocks: the entries/expiring lists themselves.
+  // - stocks: the entries/expiring lists and the stock levels themselves.
   // - shoppingList: StockChangedHandler reconciles AUTO shopping items.
   // - recipes: RecipeService computes `in_stock`, `has_enough`, `shortfall`
   //   and `cookable` from stock entry counts.
@@ -32,7 +32,8 @@ export const AFFECTS = {
   // - shoppingList: min_stock/active changes reconcile AUTO items, and
   //   ShoppingItemResponse.name is the linked product's name.
   // - stocks: StockEntryResponse/ExpiringEntryResponse embed
-  //   ProductBriefResponse (name, unit).
+  //   ProductBriefResponse (name, unit); the stock levels (GET /stocks)
+  //   list every active product with its min_stock and deficit.
   // - recipes: ingredients embed product_name and product_inactive.
   // - categories: CategoryService::usageCount = products in the category.
   // - locations: LocationService::usageCount counts products by default location.

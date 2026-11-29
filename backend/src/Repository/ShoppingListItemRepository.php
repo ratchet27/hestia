@@ -8,6 +8,7 @@ use App\Entity\Product;
 use App\Entity\ShoppingListItem;
 use App\Enum\ShoppingListSource;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -32,6 +33,46 @@ class ShoppingListItemRepository extends ServiceEntityRepository
             ->setParameter('product', $product)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    /**
+     * Insert a new product item unless the product is already listed, atomically
+     * (`ON CONFLICT ... DO NOTHING` on shopping_list_product_unique). A plain
+     * persist + flush would hit the unique index when a concurrent request lists
+     * the product first, and a failed flush closes the EntityManager.
+     *
+     * The item is not persisted; on true, load the stored row with findByProduct().
+     * Only ShoppingListService calls this (see ShoppingListItem's invariants).
+     *
+     * @return bool false when the product already had an item (nothing was written)
+     */
+    public function insertUnlessListed(ShoppingListItem $item): bool
+    {
+        $product = $item->getProduct() ?? throw new \LogicException('Only product items are unique per product.');
+
+        return $this
+            ->getEntityManager()
+            ->getConnection()
+            ->executeStatement(
+                'INSERT INTO shopping_list_items (id, product_id, custom_name, amount, note, source, done, created_at)
+             VALUES (:id, :product_id, :custom_name, :amount, :note, :source, :done, :created_at)
+             ON CONFLICT (product_id) WHERE product_id IS NOT NULL DO NOTHING',
+                [
+                    'id' => $item->getId()->toRfc4122(),
+                    'product_id' => $product->getId()->toRfc4122(),
+                    'custom_name' => $item->getCustomName(),
+                    'amount' => $item->getAmount(),
+                    'note' => $item->getNote(),
+                    'source' => $item->getSource()->value,
+                    'done' => $item->isDone(),
+                    'created_at' => $item->getCreatedAt()
+                ],
+                [
+                    'amount' => Types::INTEGER,
+                    'done' => Types::BOOLEAN,
+                    'created_at' => Types::DATETIME_IMMUTABLE
+                ]
+            ) === 1;
     }
 
     /**

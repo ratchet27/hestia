@@ -1,9 +1,13 @@
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { useProducts, useShoppingList } from "../../api/queries";
+import { useShoppingList } from "../../api/queries";
 import { useChores, useMarkChoreDone } from "../../api/queries/chores";
-import { useExpiringStock, useStockEntries } from "../../api/queries/stocks";
+import {
+  useExpiringStock,
+  useLowStock,
+  useStockEntries,
+} from "../../api/queries/stocks";
 import { useTasks } from "../../api/queries/tasks";
 import { Icons } from "../../components/Icons";
 import { formatShortDate, getDaysUntil } from "../../lib/dates";
@@ -13,24 +17,13 @@ import { entryQuantity } from "../../lib/quantity";
 export function DashboardPage(): ReactElement {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { data: products = [] } = useProducts();
   const { data: stockEntries = [] } = useStockEntries();
   const { data: expiringItems = [] } = useExpiringStock(7);
   const { data: shoppingList = [] } = useShoppingList();
   const { data: chores = [] } = useChores();
   const { data: tasks = [] } = useTasks("active");
+  const { data: lowStockItems = [] } = useLowStock();
   const markChoreDone = useMarkChoreDone();
-
-  // Low stock calculation
-  const lowStockItems = products
-    .filter((p) => p.min_stock > 0)
-    .map((p) => {
-      const totalStock = stockEntries.filter(
-        (e) => e.product.id === p.id,
-      ).length;
-      return { ...p, totalStock, isLow: totalStock < p.min_stock };
-    })
-    .filter((p) => p.isLow);
 
   const todayChores = chores.filter((c) => getDaysUntil(c.next_due_at) <= 0);
   const upcomingTasks = tasks.filter((t) => !t.done).slice(0, 3);
@@ -163,11 +156,13 @@ export function DashboardPage(): ReactElement {
               <div className="space-y-3">
                 {lowStockItems.map((item) => (
                   <div
-                    key={item.id}
+                    key={item.product.id}
                     className="flex items-center justify-between"
                   >
                     <div>
-                      <p className="font-medium text-stone-800">{item.name}</p>
+                      <p className="font-medium text-stone-800">
+                        {item.product.name}
+                      </p>
                       <p className="text-sm text-stone-500">
                         {t("dashboard.min")}
                         {item.min_stock}
@@ -175,7 +170,7 @@ export function DashboardPage(): ReactElement {
                     </div>
                     <span className="px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-700">
                       {t("dashboard.remaining")}
-                      {item.totalStock}
+                      {item.total_quantity}
                     </span>
                   </div>
                 ))}

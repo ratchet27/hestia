@@ -9,6 +9,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Uid\Uuid;
 
@@ -23,22 +24,20 @@ class StockEntryRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find entries for FIFO consumption (earliest best_before first, NULL last, then created_at).
+     * The FIFO order consumption takes units in: earliest best_before first, units
+     * without one last, then oldest first. Scoped to one location when given,
+     * otherwise across all of them.
      *
      * Rows are locked FOR UPDATE, so two concurrent consumers cannot both select
      * the same last unit. Must be called inside a transaction.
      *
      * @return StockEntry[]
      */
-    public function findForFifoConsumption(Uuid $productId, Uuid $locationId, int $limit): array
+    public function findForFifoConsumption(Uuid $productId, ?Uuid $locationId, int $limit): array
     {
         // @mago-ignore analysis:mixed-return-statement
         return $this
-            ->createQueryBuilder('e')
-            ->where('e.product = :productId')
-            ->andWhere('e.location = :locationId')
-            ->setParameter('productId', $productId)
-            ->setParameter('locationId', $locationId)
+            ->scopedToProduct($productId, $locationId)
             ->orderBy('CASE WHEN e.bestBefore IS NULL THEN 1 ELSE 0 END', 'ASC')
             ->addOrderBy('e.bestBefore', 'ASC')
             ->addOrderBy('e.createdAt', 'ASC')
@@ -49,56 +48,26 @@ class StockEntryRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find entries for FIFO consumption across ALL locations (earliest best_before first, NULL last).
-     *
-     * Rows are locked FOR UPDATE; must be called inside a transaction.
-     *
-     * @return StockEntry[]
+     * Count a product's entries, at one location when given, otherwise in total.
      */
-    public function findForFifoConsumptionAcrossLocations(Uuid $productId, int $limit): array
-    {
-        // @mago-ignore analysis:mixed-return-statement
-        return $this
-            ->createQueryBuilder('e')
-            ->where('e.product = :productId')
-            ->setParameter('productId', $productId)
-            ->orderBy('CASE WHEN e.bestBefore IS NULL THEN 1 ELSE 0 END', 'ASC')
-            ->addOrderBy('e.bestBefore', 'ASC')
-            ->addOrderBy('e.createdAt', 'ASC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
-            ->getResult();
-    }
-
-    /**
-     * Count entries for a product at a location.
-     */
-    public function countByProductAndLocation(Uuid $productId, Uuid $locationId): int
+    public function countByProduct(Uuid $productId, ?Uuid $locationId = null): int
     {
         return (int) $this
-            ->createQueryBuilder('e')
+            ->scopedToProduct($productId, $locationId)
             ->select('COUNT(e.id)')
-            ->where('e.product = :productId')
-            ->andWhere('e.location = :locationId')
-            ->setParameter('productId', $productId)
-            ->setParameter('locationId', $locationId)
             ->getQuery()
             ->getSingleScalarResult();
     }
 
-    /**
-     * Count total entries for a product across all locations.
-     */
-    public function countByProduct(Uuid $productId): int
+    private function scopedToProduct(Uuid $productId, ?Uuid $locationId): QueryBuilder
     {
-        return (int) $this
-            ->createQueryBuilder('e')
-            ->select('COUNT(e.id)')
-            ->where('e.product = :productId')
-            ->setParameter('productId', $productId)
-            ->getQuery()
-            ->getSingleScalarResult();
+        $qb = $this->createQueryBuilder('e')->where('e.product = :productId')->setParameter('productId', $productId);
+
+        if ($locationId !== null) {
+            $qb->andWhere('e.location = :locationId')->setParameter('locationId', $locationId);
+        }
+
+        return $qb;
     }
 
     /**
@@ -253,7 +222,7 @@ class StockEntryRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    private function createQueryBuilderWithRelations(): \Doctrine\ORM\QueryBuilder
+    private function createQueryBuilderWithRelations(): QueryBuilder
     {
         // Response DTOs read product name/unit and location name for every row;
         // fetch-join them so a list is one query instead of 1 + 2N lazy loads.
@@ -263,48 +232,5 @@ class StockEntryRepository extends ServiceEntityRepository
             ->addSelect('p')
             ->join('e.location', 'l')
             ->addSelect('l');
-    }
-
-    /**
-     * Get stock summary grouped by product.
-     *
-     * @return array<array{product_id: string, total_quantity: int, earliest_expiry: ?\DateTimeInterface}>
-     */
-    public function getStockSummary(): array
-    {
-        // @mago-ignore analysis:mixed-return-statement
-        return $this
-            ->createQueryBuilder('e')
-            ->select(
-                'IDENTITY(e.product) as product_id',
-                'COUNT(e.id) as total_quantity',
-                'MIN(e.bestBefore) as earliest_expiry'
-            )
-            ->groupBy('e.product')
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * Get stock summary for products with low stock.
-     *
-     * @return array<array{product_id: string, total_quantity: int, earliest_expiry: ?\DateTimeInterface}>
-     */
-    public function getStockSummaryLowStock(): array
-    {
-        // @mago-ignore analysis:mixed-return-statement
-        return $this
-            ->createQueryBuilder('e')
-            ->select(
-                'IDENTITY(e.product) as product_id',
-                'COUNT(e.id) as total_quantity',
-                'MIN(e.bestBefore) as earliest_expiry',
-                'p.minStock as min_stock'
-            )
-            ->join('e.product', 'p')
-            ->groupBy('e.product, p.minStock')
-            ->having('COUNT(e.id) < p.minStock')
-            ->getQuery()
-            ->getResult();
     }
 }

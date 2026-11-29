@@ -11,6 +11,7 @@ use App\Request\AddStockRequest;
 use App\Request\ConsumeStockRequest;
 use App\Request\ExpiringStockQuery;
 use App\Request\StockEntriesQuery;
+use App\Request\StockSummaryQuery;
 use App\Request\UpdateStockEntryRequest;
 use App\Response\Stock\AddStockResultResponse;
 use App\Response\Stock\ConsumeResultResponse;
@@ -22,7 +23,6 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
@@ -40,15 +40,16 @@ final class StockController extends AbstractController
 
     #[Route('/stocks', name: 'api_stocks_summary', methods: ['GET'])]
     #[OA\Get(
-        summary: 'Get stock summary',
-        description: 'Returns stock summary aggregated by product with location breakdown.'
+        summary: 'Get stock levels',
+        description: 'Returns the stock level of every active product, including products with no stock, '
+        . 'ordered by name, with a location breakdown. low_stock=true keeps only products below their minimum.'
     )]
-    #[OA\Parameter(name: 'low_stock', in: 'query', required: false, schema: new OA\Schema(type: 'boolean'))]
-    #[ListResponse(ProductSummaryResponse::class, 'Stock summary')]
-    public function summary(Request $request): JsonResponse
-    {
-        $lowStockOnly = $request->query->getBoolean('low_stock', false);
-        $data = $this->stockEntryService->getStockSummary($lowStockOnly);
+    #[ListResponse(ProductSummaryResponse::class, 'Stock levels')]
+    public function summary(
+        #[MapQueryString]
+        StockSummaryQuery $query = new StockSummaryQuery()
+    ): JsonResponse {
+        $data = $this->stockEntryService->getStockSummary($query);
 
         return $this->json(ListResponse::body($data));
     }

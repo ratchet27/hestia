@@ -171,6 +171,129 @@ class RecipeControllerTest extends WebTestCase
         static::assertSame(ShoppingListSource::MANUAL, $item->getSource());
     }
 
+    /**
+     * Rule: the product keeps its one item and the amount becomes max(existing, shortfall).
+     * An AUTO item that has to grow becomes RECIPE, because reconciliation would
+     * otherwise shrink it back to the min-stock deficit on the next stock change.
+     */
+    public function testAddMissingRaisesSmallerAutoItemAndTakesItOver(): void
+    {
+        $product = ProductFactory::createOne(['name' => 'Sauce', 'minStock' => 2]);
+        \App\Tests\Factory\ShoppingListItemFactory::createOne([
+            'product' => $product,
+            'amount' => 2,
+            'source' => ShoppingListSource::AUTO
+        ]);
+        $recipe = RecipeFactory::createOne();
+        RecipeIngredientFactory::createOne(['recipe' => $recipe, 'product' => $product, 'requiredCount' => 5]);
+
+        $response = $this->apiPost('/recipes/' . $recipe->getId() . '/add-missing-to-shopping-list', []);
+        $body = static::assertJsonResponse($response, Response::HTTP_OK);
+
+        static::assertSame(1, $body['data']['added']);
+        $data = static::assertJsonResponse($this->apiGet('/shopping-list'), Response::HTTP_OK);
+        static::assertListResponse($data, 1);
+        static::assertSame('recipe', $data['data'][0]['source']);
+        static::assertSame(5, $data['data'][0]['amount']);
+    }
+
+    /**
+     * An AUTO item that already covers the shortfall stays AUTO: min_stock >= required,
+     * so the deficit it tracks never drops below the recipe's shortfall.
+     */
+    public function testAddMissingLeavesAutoItemThatAlreadyCoversTheShortfall(): void
+    {
+        $product = ProductFactory::createOne(['name' => 'Sauce', 'minStock' => 4]);
+        \App\Tests\Factory\ShoppingListItemFactory::createOne([
+            'product' => $product,
+            'amount' => 4,
+            'source' => ShoppingListSource::AUTO
+        ]);
+        $recipe = RecipeFactory::createOne();
+        RecipeIngredientFactory::createOne(['recipe' => $recipe, 'product' => $product, 'requiredCount' => 3]);
+
+        $response = $this->apiPost('/recipes/' . $recipe->getId() . '/add-missing-to-shopping-list', []);
+        $body = static::assertJsonResponse($response, Response::HTTP_OK);
+
+        static::assertSame(0, $body['data']['added']);
+        $data = static::assertJsonResponse($this->apiGet('/shopping-list'), Response::HTTP_OK);
+        static::assertListResponse($data, 1);
+        static::assertSame('auto', $data['data'][0]['source']);
+        static::assertSame(4, $data['data'][0]['amount']);
+    }
+
+    public function testAddMissingListsOnlyIngredientsShortAndCountsThem(): void
+    {
+        $surplus = ProductFactory::createOne(['name' => 'Salt', 'minStock' => 0]);
+        $short = ProductFactory::createOne(['name' => 'Pasta', 'minStock' => 0]);
+        StockEntryFactory::createMany(2, ['product' => $surplus]);
+        $recipe = RecipeFactory::createOne();
+        RecipeIngredientFactory::createOne(['recipe' => $recipe, 'product' => $surplus, 'requiredCount' => 1]);
+        RecipeIngredientFactory::createOne(['recipe' => $recipe, 'product' => $short, 'requiredCount' => 3]);
+
+        $body = static::assertJsonResponse(
+            $this->apiPost('/recipes/' . $recipe->getId() . '/add-missing-to-shopping-list', []),
+            Response::HTTP_OK
+        );
+
+        static::assertSame(1, $body['data']['added']);
+        $list = static::assertJsonResponse($this->apiGet('/shopping-list'), Response::HTTP_OK);
+        static::assertListResponse($list, 1);
+        static::assertSame(['Pasta', 3], [$list['data'][0]['name'], $list['data'][0]['amount']]);
+
+        $shown = static::assertJsonResponse($this->apiGet('/recipes/' . $recipe->getId()), Response::HTTP_OK);
+        $salt = array_values(array_filter(
+            $shown['data']['ingredients'],
+            static fn(array $i): bool => $i['product_name'] === 'Salt'
+        ))[0];
+        static::assertSame([2, true, 0], [$salt['in_stock'], $salt['has_enough'], $salt['shortfall']]);
+    }
+
+    public function testCookConsumesFifoAcrossLocationsAndReconcilesEachProduct(): void
+    {
+        $fridge = LocationFactory::createOne(['name' => 'Fridge']);
+        $pantry = LocationFactory::createOne(['name' => 'Pantry']);
+        $milk = ProductFactory::createOne(['name' => 'Milk', 'minStock' => 2]);
+        $eggs = ProductFactory::createOne(['name' => 'Eggs', 'minStock' => 0]);
+        $late = StockEntryFactory::createOne([
+            'product' => $milk,
+            'location' => $fridge,
+            'bestBefore' => new \DateTimeImmutable('2026-12-31')
+        ]);
+        StockEntryFactory::createOne([
+            'product' => $milk,
+            'location' => $pantry,
+            'bestBefore' => new \DateTimeImmutable('2026-06-01')
+        ]);
+        StockEntryFactory::createOne([
+            'product' => $milk,
+            'location' => $fridge,
+            'bestBefore' => new \DateTimeImmutable('2026-07-01')
+        ]);
+        StockEntryFactory::createOne(['product' => $eggs, 'location' => $pantry]);
+
+        $recipe = RecipeFactory::createOne();
+        RecipeIngredientFactory::createOne(['recipe' => $recipe, 'product' => $milk, 'requiredCount' => 2]);
+        RecipeIngredientFactory::createOne(['recipe' => $recipe, 'product' => $eggs, 'requiredCount' => 1]);
+
+        static::assertJsonResponse($this->apiPost('/recipes/' . $recipe->getId() . '/cook', []), Response::HTTP_OK);
+
+        $entries = static::getContainer()->get(\App\Repository\StockEntryRepository::class);
+        static::assertSame(
+            [$late->getId()->toRfc4122()],
+            array_map(static fn(\App\Entity\StockEntry $e): string => $e->getId()->toRfc4122(), $entries->findBy([
+                'product' => $milk
+            ]))
+        );
+        static::assertSame(0, $entries->countByProduct($eggs->getId()));
+
+        // Milk: min 2, 1 left -> AUTO 1. Eggs: min 0 -> nothing.
+        $data = static::assertJsonResponse($this->apiGet('/shopping-list'), Response::HTTP_OK);
+        static::assertListResponse($data, 1);
+        static::assertSame('Milk', $data['data'][0]['name']);
+        static::assertSame(1, $data['data'][0]['amount']);
+    }
+
     public function testShowRecipe(): void
     {
         $recipe = RecipeFactory::createOne(['name' => 'My Soup']);

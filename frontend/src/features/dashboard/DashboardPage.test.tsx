@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createChoreResponse,
   createExpiringEntry,
-  createProductResponse,
   createShoppingItem,
   createStockEntry,
+  createStockLevel,
   wrapResponse,
 } from "@/test/mocks/data";
 import { server } from "@/test/mocks/server";
@@ -22,12 +22,12 @@ describe("DashboardPage", () => {
 
   function setupMocks({
     stockEntries = [],
-    products = [],
+    lowStock = [],
     shoppingItems = [],
     expiringItems = [],
   }: {
     stockEntries?: ReturnType<typeof createStockEntry>[];
-    products?: ReturnType<typeof createProductResponse>[];
+    lowStock?: ReturnType<typeof createStockLevel>[];
     shoppingItems?: ReturnType<typeof createShoppingItem>[];
     expiringItems?: ReturnType<typeof createExpiringEntry>[];
   } = {}) {
@@ -35,8 +35,11 @@ describe("DashboardPage", () => {
       http.get("*/api/internal/v1/stocks/entries", () =>
         HttpResponse.json(wrapResponse(stockEntries)),
       ),
-      http.get("*/api/internal/v1/products", () =>
-        HttpResponse.json(wrapResponse(products)),
+      http.get("*/api/internal/v1/stocks", ({ request }) =>
+        // The dashboard asks the server for the low ones; it filters nothing itself.
+        new URL(request.url).searchParams.get("low_stock") === "true"
+          ? HttpResponse.json(wrapResponse(lowStock))
+          : HttpResponse.json(wrapResponse([]), { status: 400 }),
       ),
       http.get("*/api/internal/v1/shopping-list", () =>
         HttpResponse.json(wrapResponse(shoppingItems)),
@@ -92,27 +95,32 @@ describe("DashboardPage", () => {
     expect(await screen.findByText("Йогурт")).toBeInTheDocument();
   });
 
-  it("displays low stock items section", async () => {
-    const product = createProductResponse({
-      id: "prod-1",
-      name: "Молоко",
-      min_stock: 3,
-    });
-
+  it("lists the low stock levels the server reports, as reported", async () => {
     setupMocks({
-      products: [product],
-      stockEntries: [
-        createStockEntry({
-          product: { id: "prod-1", name: "Молоко", unit: "шт" },
+      lowStock: [
+        createStockLevel({
+          product: { name: "Молоко" },
+          total_quantity: 0,
+          min_stock: 3,
+          deficit: 3,
         }),
-      ], // Only 1 item, min is 3
+        createStockLevel({
+          product: { name: "Хлеб" },
+          total_quantity: 1,
+          min_stock: 2,
+          deficit: 1,
+        }),
+      ],
     });
 
     render(<DashboardPage />);
 
-    // Should show low stock warning for Молоко
     expect(await screen.findByText("Молоко")).toBeInTheDocument();
-    expect(screen.getByText(/Мин/i)).toBeInTheDocument();
+    expect(screen.getByText("Хлеб")).toBeInTheDocument();
+    expect(screen.getByText("Мин: 3")).toBeInTheDocument();
+    expect(screen.getByText("Осталось: 0")).toBeInTheDocument();
+    expect(screen.getByText("Мин: 2")).toBeInTheDocument();
+    expect(screen.getByText("Осталось: 1")).toBeInTheDocument();
   });
 
   it("navigates to stock page on click", async () => {

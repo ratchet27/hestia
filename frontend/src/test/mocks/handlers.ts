@@ -15,6 +15,9 @@ export const handlers = [
   http.get("*/api/internal/v1/stocks/expiring", () =>
     HttpResponse.json(wrapResponse([])),
   ),
+  http.get("*/api/internal/v1/stocks", () =>
+    HttpResponse.json(wrapResponse([])),
+  ),
   http.get("*/api/internal/v1/locations", () =>
     HttpResponse.json(wrapResponse([])),
   ),

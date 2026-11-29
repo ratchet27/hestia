@@ -5,6 +5,7 @@ import type {
   LocationResponse,
   ProductBriefResponse,
   ProductResponse,
+  ProductSummaryResponse,
   ShoppingItemResponse,
   ShoppingListSource,
   StockEntryResponse,
@@ -45,6 +46,23 @@ export function createStockEntry(
     location: createLocation(location),
     best_before: "2025-01-25",
     created_at: new Date().toISOString(),
+    ...rest,
+  };
+}
+
+export function createStockLevel(
+  overrides: Omit<Partial<ProductSummaryResponse>, "product"> & {
+    product?: Partial<ProductBriefResponse>;
+  } = {},
+): ProductSummaryResponse {
+  const { product, ...rest } = overrides;
+  return {
+    product: createProduct(product),
+    total_quantity: 1,
+    min_stock: 3,
+    deficit: 2,
+    earliest_expiry: null,
+    locations: [],
     ...rest,
   };
 }
