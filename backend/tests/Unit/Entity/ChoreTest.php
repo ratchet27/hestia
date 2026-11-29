@@ -22,7 +22,7 @@ class ChoreTest extends TestCase
 
         $chore->markDone($doneDate);
 
-        static::assertSame($expectedNextDue, $chore->getNextDueAt()->format('Y-m-d'));
+        static::assertSame($expectedNextDue, $chore->getNextDueDate()->format('Y-m-d'));
         static::assertSame($doneAt, $chore->getLastDoneAt()->format('Y-m-d'));
     }
 
@@ -47,7 +47,7 @@ class ChoreTest extends TestCase
 
         $chore->markDone($doneDate);
 
-        static::assertSame($expectedNextDue, $chore->getNextDueAt()->format('Y-m-d'));
+        static::assertSame($expectedNextDue, $chore->getNextDueDate()->format('Y-m-d'));
     }
 
     /** @return iterable<string, array{string, int, string}> */
@@ -73,7 +73,7 @@ class ChoreTest extends TestCase
 
         $chore->markDone($doneDate);
 
-        static::assertSame($expectedNextDue, $chore->getNextDueAt()->format('Y-m-d'));
+        static::assertSame($expectedNextDue, $chore->getNextDueDate()->format('Y-m-d'));
     }
 
     /** @return iterable<string, array{string, int, string}> */
@@ -107,7 +107,7 @@ class ChoreTest extends TestCase
 
             static::assertSame(
                 '00:00:00',
-                $chore->getNextDueAt()->format('H:i:s'),
+                $chore->getNextDueDate()->format('H:i:s'),
                 sprintf('nextDueAt must be midnight for %s', $type->value)
             );
         }
@@ -132,10 +132,10 @@ class ChoreTest extends TestCase
         $chore = $this->createChore(ScheduleType::INTERVAL, 7);
 
         $chore->markDone(new \DateTimeImmutable('2026-02-01'));
-        static::assertSame('2026-02-08', $chore->getNextDueAt()->format('Y-m-d'));
+        static::assertSame('2026-02-08', $chore->getNextDueDate()->format('Y-m-d'));
 
         $chore->markDone(new \DateTimeImmutable('2026-02-05'));
-        static::assertSame('2026-02-12', $chore->getNextDueAt()->format('Y-m-d'));
+        static::assertSame('2026-02-12', $chore->getNextDueDate()->format('Y-m-d'));
         static::assertSame('2026-02-05', $chore->getLastDoneAt()->format('Y-m-d'));
     }
 
@@ -143,9 +143,9 @@ class ChoreTest extends TestCase
     {
         $chore = $this->createChore(ScheduleType::INTERVAL, 7);
 
-        $chore->initializeNextDueAt(new \DateTimeImmutable('2026-06-02 00:00:00'));
+        $chore->initializeNextDueDate(new \DateTimeImmutable('2026-06-02 00:00:00'));
 
-        static::assertSame('2026-06-09', $chore->getNextDueAt()->format('Y-m-d'));
+        static::assertSame('2026-06-09', $chore->getNextDueDate()->format('Y-m-d'));
     }
 
     #[DataProvider('rescheduleProvider')]
@@ -156,13 +156,13 @@ class ChoreTest extends TestCase
         string $expectedNextDue
     ): void {
         $chore = $this->createChore(ScheduleType::INTERVAL, 14);
-        $chore->initializeNextDueAt(new \DateTimeImmutable('2026-01-01'));
+        $chore->initializeNextDueDate(new \DateTimeImmutable('2026-01-01'));
 
         $chore->reschedule($type, $value, new \DateTimeImmutable($now));
 
         static::assertSame($type, $chore->getScheduleType());
         static::assertSame($value, $chore->getScheduleValue());
-        static::assertSame($expectedNextDue, $chore->getNextDueAt()->format('Y-m-d'));
+        static::assertSame($expectedNextDue, $chore->getNextDueDate()->format('Y-m-d'));
     }
 
     /** @return iterable<string, array{ScheduleType, int, string, string}> */
@@ -197,11 +197,11 @@ class ChoreTest extends TestCase
         // Anchored to now → due in 2 days, NOT retroactively overdue from lastDoneAt.
         $chore = $this->createChore(ScheduleType::INTERVAL, 90);
         $chore->setLastDoneAt(new \DateTimeImmutable('2026-03-08'));
-        $chore->initializeNextDueAt(new \DateTimeImmutable('2026-03-08'));
+        $chore->initializeNextDueDate(new \DateTimeImmutable('2026-03-08'));
 
         $chore->reschedule(ScheduleType::INTERVAL, 2, new \DateTimeImmutable('2026-06-06'));
 
-        static::assertSame('2026-06-08', $chore->getNextDueAt()->format('Y-m-d'));
+        static::assertSame('2026-06-08', $chore->getNextDueDate()->format('Y-m-d'));
     }
 
     private function createChore(ScheduleType $type, int $value): Chore

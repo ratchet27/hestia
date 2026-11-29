@@ -15,6 +15,11 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 #[AsMessageHandler]
 final readonly class SendDailyExpirySummaryHandler
 {
+    /**
+     * The daily Telegram summary lists entries expiring within this many household days (plus the
+     * already expired). Deliberately shorter than the SPA's ExpiringStockQuery::DEFAULT_DAYS: a
+     * push message should only carry what needs acting on now.
+     */
     private const int WINDOW_DAYS = 3;
 
     public function __construct(

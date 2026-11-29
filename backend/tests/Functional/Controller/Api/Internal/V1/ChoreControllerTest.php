@@ -10,6 +10,7 @@ use App\Tests\Factory\ChoreFactory;
 use App\Tests\Factory\UserFactory;
 use App\Tests\Functional\Trait\ApiTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Test\Factories;
@@ -18,6 +19,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 class ChoreControllerTest extends WebTestCase
 {
     use ApiTestTrait;
+    use ClockSensitiveTrait;
     use Factories;
     use ResetDatabase;
 
@@ -148,6 +150,21 @@ class ChoreControllerTest extends WebTestCase
 
         static::assertSame('Updated', $data['data']['name']);
         static::assertSame('fixed_weekly', $data['data']['schedule_type']);
+
+        $read = static::assertJsonResponse($this->apiGet('/chores/' . $chore->getId()), Response::HTTP_OK);
+        static::assertSame('Updated', $read['data']['name']);
+        static::assertSame('fixed_weekly', $read['data']['schedule_type']);
+    }
+
+    public function testListCarriesTheDayCountOfEveryChore(): void
+    {
+        static::mockTime(new \DateTimeImmutable('2026-06-05 10:00:00', new \DateTimeZone('UTC')));
+        ChoreFactory::createOne(['nextDueDate' => new \DateTimeImmutable('2026-06-03')]);
+        ChoreFactory::createOne(['nextDueDate' => new \DateTimeImmutable('2026-06-09')]);
+
+        $data = static::assertJsonResponse($this->apiGet('/chores'), Response::HTTP_OK);
+
+        static::assertSame([-2, 4], array_column($data['data'], 'days_until_due'));
     }
 
     public function testDeleteChore(): void
@@ -163,22 +180,66 @@ class ChoreControllerTest extends WebTestCase
 
     public function testMarkChoreDone(): void
     {
-        // Set a specific next_due that won't collide with today + 7 days
-        $specificNextDue = new \DateTimeImmutable('+30 days');
+        static::mockTime(new \DateTimeImmutable('2026-06-05 10:00:00', new \DateTimeZone('UTC')));
         $chore = ChoreFactory::createOne([
             'scheduleType' => ScheduleType::INTERVAL,
             'scheduleValue' => 7,
-            'nextDueAt' => $specificNextDue
+            'nextDueDate' => new \DateTimeImmutable('2026-07-05')
         ]);
 
         $response = $this->apiPost('/chores/' . $chore->getId() . '/done', []);
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
 
-        static::assertNotNull($data['data']['last_done_at']);
-        // After marking done, next_due should be ~7 days from now, not +30 days
-        static::assertNotEquals(
-            $specificNextDue->format('Y-m-d'),
-            substr((string) $data['data']['next_due_at'], 0, 10)
-        );
+        static::assertSame('2026-06-05T10:00:00+00:00', $data['data']['last_done_at']);
+        // Seven household days from today, not the old Jul 5.
+        static::assertSame('2026-06-12', $data['data']['next_due_date']);
+        static::assertSame(7, $data['data']['days_until_due']);
+    }
+
+    /**
+     * 22:30Z on Jun 5 is 03:30 on Jun 6 in the household (+05). A write response and a later read
+     * of the same chore must carry the same instants: the create/done responses and the GET (a fresh
+     * kernel, so a fresh EntityManager reading the row back) are compared value for value.
+     */
+    public function testChoreTimestampsAreTheSameInstantWhenWrittenAndReadBack(): void
+    {
+        static::mockTime(new \DateTimeImmutable('2026-06-05 22:30:00', new \DateTimeZone('UTC')));
+
+        $created = static::assertJsonResponse(
+            $this->apiPost('/chores', [
+                'name' => 'Water plants',
+                'schedule_type' => 'interval',
+                'schedule_value' => 7
+            ]),
+            Response::HTTP_CREATED
+        )['data'];
+        $done = static::assertJsonResponse(
+            $this->apiPost('/chores/' . $created['id'] . '/done', []),
+            Response::HTTP_OK
+        )['data'];
+        $read = static::assertJsonResponse($this->apiGet('/chores/' . $created['id']), Response::HTTP_OK)['data'];
+
+        // Household today is Jun 6, so every 7 days is due Jun 13 (not Jun 12 from the UTC date).
+        static::assertSame('2026-06-13', $created['next_due_date']);
+        static::assertSame('2026-06-05T22:30:00+00:00', $done['last_done_at']);
+        static::assertSame($done['last_done_at'], $read['last_done_at']);
+        static::assertSame($done['next_due_date'], $read['next_due_date']);
+        static::assertSame($done['created_at'], $read['created_at']);
+        static::assertSame('2026-06-05T22:30:00+00:00', $read['created_at']);
+    }
+
+    /**
+     * 20:30Z on Jun 5 is 01:30 on Jun 6 in the household: a chore due on Jun 7 is due "tomorrow"
+     * (1 day), whatever the timezone of the server or of the browser.
+     */
+    public function testDaysUntilDueCountsHouseholdCalendarDays(): void
+    {
+        static::mockTime(new \DateTimeImmutable('2026-06-05 20:30:00', new \DateTimeZone('UTC')));
+        $chore = ChoreFactory::createOne(['nextDueDate' => new \DateTimeImmutable('2026-06-07')]);
+
+        $data = static::assertJsonResponse($this->apiGet('/chores/' . $chore->getId()), Response::HTTP_OK)['data'];
+
+        static::assertSame('2026-06-07', $data['next_due_date']);
+        static::assertSame(1, $data['days_until_due']);
     }
 }

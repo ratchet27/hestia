@@ -10,6 +10,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Clock\DatePoint;
 
 #[ORM\Entity(repositoryClass: TaskRepository::class)]
 #[ORM\Table(name: 'tasks')]
@@ -41,7 +42,7 @@ class Task
     public function __construct()
     {
         $this->id = Uuid::v7();
-        $this->createdAt = new \DateTimeImmutable();
+        $this->createdAt = new DatePoint();
     }
 
     public function getId(): Uuid
@@ -91,7 +92,7 @@ class Task
     {
         $this->done = $done;
         if ($done && $this->doneAt === null) {
-            $this->doneAt = new \DateTimeImmutable();
+            $this->doneAt = new DatePoint();
         } elseif (!$done) {
             $this->doneAt = null;
         }

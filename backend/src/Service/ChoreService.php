@@ -9,6 +9,7 @@ use App\Enum\ScheduleType;
 use App\Exception\Chore\ChoreNotFoundException;
 use App\Repository\ChoreRepository;
 use App\Request\SaveChoreRequest;
+use App\Response\Chore\ChoreResponse;
 use App\Service\Time\HouseholdCalendar;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -23,42 +24,36 @@ class ChoreService
     }
 
     /**
-     * @return Chore[]
+     * @return ChoreResponse[]
      */
     public function listChores(): array
     {
-        return $this->choreRepository->findAllOrderedByNextDue();
+        return array_map($this->toResponse(...), $this->choreRepository->findAllOrderedByNextDue());
     }
 
-    public function getChore(Uuid $id): Chore
+    public function getChore(Uuid $id): ChoreResponse
     {
-        $chore = $this->choreRepository->find($id);
-
-        if ($chore === null) {
-            throw new ChoreNotFoundException($id);
-        }
-
-        return $chore;
+        return $this->toResponse($this->find($id));
     }
 
-    public function createChore(SaveChoreRequest $request): Chore
+    public function createChore(SaveChoreRequest $request): ChoreResponse
     {
         $chore = new Chore();
         $chore->setName($request->name);
         $chore->setScheduleType(ScheduleType::from($request->scheduleType));
         $chore->setScheduleValue($request->scheduleValue);
         $chore->setAssignee($request->assignee);
-        $chore->initializeNextDueAt($this->calendar->now());
+        $chore->initializeNextDueDate($this->calendar->now());
 
         $this->em->persist($chore);
         $this->em->flush();
 
-        return $chore;
+        return $this->toResponse($chore);
     }
 
-    public function updateChore(Uuid $id, SaveChoreRequest $request): Chore
+    public function updateChore(Uuid $id, SaveChoreRequest $request): ChoreResponse
     {
-        $chore = $this->getChore($id);
+        $chore = $this->find($id);
         $chore->setName($request->name);
         $chore->setAssignee($request->assignee);
 
@@ -67,30 +62,39 @@ class ChoreService
             $newType !== $chore->getScheduleType() || $request->scheduleValue !== $chore->getScheduleValue();
 
         // Recompute next-due only on a real schedule change; a name/assignee-only edit
-        // must leave nextDueAt untouched. Anchored to now (clock restart) via reschedule.
+        // must leave nextDueDate untouched. Anchored to now (clock restart) via reschedule.
         if ($scheduleChanged) {
             $chore->reschedule($newType, $request->scheduleValue, $this->calendar->now());
         }
 
         $this->em->flush();
 
-        return $chore;
+        return $this->toResponse($chore);
     }
 
     public function deleteChore(Uuid $id): void
     {
-        $chore = $this->getChore($id);
-        $this->em->remove($chore);
+        $this->em->remove($this->find($id));
         $this->em->flush();
     }
 
-    public function markChoreDone(Uuid $id): Chore
+    public function markChoreDone(Uuid $id): ChoreResponse
     {
-        $chore = $this->getChore($id);
+        $chore = $this->find($id);
         $chore->markDone($this->calendar->now());
 
         $this->em->flush();
 
-        return $chore;
+        return $this->toResponse($chore);
+    }
+
+    private function find(Uuid $id): Chore
+    {
+        return $this->choreRepository->find($id) ?? throw new ChoreNotFoundException($id);
+    }
+
+    private function toResponse(Chore $chore): ChoreResponse
+    {
+        return ChoreResponse::fromEntity($chore, $this->calendar->daysUntil($chore->getNextDueDate()));
     }
 }

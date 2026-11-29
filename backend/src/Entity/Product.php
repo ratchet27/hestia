@@ -10,6 +10,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Clock\DatePoint;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 #[ORM\Table(name: 'products')]
@@ -63,7 +64,7 @@ class Product
     {
         $this->id = Uuid::v7();
         $this->barcodes = new ArrayCollection();
-        $this->createdAt = new \DateTimeImmutable();
+        $this->createdAt = new DatePoint();
     }
 
     public function getId(): Uuid
@@ -182,7 +183,7 @@ class Product
     #[ORM\PreUpdate]
     public function updateTimestamp(): void
     {
-        $this->updatedAt = new \DateTimeImmutable();
+        $this->updatedAt = new DatePoint();
     }
 
     /** @return Collection<int, Barcode> */

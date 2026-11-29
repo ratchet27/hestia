@@ -217,6 +217,6 @@ class ShoppingListItem
     #[ORM\PreUpdate]
     public function updateTimestamp(): void
     {
-        $this->updatedAt = new \DateTimeImmutable();
+        $this->updatedAt = new DatePoint();
     }
 }

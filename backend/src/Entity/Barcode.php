@@ -8,6 +8,7 @@ use App\Repository\BarcodeRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Clock\DatePoint;
 
 #[ORM\Entity(repositoryClass: BarcodeRepository::class)]
 #[ORM\Table(name: 'barcodes')]
@@ -30,7 +31,7 @@ class Barcode
     public function __construct()
     {
         $this->id = Uuid::v7();
-        $this->createdAt = new \DateTimeImmutable();
+        $this->createdAt = new DatePoint();
     }
 
     public function getId(): Uuid

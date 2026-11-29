@@ -249,10 +249,10 @@ Turn entities into response DTOs using exactly one of these, by case:
    DTO (e.g. `CategoryResponse`, `LocationResponse`, `ProductResponse`).
 2. **Entity → DTO with computed/derived fields:** a pure static factory
    `DTO::fromEntity(Entity $e, …scalars): self` on the DTO (e.g.
-   `StockEntryResponse`, `ExpiringEntryResponse`, `ShoppingItemResponse`, `TaskResponse`). Keep the
-   factory free of services — if a value needs a collaborator (e.g.
-   `days_until_expiry` needs `HouseholdCalendar`), the **service** computes the
-   scalar and passes it in. This keeps factories unit-testable with no container.
+   `StockEntryResponse`, `ExpiringEntryResponse`, `ShoppingItemResponse`, `TaskResponse`,
+   `ChoreResponse`). Keep the factory free of services — if a value needs a collaborator (e.g.
+   `days_until_expiry`/`days_until_due` need `HouseholdCalendar`), the **service** computes the
+   scalar, passes it in and returns the DTO. This keeps factories unit-testable with no container.
 3. **DTO assembled from queries / aggregates / multiple sources** (no single source
    entity): build it in the **service** (e.g. `ConsumeResultResponse`,
    `ProductSummaryResponse`). No `#[Map]`, no `fromEntity`.
@@ -261,13 +261,41 @@ Turn entities into response DTOs using exactly one of these, by case:
 Constructing a nested DTO via its constructor inside a factory/service is composition,
 not a fourth mechanism.
 
-Date formatting: `DateTimeImmutable` fields serialize as ISO-8601/ATOM via
-`DateTimeImmutableNormalizer`; date-only fields (e.g. `best_before`) are formatted
+Date formatting: `DateTimeImmutable` fields serialize as ISO-8601/ATOM **in UTC** via
+`DateTimeImmutableNormalizer`; date-only fields (e.g. `best_before`, `due_date`, `next_due_date`) are formatted
 `Y-m-d` in the factory/service (so a DTO with one is never a plain `#[Map]`) and carry
 `#[OA\Property(format: 'date')]`. Keep that distinction.
 
 Opportunistic migration (not yet converted): `RecipeService::toResponse` (it is a
 private method building the DTO plus computed stock fields; case 3 in spirit).
+
+### Time (the server owns "today")
+
+The household lives at UTC+5 (`APP_TIMEZONE`, `AppTimezone`); PHP and the database run in UTC.
+
+- **Calendar questions** ("today", "how many days until", "the day this instant falls on") go
+  through `App\Service\Time\HouseholdCalendar`: `now()` (the clock instant in the household
+  zone), `today()`, `daysUntil($date)`, `expiryCutoff($days)`, `parseDate('Y-m-d')`. Day counts
+  are returned by the API (`days_until_expiry`, `days_until_due`); the SPA does no day arithmetic.
+- **Audit instants set inside entities** (`createdAt`, `updatedAt`, `doneAt`) are `new DatePoint()`
+  (Symfony clock, so `mockTime()` controls them in tests).
+- **Request dates** (`Y-m-d`) are parsed with `HouseholdCalendar::parseDate()`: fixed format and
+  zone, so neither `date.timezone` nor a relative string can move the day.
+- **Storage:** instants are `DATETIME_IMMUTABLE` (`TIMESTAMP WITHOUT TIME ZONE`) holding UTC.
+  `App\Doctrine\UtcDateTimeImmutableType` (registered over the built-in type in `doctrine.yaml`)
+  converts any zone to UTC on write and reads UTC back, query parameters included; the
+  normalizer sends UTC. A calendar day (`best_before`, `due_date`, `next_due_date`) is a
+  `DATE_IMMUTABLE` column and a `Y-m-d` string on the wire, never an instant.
+- **Recurrence** (`Chore`) is household-day maths: pass `HouseholdCalendar::now()` and store the
+  resulting day as a date.
+- **Rules with a time window are named constants** next to the rule, and the service computes the
+  cutoff and passes it to the repository (`TaskService::COMPLETED_VISIBLE_HOURS`,
+  `ExpiringStockQuery::DEFAULT_DAYS`, `SendDailyExpirySummaryHandler::WINDOW_DAYS`). Repositories
+  never read the clock.
+- **Guard:** `tests/Unit/Architecture/ClockUsageTest` fails on argument-less
+  `new \DateTime(Immutable)()`, a string literal in `new \DateTime…(…)`/`new DatePoint(…)`
+  (`'now'`, `'today'`, `'-3 days'`), and `time()`/`date()`/`strtotime()`/`mktime()`… anywhere in
+  `src/` outside `Service/Time/`. Parsing a variable is allowed.
 
 ### Messaging
 

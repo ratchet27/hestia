@@ -54,4 +54,50 @@ final class HouseholdCalendarTest extends TestCase
         static::assertSame('2026-06-05', $calendar->today()->format('Y-m-d'));
         static::assertSame(0, $calendar->daysUntil(new \DateTimeImmutable('2026-06-05')));
     }
+
+    public function testNowIsTheClockInstantInTheHouseholdZone(): void
+    {
+        $now = $this->calendarAt('2026-06-05 22:30:00')->now();
+
+        static::assertEquals(new \DateTimeImmutable('2026-06-05 22:30:00 UTC'), $now);
+        static::assertSame('2026-06-06 03:30', $now->format('Y-m-d H:i'));
+    }
+
+    public function testParseDateIsMidnightOfThatHouseholdDay(): void
+    {
+        $date = $this->calendarAt('2026-06-05 22:30:00')->parseDate('2026-06-13');
+
+        static::assertSame('2026-06-13 00:00:00 +05:00', $date->format('Y-m-d H:i:s P'));
+    }
+
+    public function testParseDateDoesNotDependOnPhpsDefaultTimezone(): void
+    {
+        $default = date_default_timezone_get();
+        date_default_timezone_set('Pacific/Kiritimati'); // UTC+14
+        try {
+            $calendar = $this->calendarAt('2026-06-05 22:30:00');
+
+            static::assertSame('2026-06-13', $calendar->parseDate('2026-06-13')->format('Y-m-d'));
+            static::assertSame(7, $calendar->daysUntil($calendar->parseDate('2026-06-13')));
+        } finally {
+            date_default_timezone_set($default);
+        }
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function notDates(): iterable
+    {
+        yield 'relative' => ['tomorrow'];
+        yield 'datetime' => ['2026-06-13 10:00'];
+        yield 'overflowing day' => ['2026-02-30'];
+        yield 'empty' => [''];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('notDates')]
+    public function testParseDateRejectsAnythingButAYmdDate(string $value): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->calendarAt('2026-06-05 22:30:00')->parseDate($value);
+    }
 }

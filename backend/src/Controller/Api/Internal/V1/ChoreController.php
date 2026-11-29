@@ -15,7 +15,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Uid\Uuid;
@@ -24,21 +23,16 @@ use Symfony\Component\Uid\Uuid;
 final class ChoreController extends AbstractController
 {
     public function __construct(
-        private readonly ChoreService $choreService,
-        private readonly ObjectMapperInterface $mapper
+        private readonly ChoreService $choreService
     ) {
     }
 
     #[Route('/chores', name: 'api_chores_list', methods: ['GET'])]
-    #[OA\Get(description: 'Returns a list of all chores ordered by next due date.', summary: 'List chores')]
+    #[OA\Get(description: 'Returns a list of all chores ordered by next due day.', summary: 'List chores')]
     #[ListResponse(ChoreResponse::class, 'List of chores')]
     public function list(): JsonResponse
     {
-        $chores = $this->choreService->listChores();
-
-        $data = array_map(fn($chore) => $this->mapper->map($chore, ChoreResponse::class), $chores);
-
-        return $this->json(ListResponse::body($data));
+        return $this->json(ListResponse::body($this->choreService->listChores()));
     }
 
     #[Route(
@@ -52,9 +46,7 @@ final class ChoreController extends AbstractController
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Chore not found (CHORE_NOT_FOUND)')]
     public function show(Uuid $uuid): JsonResponse
     {
-        $chore = $this->choreService->getChore($uuid);
-
-        return $this->json(DataResponse::body($this->mapper->map($chore, ChoreResponse::class)));
+        return $this->json(DataResponse::body($this->choreService->getChore($uuid)));
     }
 
     #[Route('/chores', name: 'api_chores_create', methods: ['POST'])]
@@ -64,12 +56,7 @@ final class ChoreController extends AbstractController
         #[MapRequestPayload]
         SaveChoreRequest $request
     ): JsonResponse {
-        $chore = $this->choreService->createChore($request);
-
-        return $this->json(
-            DataResponse::body($this->mapper->map($chore, ChoreResponse::class)),
-            Response::HTTP_CREATED
-        );
+        return $this->json(DataResponse::body($this->choreService->createChore($request)), Response::HTTP_CREATED);
     }
 
     #[Route(
@@ -86,9 +73,7 @@ final class ChoreController extends AbstractController
         #[MapRequestPayload]
         SaveChoreRequest $request
     ): JsonResponse {
-        $chore = $this->choreService->updateChore($uuid, $request);
-
-        return $this->json(DataResponse::body($this->mapper->map($chore, ChoreResponse::class)));
+        return $this->json(DataResponse::body($this->choreService->updateChore($uuid, $request)));
     }
 
     #[Route(
@@ -113,13 +98,11 @@ final class ChoreController extends AbstractController
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['POST']
     )]
-    #[OA\Post(description: 'Marks a chore as done and calculates next due date.', summary: 'Mark chore done')]
+    #[OA\Post(description: 'Marks a chore as done and calculates the next due day.', summary: 'Mark chore done')]
     #[DataResponse(ChoreResponse::class, 'Chore marked done')]
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Chore not found (CHORE_NOT_FOUND)')]
     public function markDone(Uuid $uuid): JsonResponse
     {
-        $chore = $this->choreService->markChoreDone($uuid);
-
-        return $this->json(DataResponse::body($this->mapper->map($chore, ChoreResponse::class)));
+        return $this->json(DataResponse::body($this->choreService->markChoreDone($uuid)));
     }
 }
