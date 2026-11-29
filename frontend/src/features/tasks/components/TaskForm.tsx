@@ -3,6 +3,8 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { TaskPriority, TaskResponse } from "../../../api/generated/models";
 import { FormActions } from "../../../components/FormActions";
+import { Input, Select } from "../../../components/ui/controls";
+import { Field } from "../../../components/ui/Field";
 
 interface TaskFormProps {
   task?: TaskResponse;
@@ -47,59 +49,31 @@ export function TaskForm({
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
-      <div>
-        <label
-          htmlFor="task-name"
-          className="block text-sm font-medium text-stone-700 mb-1"
-        >
-          {t("tasks.items.form.name")}
-        </label>
-        <input
-          id="task-name"
+      <Field
+        id="task-name"
+        label={t("tasks.items.form.name")}
+        error={errors.name?.message}
+      >
+        <Input
           type="text"
           placeholder={t("tasks.items.form.namePlaceholder")}
           {...register("name", {
             required: t("tasks.items.form.nameRequired"),
           })}
-          className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
         />
-        {errors.name && (
-          <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
-        )}
-      </div>
+      </Field>
 
-      <div>
-        <label
-          htmlFor="task-due-date"
-          className="block text-sm font-medium text-stone-700 mb-1"
-        >
-          {t("tasks.items.form.dueDate")}
-        </label>
-        <input
-          id="task-due-date"
-          type="date"
-          {...register("due_date")}
-          className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-        />
-      </div>
+      <Field id="task-due-date" label={t("tasks.items.form.dueDate")}>
+        <Input type="date" {...register("due_date")} />
+      </Field>
 
-      <div>
-        <label
-          htmlFor="task-priority"
-          className="block text-sm font-medium text-stone-700 mb-1"
-        >
-          {t("tasks.items.form.priority")}
-        </label>
-        <select
-          id="task-priority"
-          {...register("priority")}
-          className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-        >
+      <Field id="task-priority" label={t("tasks.items.form.priority")}>
+        <Select {...register("priority")}>
           <option value="low">{t("tasks.items.priority.low")}</option>
           <option value="medium">{t("tasks.items.priority.medium")}</option>
           <option value="high">{t("tasks.items.priority.high")}</option>
-        </select>
-      </div>
+        </Select>
+      </Field>
 
       <FormActions
         onCancel={onCancel}

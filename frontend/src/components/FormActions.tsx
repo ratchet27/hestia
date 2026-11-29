@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Button } from "./ui/Button";
 
 interface FormActionsProps {
   onCancel: () => void;
@@ -36,52 +37,52 @@ export function FormActions({
   return (
     <>
       <div className="flex gap-3 mt-6">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           onClick={onCancel}
           disabled={busy}
-          className="flex-1 px-4 py-2 border border-stone-300 rounded-lg hover:bg-stone-50 transition-colors disabled:opacity-50"
+          className="flex-1"
         >
           {t("common.cancel")}
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
           disabled={busy || submitDisabled}
-          className="flex-1 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors disabled:opacity-50"
+          className="flex-1"
         >
           {isSubmitting ? submittingLabel : submitLabel}
-        </button>
+        </Button>
       </div>
 
       {onDelete && (
         <div className="border-t border-stone-200 pt-4 mt-4">
           {confirmingDelete ? (
             <div className="flex gap-3">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 onClick={() => setConfirmingDelete(false)}
                 disabled={isDeleting}
-                className="flex-1 px-4 py-2 border border-stone-300 rounded-lg hover:bg-stone-50 transition-colors disabled:opacity-50"
+                className="flex-1"
               >
                 {t("common.cancel")}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="danger"
                 onClick={onDelete}
                 disabled={isDeleting}
-                className="flex-1 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors disabled:opacity-50"
+                className="flex-1"
               >
                 {isDeleting ? deletingLabel : deleteLabel}
-              </button>
+              </Button>
             </div>
           ) : (
-            <button
-              type="button"
+            <Button
+              variant="danger-outline"
               onClick={() => setConfirmingDelete(true)}
-              className="w-full px-4 py-2 text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+              className="w-full"
             >
               {deleteLabel}
-            </button>
+            </Button>
           )}
         </div>
       )}

@@ -25,6 +25,9 @@ describe("TaskForm", () => {
     const { user } = render(<TaskForm {...defaultProps} />);
     await user.click(screen.getByText("Создать"));
     expect(screen.getByText("Название обязательно")).toBeInTheDocument();
+    const name = screen.getByLabelText("Название");
+    expect(name).toHaveAttribute("aria-invalid", "true");
+    expect(name).toHaveAccessibleDescription("Название обязательно");
     expect(defaultProps.onSubmit).not.toHaveBeenCalled();
   });
 
