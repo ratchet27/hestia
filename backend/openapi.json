@@ -3935,7 +3935,14 @@
                     "unit": {
                         "type": "string",
                         "default": "piece",
-                        "maxLength": 50
+                        "enum": [
+                            "piece",
+                            "kg",
+                            "g",
+                            "l",
+                            "ml",
+                            "pack"
+                        ]
                     },
                     "active": {
                         "type": "boolean",
@@ -4225,6 +4232,17 @@
                 },
                 "type": "object"
             },
+            "ProductUnit": {
+                "type": "string",
+                "enum": [
+                    "piece",
+                    "kg",
+                    "g",
+                    "l",
+                    "ml",
+                    "pack"
+                ]
+            },
             "CategoryResponse": {
                 "required": [
                     "id",
@@ -4302,7 +4320,7 @@
                         "type": "string"
                     },
                     "unit": {
-                        "type": "string"
+                        "$ref": "#/components/schemas/ProductUnit"
                     },
                     "category": {
                         "$ref": "#/components/schemas/CategoryResponse"
@@ -4618,7 +4636,7 @@
                         "type": "string"
                     },
                     "unit": {
-                        "type": "string"
+                        "$ref": "#/components/schemas/ProductUnit"
                     }
                 },
                 "type": "object"

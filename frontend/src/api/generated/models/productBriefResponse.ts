@@ -5,9 +5,10 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
+import type { ProductUnit } from './productUnit.ts';
 
 export interface ProductBriefResponse {
   id: string;
   name: string;
-  unit: string;
+  unit: ProductUnit;
 }

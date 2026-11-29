@@ -18,7 +18,7 @@ function createProduct(
   return {
     id: crypto.randomUUID(),
     name: "Молоко",
-    unit: "шт",
+    unit: "piece",
     ...overrides,
   };
 }
@@ -118,7 +118,7 @@ export function createProductResponse(
   return {
     id: crypto.randomUUID(),
     name: "Молоко",
-    unit: "шт",
+    unit: "piece",
     category: createCategory(category),
     default_location: createLocation(default_location),
     min_stock: 0,

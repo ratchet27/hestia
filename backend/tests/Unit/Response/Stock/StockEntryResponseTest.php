@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Response\Stock;
 use App\Entity\Location;
 use App\Entity\Product;
 use App\Entity\StockEntry;
+use App\Enum\ProductUnit;
 use App\Response\Stock\StockEntryResponse;
 use PHPUnit\Framework\TestCase;
 
@@ -18,7 +19,7 @@ final class StockEntryResponseTest extends TestCase
             ->setProduct(
                 new Product()
                     ->setName('Milk')
-                    ->setUnit('pcs')
+                    ->setUnit(ProductUnit::PIECE)
             )
             ->setLocation(new Location()->setName('Fridge'))
             ->setBestBefore(new \DateTimeImmutable('2026-06-10 14:30:00'));
@@ -39,7 +40,7 @@ final class StockEntryResponseTest extends TestCase
             ->setProduct(
                 new Product()
                     ->setName('Milk')
-                    ->setUnit('pcs')
+                    ->setUnit(ProductUnit::PIECE)
             )
             ->setLocation(new Location()->setName('Pantry'));
 

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Service;
 
+use App\Enum\ProductUnit;
 use App\Entity\Barcode;
 use App\Entity\Product;
 use App\Exception\Barcode\BarcodeAlreadyExistsException;
@@ -104,7 +105,7 @@ class ProductService
         $product->setDefaultLocation($location);
         $product->setDefaultExpiryDays($request->defaultExpiryDays);
         $product->setMinStock($request->minStock);
-        $product->setUnit($request->unit);
+        $product->setUnit(ProductUnit::from($request->unit));
         $request->active ? $product->activate() : $product->deactivate();
 
         if ($request->barcodes !== null) {

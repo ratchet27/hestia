@@ -4,9 +4,11 @@ declare(strict_types = 1);
 
 namespace App\Entity;
 
+use App\Enum\ProductUnit;
 use App\Repository\ProductRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
@@ -39,8 +41,8 @@ class Product
     #[ORM\Column(options: ['default' => 0])]
     private int $minStock = 0;
 
-    #[ORM\Column(length: 50, options: ['default' => 'piece'])]
-    private string $unit = 'piece';
+    #[ORM\Column(type: Types::STRING, length: 50, enumType: ProductUnit::class, options: ['default' => 'piece'])]
+    private ProductUnit $unit = ProductUnit::PIECE;
 
     #[ORM\Column(options: ['default' => true])]
     private bool $active = true;
@@ -132,12 +134,12 @@ class Product
         return $this;
     }
 
-    public function getUnit(): string
+    public function getUnit(): ProductUnit
     {
         return $this->unit;
     }
 
-    public function setUnit(string $unit): static
+    public function setUnit(ProductUnit $unit): static
     {
         $this->unit = $unit;
 

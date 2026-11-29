@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import i18n from "@/i18n";
 import { createStockEntry } from "@/test/mocks/data";
 import { render, screen } from "@/test/utils";
 import { StockRow } from "./StockRow";
@@ -6,7 +7,7 @@ import { StockRow } from "./StockRow";
 describe("StockRow", () => {
   it("renders product name and unit", () => {
     const entry = createStockEntry({
-      product: { name: "Молоко", unit: "л" },
+      product: { name: "Молоко", unit: "l" },
     });
 
     render(
@@ -19,6 +20,24 @@ describe("StockRow", () => {
 
     expect(screen.getByText("Молоко")).toBeInTheDocument();
     expect(screen.getByText("1 л")).toBeInTheDocument();
+  });
+
+  it("renders the unit in the UI language", async () => {
+    await i18n.changeLanguage("en");
+    const { unmount } = render(
+      <table>
+        <tbody>
+          <StockRow
+            entry={createStockEntry({ product: { unit: "piece" } })}
+            onConsume={vi.fn()}
+          />
+        </tbody>
+      </table>,
+    );
+
+    expect(screen.getByText("1 pc")).toBeInTheDocument();
+    unmount();
+    await i18n.changeLanguage("ru");
   });
 
   it("displays expiry date with relative text", () => {

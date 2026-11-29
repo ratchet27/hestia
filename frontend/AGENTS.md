@@ -194,6 +194,10 @@ double unwrap. Get this depth wrong and you silently bind the wrong object.
   so `invalidateQueries({ queryKey: x.all })` always covers the whole resource.
 - Dates: `src/lib/dates.ts` (locale-aware `formatShortDate`). Do not hand-roll
   `toLocaleDateString("ru-RU", …)`.
+- Units: a product's `unit` is a backend `ProductUnit` code (`piece`, `kg`, …). Show it only through
+  `formatUnit(t, unit, quantity?)` / `entryQuantity(t, unit)` in `src/lib/quantity.ts` (translated
+  short form, `units.<code>`); never render the code. The product form's options are
+  `Object.values(ProductUnit)` labelled `products.form.units.<code>`.
 - **The server owns "today".** Day counts come from the API in household days
   (`days_until_expiry`, `days_until_due`; the household is UTC+5, the browser may be anywhere):
   overdue is `< 0`, due today is `0`. Never compute days from `Date` in the SPA.

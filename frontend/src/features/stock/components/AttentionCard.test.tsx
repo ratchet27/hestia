@@ -18,7 +18,7 @@ describe("AttentionCard", () => {
 
   it("displays product unit", () => {
     const entry = createExpiringEntry({
-      product: { unit: "л" },
+      product: { unit: "l" },
     });
 
     render(<AttentionCard entry={entry} onDone={vi.fn()} onThrow={vi.fn()} />);

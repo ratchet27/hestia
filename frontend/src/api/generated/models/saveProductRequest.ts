@@ -5,6 +5,7 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
+import type { SaveProductRequestUnit } from './saveProductRequestUnit.ts';
 
 export interface SaveProductRequest {
   /** @maxLength 255 */
@@ -22,8 +23,7 @@ export interface SaveProductRequest {
      * @maximum 100000
      */
   min_stock?: number;
-  /** @maxLength 50 */
-  unit?: string;
+  unit?: SaveProductRequestUnit;
   active?: boolean;
   /** @nullable */
   barcodes?: string[] | null;

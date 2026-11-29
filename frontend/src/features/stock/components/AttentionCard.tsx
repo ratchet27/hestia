@@ -36,7 +36,7 @@ export function AttentionCard({ entry, onDone, onThrow }: AttentionCardProps) {
 
       <div className="flex justify-between items-start mt-2 text-[13px]">
         <span className="text-stone-500">
-          {entryQuantity(entry.product.unit)}
+          {entryQuantity(t, entry.product.unit)}
         </span>
         <div className="flex flex-col items-end">
           <span className={`font-medium ${statusColors[status]}`}>

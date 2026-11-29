@@ -1,5 +1,6 @@
 import { HttpResponse, http } from "msw";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import i18n from "@/i18n";
 import {
   createCategory,
   createLocation,
@@ -55,6 +56,33 @@ describe("ProductsPage", () => {
 
     expect(await screen.findByText("Молоко")).toBeInTheDocument();
     expect(screen.getByText("Курица")).toBeInTheDocument();
+  });
+
+  describe("unit", () => {
+    afterEach(() => i18n.changeLanguage("ru"));
+
+    it("shows the translated short form, not the stored code", async () => {
+      setupMocks([createProductResponse({ name: "Мука", unit: "kg" })]);
+      await i18n.changeLanguage("en");
+
+      const { unmount } = render(<ProductsPage />);
+
+      expect(await screen.findByText("Unit: kg")).toBeInTheDocument();
+      unmount(); // before afterEach switches back to Russian
+    });
+
+    it("shows pieces as шт in Russian and pcs in English", async () => {
+      setupMocks([createProductResponse({ name: "Яйца", unit: "piece" })]);
+
+      const { unmount } = render(<ProductsPage />);
+      expect(await screen.findByText("Ед. изм.: шт")).toBeInTheDocument();
+      unmount();
+
+      await i18n.changeLanguage("en");
+      const english = render(<ProductsPage />);
+      expect(await screen.findByText("Unit: pcs")).toBeInTheDocument();
+      english.unmount();
+    });
   });
 
   it("shows loading skeleton initially", async () => {

@@ -8,11 +8,12 @@
 import type { BarcodeResponse } from './barcodeResponse.ts';
 import type { CategoryResponse } from './categoryResponse.ts';
 import type { LocationResponse } from './locationResponse.ts';
+import type { ProductUnit } from './productUnit.ts';
 
 export interface ProductResponse {
   id: string;
   name: string;
-  unit: string;
+  unit: ProductUnit;
   category: CategoryResponse;
   default_location: LocationResponse;
   /** @nullable */

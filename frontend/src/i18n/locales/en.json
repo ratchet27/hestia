@@ -61,16 +61,25 @@
       "save": "Save",
       "saving": "Saving...",
       "units": {
-        "шт": "pcs (pieces)",
-        "кг": "kg (kilograms)",
-        "г": "g (grams)",
-        "л": "l (litres)",
-        "мл": "ml (millilitres)",
-        "уп": "pk (packs)"
+        "piece": "pcs (pieces)",
+        "kg": "kg (kilograms)",
+        "g": "g (grams)",
+        "l": "l (litres)",
+        "ml": "ml (millilitres)",
+        "pack": "pk (packs)"
       },
       "expiryMax": "At most {{max}}",
       "minStockMax": "At most {{max}}"
     }
+  },
+  "units": {
+    "piece": "pcs",
+    "piece_one": "pc",
+    "kg": "kg",
+    "g": "g",
+    "l": "l",
+    "ml": "ml",
+    "pack": "pk"
   },
   "nav": {
     "home": "Home",

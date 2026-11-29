@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Response\Stock;
 use App\Entity\Location;
 use App\Entity\Product;
 use App\Entity\StockEntry;
+use App\Enum\ProductUnit;
 use App\Response\Stock\ExpiringEntryResponse;
 use PHPUnit\Framework\TestCase;
 
@@ -18,7 +19,7 @@ final class ExpiringEntryResponseTest extends TestCase
             ->setProduct(
                 new Product()
                     ->setName('Yogurt')
-                    ->setUnit('pcs')
+                    ->setUnit(ProductUnit::PIECE)
             )
             ->setLocation(new Location()->setName('Fridge'))
             ->setBestBefore(new \DateTimeImmutable('2026-06-07'));

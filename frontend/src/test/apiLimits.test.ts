@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ScheduleType, TaskPriority } from "@/api/generated/models";
+import {
+  ProductUnit,
+  ScheduleType,
+  TaskPriority,
+} from "@/api/generated/models";
 import {
   EXPIRY_DAYS_MAX,
   MIN_STOCK_MAX,
@@ -59,12 +63,15 @@ describe("form limits match the backend spec", () => {
 
   // The option lists come from the generated response enums; the request DTOs
   // validate against their own Choice lists, which must be the same set.
-  it("chore and task option lists", () => {
+  it("chore, task and product unit option lists", () => {
     expect(Object.values(ScheduleType)).toEqual(
       property("SaveChoreRequest", "schedule_type").enum,
     );
     expect(Object.values(TaskPriority)).toEqual(
       property("SaveTaskRequest", "priority").enum,
+    );
+    expect(Object.values(ProductUnit)).toEqual(
+      property("SaveProductRequest", "unit").enum,
     );
   });
 });

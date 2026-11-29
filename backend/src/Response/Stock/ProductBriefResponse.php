@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Response\Stock;
 
 use App\Entity\Product;
+use App\Enum\ProductUnit;
 use Symfony\Component\Uid\Uuid;
 
 final readonly class ProductBriefResponse
@@ -12,7 +13,7 @@ final readonly class ProductBriefResponse
     public function __construct(
         public Uuid $id,
         public string $name,
-        public string $unit
+        public ProductUnit $unit
     ) {
     }
 

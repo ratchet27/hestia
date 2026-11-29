@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Tests\Factory;
 
 use App\Entity\Product;
+use App\Enum\ProductUnit;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -26,6 +27,7 @@ final class ProductFactory extends PersistentObjectFactory
             'defaultLocation' => LocationFactory::new(),
             'defaultExpiryDays' => self::faker()->optional(0.3)->numberBetween(1, 365),
             'minStock' => self::faker()->numberBetween(0, 10),
+            'unit' => self::faker()->randomElement(ProductUnit::cases()),
             'active' => true
         ];
     }

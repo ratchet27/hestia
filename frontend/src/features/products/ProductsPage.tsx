@@ -20,6 +20,7 @@ import { ProductsGridSkeleton } from "../../components/ProductSkeleton";
 import { QueryState } from "../../components/QueryState";
 import { Button } from "../../components/ui/Button";
 import { SearchInput, Select } from "../../components/ui/controls";
+import { formatUnit } from "../../lib/quantity";
 import { ProductForm } from "./ProductForm";
 import { getCategoryColor } from "./utils/categoryColors";
 
@@ -137,7 +138,7 @@ export function ProductsPage(): ReactElement {
               {firstBarcode(product) && (
                 <p>{t("products.barcode", { code: firstBarcode(product) })}</p>
               )}
-              <p>{t("products.unit", { unit: product.unit })}</p>
+              <p>{t("products.unit", { unit: formatUnit(t, product.unit) })}</p>
               {product.default_expiry_days && (
                 <p>
                   {t("products.expiryDays", {

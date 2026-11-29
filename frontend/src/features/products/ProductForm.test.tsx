@@ -6,6 +6,7 @@ import {
 } from "@/test/mocks/data";
 import { render, screen, waitFor } from "@/test/utils";
 import { ApiError } from "../../api/client";
+import { ProductUnit } from "../../api/generated/models";
 import { ProductForm } from "./ProductForm";
 
 describe("ProductForm", () => {
@@ -37,6 +38,47 @@ describe("ProductForm", () => {
     expect(screen.getByLabelText(/Срок годности/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Мин. запас/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Активен/i)).toBeInTheDocument();
+  });
+
+  it("offers every backend unit as its code, labelled in the UI language", () => {
+    render(<ProductForm {...defaultProps} />);
+
+    const options = screen.getAllByRole<HTMLOptionElement>("option", {
+      name: /\(/,
+    });
+    expect(options.map((o) => o.value)).toEqual(Object.values(ProductUnit));
+    expect(options.map((o) => o.textContent)).toEqual([
+      "шт (штуки)",
+      "кг (килограммы)",
+      "г (граммы)",
+      "л (литры)",
+      "мл (миллилитры)",
+      "уп (упаковки)",
+    ]);
+    expect(screen.getByLabelText(/Единица измерения/i)).toHaveValue("piece");
+  });
+
+  it("selects the product's stored unit and submits the chosen code", async () => {
+    const onSubmit = vi.fn();
+    const product = createProductResponse({
+      unit: "ml",
+      category: { id: "cat-1" },
+      default_location: { id: "loc-1" },
+    });
+    const { user } = render(
+      <ProductForm {...defaultProps} product={product} onSubmit={onSubmit} />,
+    );
+    const unit = screen.getByLabelText(/Единица измерения/i);
+    expect(unit).toHaveValue("ml");
+
+    await user.selectOptions(unit, "кг (килограммы)");
+    await user.click(screen.getByRole("button", { name: /Сохранить/i }));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ unit: "kg" }),
+      );
+    });
   });
 
   it("validates required name field", async () => {
