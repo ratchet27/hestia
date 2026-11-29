@@ -90,4 +90,29 @@ final class ApiConventionsTest extends KernelTestCase
 
         static::assertGreaterThan(0, $checked);
     }
+
+    /**
+     * A `default: []` on an array with `minItems >= 1` contradicts its own schema
+     * and fails Spectral's oas3-valid-schema-example.
+     */
+    public function testNoDefaultViolatesMinItems(): void
+    {
+        $offenders = [];
+        $walk = static function (array $node, string $path) use (&$walk, &$offenders): void {
+            $default = $node['default'] ?? null;
+            $minItems = $node['minItems'] ?? null;
+            if (is_array($default) && is_int($minItems) && count($default) < $minItems) {
+                $offenders[] = $path;
+            }
+
+            foreach ($node as $key => $child) {
+                if (is_array($child) && $key !== 'default') {
+                    $walk($child, $path . '/' . $key);
+                }
+            }
+        };
+        $walk(self::spec(), '');
+
+        static::assertSame([], $offenders, 'Schemas whose default has fewer items than minItems');
+    }
 }

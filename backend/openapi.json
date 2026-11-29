@@ -4276,7 +4276,6 @@
                         "items": {
                             "$ref": "#/components/schemas/RecipeIngredientPayload"
                         },
-                        "default": [],
                         "minItems": 1
                     },
                     "instructions": {

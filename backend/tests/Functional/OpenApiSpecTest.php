@@ -89,7 +89,7 @@ final class OpenApiSpecTest extends KernelTestCase
 
     /**
      * A literal `null` anywhere (e.g. nelmio's `default: null`) crashes Spectral,
-     * super-linter's OPENAPI check; NullDefaultProcessor strips the known source.
+     * super-linter's OPENAPI check; InvalidDefaultProcessor strips the known source.
      */
     public function testSpecHasNoNullValues(): void
     {
