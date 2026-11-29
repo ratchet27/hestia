@@ -33,9 +33,7 @@ final class CategoryController extends AbstractController
     #[ListResponse(CategoryListItemResponse::class, 'List of categories')]
     public function list(): JsonResponse
     {
-        $data = $this->categoryService->listItems();
-
-        return $this->json(ListResponse::body($data));
+        return $this->json(ListResponse::body($this->categoryService->list()));
     }
 
     #[Route('/categories', name: 'api_categories_create', methods: ['POST'])]
@@ -45,9 +43,7 @@ final class CategoryController extends AbstractController
     #[ProblemResponse(Response::HTTP_CONFLICT, 'Name already exists (CATEGORY_NAME_TAKEN)')]
     public function create(#[MapRequestPayload] SaveCategoryRequest $request): JsonResponse
     {
-        $category = $this->categoryService->create($request);
-
-        return $this->json(DataResponse::body($this->categoryService->toListItem($category)), Response::HTTP_CREATED);
+        return $this->json(DataResponse::body($this->categoryService->create($request)), Response::HTTP_CREATED);
     }
 
     #[Route(
@@ -63,9 +59,7 @@ final class CategoryController extends AbstractController
     #[ProblemResponse(Response::HTTP_CONFLICT, 'Name already exists (CATEGORY_NAME_TAKEN)')]
     public function update(Uuid $uuid, #[MapRequestPayload] SaveCategoryRequest $request): JsonResponse
     {
-        $category = $this->categoryService->update($uuid, $request);
-
-        return $this->json(DataResponse::body($this->categoryService->toListItem($category)));
+        return $this->json(DataResponse::body($this->categoryService->update($uuid, $request)));
     }
 
     #[Route(

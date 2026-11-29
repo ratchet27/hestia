@@ -92,9 +92,7 @@ final class StockController extends AbstractController
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Entry not found (STOCK_ENTRY_NOT_FOUND)')]
     public function showEntry(Uuid $uuid): JsonResponse
     {
-        $entry = $this->stockEntryService->getEntry($uuid);
-
-        return $this->json(DataResponse::body($entry));
+        return $this->json(DataResponse::body($this->stockEntryService->showEntry($uuid)));
     }
 
     #[Route('/stocks/expiring', name: 'api_stocks_expiring', methods: ['GET'])]
@@ -123,9 +121,7 @@ final class StockController extends AbstractController
     )]
     public function add(#[MapRequestPayload] AddStockRequest $request): JsonResponse
     {
-        $entries = $this->stockEntryService->addStock($request);
-
-        return $this->json(DataResponse::body(AddStockResultResponse::fromEntities($entries)), Response::HTTP_CREATED);
+        return $this->json(DataResponse::body($this->stockEntryService->addStock($request)), Response::HTTP_CREATED);
     }
 
     #[Route('/stocks/consume', name: 'api_stocks_consume', methods: ['POST'])]
@@ -160,9 +156,7 @@ final class StockController extends AbstractController
     )]
     public function updateEntry(Uuid $uuid, #[MapRequestPayload] UpdateStockEntryRequest $request): JsonResponse
     {
-        $entry = $this->stockEntryService->updateEntry($uuid, $request);
-
-        return $this->json(DataResponse::body($this->stockEntryService->getEntry($entry->getId())));
+        return $this->json(DataResponse::body($this->stockEntryService->updateEntry($uuid, $request)));
     }
 
     #[Route(

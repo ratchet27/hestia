@@ -21,12 +21,8 @@ final readonly class BarcodeService
 
     public function lookupBarcode(string $code): Product
     {
-        $barcode = $this->barcodeRepository->findByCode($code);
-
-        if ($barcode === null) {
-            throw new BarcodeNotFoundException($code);
-        }
-
-        return $barcode->getProduct();
+        return ( $this->barcodeRepository->findByCode($code) ?? throw new BarcodeNotFoundException(
+            $code
+        ) )->getProduct();
     }
 }

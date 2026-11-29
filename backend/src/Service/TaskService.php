@@ -40,9 +40,9 @@ class TaskService
         return array_map($this->toResponse(...), $this->taskRepository->findByStatus($status, $completedSince));
     }
 
-    public function getTask(Uuid $id): TaskResponse
+    public function showTask(Uuid $id): TaskResponse
     {
-        return $this->toResponse($this->find($id));
+        return $this->toResponse($this->getTask($id));
     }
 
     public function createTask(SaveTaskRequest $request): TaskResponse
@@ -60,7 +60,7 @@ class TaskService
 
     public function updateTask(Uuid $id, SaveTaskRequest $request): TaskResponse
     {
-        $task = $this->find($id);
+        $task = $this->getTask($id);
         $task->setName($request->name);
         $task->setPriority(TaskPriority::from($request->priority));
         $task->setDueDate($this->dueDate($request));
@@ -72,13 +72,13 @@ class TaskService
 
     public function deleteTask(Uuid $id): void
     {
-        $this->em->remove($this->find($id));
+        $this->em->remove($this->getTask($id));
         $this->em->flush();
     }
 
     public function toggleTaskDone(Uuid $id): TaskResponse
     {
-        $task = $this->find($id);
+        $task = $this->getTask($id);
         $task->setDone(!$task->isDone());
 
         $this->em->flush();
@@ -86,7 +86,7 @@ class TaskService
         return $this->toResponse($task);
     }
 
-    private function find(Uuid $id): Task
+    private function getTask(Uuid $id): Task
     {
         return $this->taskRepository->find($id) ?? throw new TaskNotFoundException($id);
     }

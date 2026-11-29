@@ -43,7 +43,7 @@ class ChoreServiceTest extends TestCase
             ->setScheduleValue(7);
         $chore->setNextDueDate(new \DateTimeImmutable('2026-06-07'));
 
-        $result = $this->serviceWith($chore, '2026-06-05 20:30:00')->getChore(Uuid::v7());
+        $result = $this->serviceWith($chore, '2026-06-05 20:30:00')->showChore(Uuid::v7());
 
         static::assertSame(1, $result->daysUntilDue);
     }

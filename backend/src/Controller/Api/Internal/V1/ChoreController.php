@@ -46,7 +46,7 @@ final class ChoreController extends AbstractController
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Chore not found (CHORE_NOT_FOUND)')]
     public function show(Uuid $uuid): JsonResponse
     {
-        return $this->json(DataResponse::body($this->choreService->getChore($uuid)));
+        return $this->json(DataResponse::body($this->choreService->showChore($uuid)));
     }
 
     #[Route('/chores', name: 'api_chores_create', methods: ['POST'])]

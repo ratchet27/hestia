@@ -38,4 +38,6 @@ strict-list-index-checks = true
 no-boolean-literal-comparison = true
 check-missing-type-hints = true
 register-super-globals = true
+# Doctrine's getResult()/getSingleScalarResult() are mixed; repositories narrow them with @return.
+ignore = [{ code = "mixed-return-statement", in = ["src/Repository/"] }]
 excludes = ["tests"]

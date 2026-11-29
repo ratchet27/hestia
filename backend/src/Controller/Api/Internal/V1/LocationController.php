@@ -33,9 +33,7 @@ final class LocationController extends AbstractController
     #[ListResponse(LocationListItemResponse::class, 'List of locations')]
     public function list(): JsonResponse
     {
-        $data = $this->locationService->listItems();
-
-        return $this->json(ListResponse::body($data));
+        return $this->json(ListResponse::body($this->locationService->list()));
     }
 
     #[Route('/locations', name: 'api_locations_create', methods: ['POST'])]
@@ -45,9 +43,7 @@ final class LocationController extends AbstractController
     #[ProblemResponse(Response::HTTP_CONFLICT, 'Name already exists (LOCATION_NAME_TAKEN)')]
     public function create(#[MapRequestPayload] SaveLocationRequest $request): JsonResponse
     {
-        $location = $this->locationService->create($request);
-
-        return $this->json(DataResponse::body($this->locationService->toListItem($location)), Response::HTTP_CREATED);
+        return $this->json(DataResponse::body($this->locationService->create($request)), Response::HTTP_CREATED);
     }
 
     #[Route(
@@ -63,9 +59,7 @@ final class LocationController extends AbstractController
     #[ProblemResponse(Response::HTTP_CONFLICT, 'Name already exists (LOCATION_NAME_TAKEN)')]
     public function update(Uuid $uuid, #[MapRequestPayload] SaveLocationRequest $request): JsonResponse
     {
-        $location = $this->locationService->update($uuid, $request);
-
-        return $this->json(DataResponse::body($this->locationService->toListItem($location)));
+        return $this->json(DataResponse::body($this->locationService->update($uuid, $request)));
     }
 
     #[Route(

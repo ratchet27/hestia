@@ -50,7 +50,7 @@ class ShoppingListItemRaceTest extends KernelTestCase
             note: 'two packs'
         ));
 
-        static::assertSame(ShoppingListSource::MANUAL, $item->getSource());
+        static::assertSame(ShoppingListSource::MANUAL, $item->source);
         $this->assertSingleItem($product, ShoppingListSource::MANUAL, 5);
     }
 

@@ -26,7 +26,6 @@ class RecipeRepository extends ServiceEntityRepository
     {
         // Fetch-join ingredients and their products: the list response reads
         // both for every recipe, which was R x I lazy loads.
-        // @mago-ignore analysis:mixed-return-statement
         return $this
             ->createQueryBuilder('r')
             ->leftJoin('r.ingredients', 'i')

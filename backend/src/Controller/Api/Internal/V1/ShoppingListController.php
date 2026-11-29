@@ -38,10 +38,7 @@ final class ShoppingListController extends AbstractController
     #[ListResponse(ShoppingItemResponse::class, 'Shopping list items')]
     public function list(): JsonResponse
     {
-        $items = $this->shoppingListService->getAll();
-        $data = array_map(ShoppingItemResponse::fromEntity(...), $items);
-
-        return $this->json(ListResponse::body($data));
+        return $this->json(ListResponse::body($this->shoppingListService->getAll()));
     }
 
     #[Route('/shopping-list', name: 'api_shopping_list_create', methods: ['POST'])]
@@ -57,9 +54,7 @@ final class ShoppingListController extends AbstractController
     )]
     public function create(#[MapRequestPayload] AddShoppingItemRequest $request): JsonResponse
     {
-        $item = $this->shoppingListService->addItem($request);
-
-        return $this->json(DataResponse::body(ShoppingItemResponse::fromEntity($item)), Response::HTTP_CREATED);
+        return $this->json(DataResponse::body($this->shoppingListService->addItem($request)), Response::HTTP_CREATED);
     }
 
     #[Route(
@@ -73,9 +68,7 @@ final class ShoppingListController extends AbstractController
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Item not found (SHOPPING_LIST_ITEM_NOT_FOUND)')]
     public function show(Uuid $uuid): JsonResponse
     {
-        $item = $this->shoppingListService->getItem($uuid);
-
-        return $this->json(DataResponse::body(ShoppingItemResponse::fromEntity($item)));
+        return $this->json(DataResponse::body($this->shoppingListService->showItem($uuid)));
     }
 
     #[Route(
@@ -90,9 +83,7 @@ final class ShoppingListController extends AbstractController
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Item not found (SHOPPING_LIST_ITEM_NOT_FOUND)')]
     public function update(Uuid $uuid, #[MapRequestPayload] UpdateShoppingItemRequest $request): JsonResponse
     {
-        $item = $this->shoppingListService->updateItem($uuid, $request);
-
-        return $this->json(DataResponse::body(ShoppingItemResponse::fromEntity($item)));
+        return $this->json(DataResponse::body($this->shoppingListService->updateItem($uuid, $request)));
     }
 
     #[Route(

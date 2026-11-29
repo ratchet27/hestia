@@ -41,7 +41,7 @@ readonly class RecipeService
         return array_map(fn(Recipe $recipe): RecipeResponse => $this->toResponse($recipe, $stockByProduct), $recipes);
     }
 
-    public function getResponse(Uuid $id): RecipeResponse
+    public function show(Uuid $id): RecipeResponse
     {
         return $this->respond($this->getRecipe($id));
     }
@@ -129,12 +129,7 @@ readonly class RecipeService
 
     private function getRecipe(Uuid $id): Recipe
     {
-        $recipe = $this->recipeRepository->find($id);
-        if ($recipe === null) {
-            throw new RecipeNotFoundException($id);
-        }
-
-        return $recipe;
+        return $this->recipeRepository->find($id) ?? throw new RecipeNotFoundException($id);
     }
 
     private function applyRequest(Recipe $recipe, SaveRecipeRequest $request): void
@@ -145,10 +140,9 @@ readonly class RecipeService
 
         foreach ($request->ingredients as $payload) {
             $productId = Uuid::fromString($payload->productId);
-            $product = $this->productRepository->find($productId);
-            if ($product === null) {
-                throw new InvalidProductReferenceException($productId);
-            }
+            $product = $this->productRepository->find($productId) ?? throw new InvalidProductReferenceException(
+                $productId
+            );
 
             $ingredient = new RecipeIngredient();
             $ingredient->setProduct($product);

@@ -51,13 +51,7 @@ class ProductService
 
     public function getProduct(Uuid $id): Product
     {
-        $product = $this->productRepository->findOneWithBarcodes($id);
-
-        if ($product === null) {
-            throw new ProductNotFoundException($id);
-        }
-
-        return $product;
+        return $this->productRepository->findOneWithBarcodes($id) ?? throw new ProductNotFoundException($id);
     }
 
     public function createProduct(SaveProductRequest $request): Product
@@ -172,12 +166,10 @@ class ProductService
         // for any future caller that bypasses request validation.
         $newBarcodes = array_values(array_unique($newBarcodes));
 
-        // Get existing barcode strings
         $existingBarcodes = $product->getBarcodes()->toArray();
         $existingCodes = array_map(static fn(Barcode $b): string => $b->getBarcode(), $existingBarcodes);
 
-        // Remove barcodes not in the new array
-        // Note: orphanRemoval=true on Product->barcodes handles DB deletion automatically
+        // orphanRemoval on Product::$barcodes deletes the removed rows.
         foreach ($existingBarcodes as $barcode) {
             $code = $barcode->getBarcode();
             if (in_array($code, $newBarcodes, true)) {
@@ -187,7 +179,6 @@ class ProductService
             $product->removeBarcode($barcode);
         }
 
-        // Add new barcodes
         foreach ($newBarcodes as $code) {
             if (in_array($code, $existingCodes, true)) {
                 continue;

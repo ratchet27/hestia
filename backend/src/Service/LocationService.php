@@ -16,6 +16,11 @@ use App\Response\Location\LocationListItemResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 
+/**
+ * Category and Location are deliberately parallel (entity, repository, service, controller, requests,
+ * responses, exceptions): a change to one is expected in the other. The only intended difference is
+ * what counts as usage (here: products defaulting to it plus stock entries there).
+ */
 readonly class LocationService
 {
     public function __construct(
@@ -26,18 +31,12 @@ readonly class LocationService
     ) {
     }
 
-    /** @return Location[] */
-    public function list(): array
-    {
-        return $this->locationRepository->findAllOrderedByName();
-    }
-
     /**
      * List items with usage counts: three queries total, not two COUNTs per row.
      *
      * @return LocationListItemResponse[]
      */
-    public function listItems(): array
+    public function list(): array
     {
         $products = $this->productRepository->countByDefaultLocationGrouped();
         $stock = $this->stockEntryRepository->countByLocationGrouped();
@@ -50,15 +49,10 @@ readonly class LocationService
                 $location->getName(),
                 ( $products[$key] ?? 0 ) + ( $stock[$key] ?? 0 )
             );
-        }, $this->list());
+        }, $this->locationRepository->findAllOrderedByName());
     }
 
-    public function toListItem(Location $location): LocationListItemResponse
-    {
-        return new LocationListItemResponse($location->getId(), $location->getName(), $this->usageCount($location));
-    }
-
-    public function create(SaveLocationRequest $request): Location
+    public function create(SaveLocationRequest $request): LocationListItemResponse
     {
         $location = new Location();
         $location->setName($request->name);
@@ -69,12 +63,12 @@ readonly class LocationService
             static fn(): LocationNameTakenException => new LocationNameTakenException($request->name)
         );
 
-        return $location;
+        return $this->toListItem($location);
     }
 
-    public function update(Uuid $id, SaveLocationRequest $request): Location
+    public function update(Uuid $id, SaveLocationRequest $request): LocationListItemResponse
     {
-        $location = $this->locationRepository->find($id) ?? throw new LocationNotFoundException($id);
+        $location = $this->getLocation($id);
 
         if ($request->name !== $location->getName()) {
             $location->setName($request->name);
@@ -84,12 +78,12 @@ readonly class LocationService
             );
         }
 
-        return $location;
+        return $this->toListItem($location);
     }
 
     public function delete(Uuid $id): void
     {
-        $location = $this->locationRepository->find($id) ?? throw new LocationNotFoundException($id);
+        $location = $this->getLocation($id);
 
         $usage = $this->usageCount($location);
         if ($usage > 0) {
@@ -100,11 +94,21 @@ readonly class LocationService
         $this->em->flush();
     }
 
-    public function usageCount(Location $location): int
+    private function toListItem(Location $location): LocationListItemResponse
+    {
+        return new LocationListItemResponse($location->getId(), $location->getName(), $this->usageCount($location));
+    }
+
+    private function usageCount(Location $location): int
     {
         return (
             $this->productRepository->count(['defaultLocation' => $location])
             + $this->stockEntryRepository->count(['location' => $location])
         );
+    }
+
+    private function getLocation(Uuid $id): Location
+    {
+        return $this->locationRepository->find($id) ?? throw new LocationNotFoundException($id);
     }
 }
