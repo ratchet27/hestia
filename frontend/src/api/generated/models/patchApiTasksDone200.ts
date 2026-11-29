@@ -5,8 +5,8 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
+import type { TaskResponse } from './taskResponse.ts';
 
-export type GetApiInternalV1StocksEntriesListParams = {
-location?: string;
-product?: string;
+export type PatchApiTasksDone200 = {
+  data: TaskResponse;
 };

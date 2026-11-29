@@ -6,6 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GetApiInternalV1StocksExpiring200Meta = {
-  total: number;
+export type GetApiStocksSummaryParams = {
+low_stock?: boolean;
 };

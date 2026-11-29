@@ -7,6 +7,6 @@
  */
 import type { RecipeResponse } from './recipeResponse.ts';
 
-export type PostApiInternalV1RecipesCook200 = {
+export type PostApiRecipesCook200 = {
   data: RecipeResponse;
 };

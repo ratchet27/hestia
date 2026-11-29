@@ -8,8 +8,8 @@
 import type {
   ApiProblem,
   GetApiCategoriesList200,
-  PatchApiCategoriesUpdate200,
   PostApiCategoriesCreate201,
+  PutApiCategoriesUpdate200,
   SaveCategoryRequest,
   SecurityError
 } from '../models';
@@ -122,6 +122,75 @@ export const postApiCategoriesCreate = async (saveCategoryRequest: SaveCategoryR
 );}
 
 
+export type putApiCategoriesUpdateResponse200 = {
+  data: PutApiCategoriesUpdate200
+  status: 200
+}
+
+export type putApiCategoriesUpdateResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
+export type putApiCategoriesUpdateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type putApiCategoriesUpdateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
+export type putApiCategoriesUpdateResponse404 = {
+  data: ApiProblem
+  status: 404
+}
+
+export type putApiCategoriesUpdateResponse409 = {
+  data: ApiProblem
+  status: 409
+}
+
+export type putApiCategoriesUpdateResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
+export type putApiCategoriesUpdateResponseSuccess = (putApiCategoriesUpdateResponse200) & {
+  headers: Headers;
+};
+export type putApiCategoriesUpdateResponseError = (putApiCategoriesUpdateResponse400 | putApiCategoriesUpdateResponse401 | putApiCategoriesUpdateResponse403 | putApiCategoriesUpdateResponse404 | putApiCategoriesUpdateResponse409 | putApiCategoriesUpdateResponse422) & {
+  headers: Headers;
+};
+
+export type putApiCategoriesUpdateResponse = (putApiCategoriesUpdateResponseSuccess | putApiCategoriesUpdateResponseError)
+
+export const getPutApiCategoriesUpdateUrl = (uuid: string,) => {
+
+
+
+
+  return `/api/internal/v1/categories/${uuid}`
+}
+
+/**
+ * Renames a product category.
+ * @summary Rename category
+ */
+export const putApiCategoriesUpdate = async (uuid: string,
+    saveCategoryRequest: SaveCategoryRequest, options?: Parameters<typeof apiFetch>[1]): Promise<putApiCategoriesUpdateResponse> => {
+
+  return apiFetch<putApiCategoriesUpdateResponse>(getPutApiCategoriesUpdateUrl(uuid),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(saveCategoryRequest)
+  }
+);}
+
+
 export type deleteApiCategoriesDeleteResponse204 = {
   data: void
   status: 204
@@ -176,75 +245,6 @@ export const deleteApiCategoriesDelete = async (uuid: string, options?: Paramete
     method: 'DELETE'
 
 
-  }
-);}
-
-
-export type patchApiCategoriesUpdateResponse200 = {
-  data: PatchApiCategoriesUpdate200
-  status: 200
-}
-
-export type patchApiCategoriesUpdateResponse400 = {
-  data: ApiProblem
-  status: 400
-}
-
-export type patchApiCategoriesUpdateResponse401 = {
-  data: SecurityError
-  status: 401
-}
-
-export type patchApiCategoriesUpdateResponse403 = {
-  data: SecurityError
-  status: 403
-}
-
-export type patchApiCategoriesUpdateResponse404 = {
-  data: ApiProblem
-  status: 404
-}
-
-export type patchApiCategoriesUpdateResponse409 = {
-  data: ApiProblem
-  status: 409
-}
-
-export type patchApiCategoriesUpdateResponse422 = {
-  data: ApiProblem
-  status: 422
-}
-
-export type patchApiCategoriesUpdateResponseSuccess = (patchApiCategoriesUpdateResponse200) & {
-  headers: Headers;
-};
-export type patchApiCategoriesUpdateResponseError = (patchApiCategoriesUpdateResponse400 | patchApiCategoriesUpdateResponse401 | patchApiCategoriesUpdateResponse403 | patchApiCategoriesUpdateResponse404 | patchApiCategoriesUpdateResponse409 | patchApiCategoriesUpdateResponse422) & {
-  headers: Headers;
-};
-
-export type patchApiCategoriesUpdateResponse = (patchApiCategoriesUpdateResponseSuccess | patchApiCategoriesUpdateResponseError)
-
-export const getPatchApiCategoriesUpdateUrl = (uuid: string,) => {
-
-
-
-
-  return `/api/internal/v1/categories/${uuid}`
-}
-
-/**
- * Renames a product category.
- * @summary Rename category
- */
-export const patchApiCategoriesUpdate = async (uuid: string,
-    saveCategoryRequest: SaveCategoryRequest, options?: Parameters<typeof apiFetch>[1]): Promise<patchApiCategoriesUpdateResponse> => {
-
-  return apiFetch<patchApiCategoriesUpdateResponse>(getPatchApiCategoriesUpdateUrl(uuid),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(saveCategoryRequest)
   }
 );}
 

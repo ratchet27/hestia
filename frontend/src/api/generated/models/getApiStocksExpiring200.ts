@@ -6,9 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ExpiringEntryResponse } from './expiringEntryResponse.ts';
-import type { GetApiInternalV1StocksExpiring200Meta } from './getApiInternalV1StocksExpiring200Meta.ts';
+import type { GetApiStocksExpiring200Meta } from './getApiStocksExpiring200Meta.ts';
 
-export type GetApiInternalV1StocksExpiring200 = {
+export type GetApiStocksExpiring200 = {
   data: ExpiringEntryResponse[];
-  meta: GetApiInternalV1StocksExpiring200Meta;
+  meta: GetApiStocksExpiring200Meta;
 };

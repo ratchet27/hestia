@@ -6,6 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GetApiInternalV1StocksEntriesList200Meta = {
-  total: number;
+export type DeleteApiProductsDeleteParams = {
+hard?: boolean;
 };

@@ -7,38 +7,38 @@
  */
 import type {
   ApiProblem,
-  GetApiInternalV1RecipesIndex200,
-  GetApiInternalV1RecipesShow200,
-  PostApiInternalV1RecipesAddMissing200,
-  PostApiInternalV1RecipesCook200,
-  PostApiInternalV1RecipesCreate201,
-  PutApiInternalV1RecipesUpdate200,
+  GetApiRecipesList200,
+  GetApiRecipesShow200,
+  PostApiRecipesAddMissingToShoppingList200,
+  PostApiRecipesCook200,
+  PostApiRecipesCreate201,
+  PutApiRecipesUpdate200,
   SaveRecipeRequest,
   SecurityError
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
 
-export type getApiInternalV1RecipesIndexResponse200 = {
-  data: GetApiInternalV1RecipesIndex200
+export type getApiRecipesListResponse200 = {
+  data: GetApiRecipesList200
   status: 200
 }
 
-export type getApiInternalV1RecipesIndexResponse401 = {
+export type getApiRecipesListResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type getApiInternalV1RecipesIndexResponseSuccess = (getApiInternalV1RecipesIndexResponse200) & {
+export type getApiRecipesListResponseSuccess = (getApiRecipesListResponse200) & {
   headers: Headers;
 };
-export type getApiInternalV1RecipesIndexResponseError = (getApiInternalV1RecipesIndexResponse401) & {
+export type getApiRecipesListResponseError = (getApiRecipesListResponse401) & {
   headers: Headers;
 };
 
-export type getApiInternalV1RecipesIndexResponse = (getApiInternalV1RecipesIndexResponseSuccess | getApiInternalV1RecipesIndexResponseError)
+export type getApiRecipesListResponse = (getApiRecipesListResponseSuccess | getApiRecipesListResponseError)
 
-export const getGetApiInternalV1RecipesIndexUrl = () => {
+export const getGetApiRecipesListUrl = () => {
 
 
 
@@ -50,9 +50,9 @@ export const getGetApiInternalV1RecipesIndexUrl = () => {
  * Returns all recipes ordered by name.
  * @summary List recipes
  */
-export const getApiInternalV1RecipesIndex = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getApiInternalV1RecipesIndexResponse> => {
+export const getApiRecipesList = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getApiRecipesListResponse> => {
 
-  return apiFetch<getApiInternalV1RecipesIndexResponse>(getGetApiInternalV1RecipesIndexUrl(),
+  return apiFetch<getApiRecipesListResponse>(getGetApiRecipesListUrl(),
   {
     ...options,
     method: 'GET'
@@ -62,46 +62,46 @@ export const getApiInternalV1RecipesIndex = async ( options?: Parameters<typeof 
 );}
 
 
-export type postApiInternalV1RecipesCreateResponse201 = {
-  data: PostApiInternalV1RecipesCreate201
+export type postApiRecipesCreateResponse201 = {
+  data: PostApiRecipesCreate201
   status: 201
 }
 
-export type postApiInternalV1RecipesCreateResponse400 = {
+export type postApiRecipesCreateResponse400 = {
   data: ApiProblem
   status: 400
 }
 
-export type postApiInternalV1RecipesCreateResponse401 = {
+export type postApiRecipesCreateResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type postApiInternalV1RecipesCreateResponse403 = {
+export type postApiRecipesCreateResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type postApiInternalV1RecipesCreateResponse404 = {
+export type postApiRecipesCreateResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type postApiInternalV1RecipesCreateResponse422 = {
+export type postApiRecipesCreateResponse422 = {
   data: ApiProblem
   status: 422
 }
 
-export type postApiInternalV1RecipesCreateResponseSuccess = (postApiInternalV1RecipesCreateResponse201) & {
+export type postApiRecipesCreateResponseSuccess = (postApiRecipesCreateResponse201) & {
   headers: Headers;
 };
-export type postApiInternalV1RecipesCreateResponseError = (postApiInternalV1RecipesCreateResponse400 | postApiInternalV1RecipesCreateResponse401 | postApiInternalV1RecipesCreateResponse403 | postApiInternalV1RecipesCreateResponse404 | postApiInternalV1RecipesCreateResponse422) & {
+export type postApiRecipesCreateResponseError = (postApiRecipesCreateResponse400 | postApiRecipesCreateResponse401 | postApiRecipesCreateResponse403 | postApiRecipesCreateResponse404 | postApiRecipesCreateResponse422) & {
   headers: Headers;
 };
 
-export type postApiInternalV1RecipesCreateResponse = (postApiInternalV1RecipesCreateResponseSuccess | postApiInternalV1RecipesCreateResponseError)
+export type postApiRecipesCreateResponse = (postApiRecipesCreateResponseSuccess | postApiRecipesCreateResponseError)
 
-export const getPostApiInternalV1RecipesCreateUrl = () => {
+export const getPostApiRecipesCreateUrl = () => {
 
 
 
@@ -113,9 +113,9 @@ export const getPostApiInternalV1RecipesCreateUrl = () => {
  * Creates a new recipe.
  * @summary Create recipe
  */
-export const postApiInternalV1RecipesCreate = async (saveRecipeRequest: SaveRecipeRequest, options?: Parameters<typeof apiFetch>[1]): Promise<postApiInternalV1RecipesCreateResponse> => {
+export const postApiRecipesCreate = async (saveRecipeRequest: SaveRecipeRequest, options?: Parameters<typeof apiFetch>[1]): Promise<postApiRecipesCreateResponse> => {
 
-  return apiFetch<postApiInternalV1RecipesCreateResponse>(getPostApiInternalV1RecipesCreateUrl(),
+  return apiFetch<postApiRecipesCreateResponse>(getPostApiRecipesCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -125,31 +125,31 @@ export const postApiInternalV1RecipesCreate = async (saveRecipeRequest: SaveReci
 );}
 
 
-export type getApiInternalV1RecipesShowResponse200 = {
-  data: GetApiInternalV1RecipesShow200
+export type getApiRecipesShowResponse200 = {
+  data: GetApiRecipesShow200
   status: 200
 }
 
-export type getApiInternalV1RecipesShowResponse401 = {
+export type getApiRecipesShowResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type getApiInternalV1RecipesShowResponse404 = {
+export type getApiRecipesShowResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type getApiInternalV1RecipesShowResponseSuccess = (getApiInternalV1RecipesShowResponse200) & {
+export type getApiRecipesShowResponseSuccess = (getApiRecipesShowResponse200) & {
   headers: Headers;
 };
-export type getApiInternalV1RecipesShowResponseError = (getApiInternalV1RecipesShowResponse401 | getApiInternalV1RecipesShowResponse404) & {
+export type getApiRecipesShowResponseError = (getApiRecipesShowResponse401 | getApiRecipesShowResponse404) & {
   headers: Headers;
 };
 
-export type getApiInternalV1RecipesShowResponse = (getApiInternalV1RecipesShowResponseSuccess | getApiInternalV1RecipesShowResponseError)
+export type getApiRecipesShowResponse = (getApiRecipesShowResponseSuccess | getApiRecipesShowResponseError)
 
-export const getGetApiInternalV1RecipesShowUrl = (uuid: string,) => {
+export const getGetApiRecipesShowUrl = (uuid: string,) => {
 
 
 
@@ -161,9 +161,9 @@ export const getGetApiInternalV1RecipesShowUrl = (uuid: string,) => {
  * Returns a single recipe by its UUID.
  * @summary Get recipe
  */
-export const getApiInternalV1RecipesShow = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<getApiInternalV1RecipesShowResponse> => {
+export const getApiRecipesShow = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<getApiRecipesShowResponse> => {
 
-  return apiFetch<getApiInternalV1RecipesShowResponse>(getGetApiInternalV1RecipesShowUrl(uuid),
+  return apiFetch<getApiRecipesShowResponse>(getGetApiRecipesShowUrl(uuid),
   {
     ...options,
     method: 'GET'
@@ -173,46 +173,46 @@ export const getApiInternalV1RecipesShow = async (uuid: string, options?: Parame
 );}
 
 
-export type putApiInternalV1RecipesUpdateResponse200 = {
-  data: PutApiInternalV1RecipesUpdate200
+export type putApiRecipesUpdateResponse200 = {
+  data: PutApiRecipesUpdate200
   status: 200
 }
 
-export type putApiInternalV1RecipesUpdateResponse400 = {
+export type putApiRecipesUpdateResponse400 = {
   data: ApiProblem
   status: 400
 }
 
-export type putApiInternalV1RecipesUpdateResponse401 = {
+export type putApiRecipesUpdateResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type putApiInternalV1RecipesUpdateResponse403 = {
+export type putApiRecipesUpdateResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type putApiInternalV1RecipesUpdateResponse404 = {
+export type putApiRecipesUpdateResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type putApiInternalV1RecipesUpdateResponse422 = {
+export type putApiRecipesUpdateResponse422 = {
   data: ApiProblem
   status: 422
 }
 
-export type putApiInternalV1RecipesUpdateResponseSuccess = (putApiInternalV1RecipesUpdateResponse200) & {
+export type putApiRecipesUpdateResponseSuccess = (putApiRecipesUpdateResponse200) & {
   headers: Headers;
 };
-export type putApiInternalV1RecipesUpdateResponseError = (putApiInternalV1RecipesUpdateResponse400 | putApiInternalV1RecipesUpdateResponse401 | putApiInternalV1RecipesUpdateResponse403 | putApiInternalV1RecipesUpdateResponse404 | putApiInternalV1RecipesUpdateResponse422) & {
+export type putApiRecipesUpdateResponseError = (putApiRecipesUpdateResponse400 | putApiRecipesUpdateResponse401 | putApiRecipesUpdateResponse403 | putApiRecipesUpdateResponse404 | putApiRecipesUpdateResponse422) & {
   headers: Headers;
 };
 
-export type putApiInternalV1RecipesUpdateResponse = (putApiInternalV1RecipesUpdateResponseSuccess | putApiInternalV1RecipesUpdateResponseError)
+export type putApiRecipesUpdateResponse = (putApiRecipesUpdateResponseSuccess | putApiRecipesUpdateResponseError)
 
-export const getPutApiInternalV1RecipesUpdateUrl = (uuid: string,) => {
+export const getPutApiRecipesUpdateUrl = (uuid: string,) => {
 
 
 
@@ -224,10 +224,10 @@ export const getPutApiInternalV1RecipesUpdateUrl = (uuid: string,) => {
  * Updates an existing recipe.
  * @summary Update recipe
  */
-export const putApiInternalV1RecipesUpdate = async (uuid: string,
-    saveRecipeRequest: SaveRecipeRequest, options?: Parameters<typeof apiFetch>[1]): Promise<putApiInternalV1RecipesUpdateResponse> => {
+export const putApiRecipesUpdate = async (uuid: string,
+    saveRecipeRequest: SaveRecipeRequest, options?: Parameters<typeof apiFetch>[1]): Promise<putApiRecipesUpdateResponse> => {
 
-  return apiFetch<putApiInternalV1RecipesUpdateResponse>(getPutApiInternalV1RecipesUpdateUrl(uuid),
+  return apiFetch<putApiRecipesUpdateResponse>(getPutApiRecipesUpdateUrl(uuid),
   {
     ...options,
     method: 'PUT',
@@ -237,36 +237,36 @@ export const putApiInternalV1RecipesUpdate = async (uuid: string,
 );}
 
 
-export type deleteApiInternalV1RecipesDeleteResponse204 = {
+export type deleteApiRecipesDeleteResponse204 = {
   data: void
   status: 204
 }
 
-export type deleteApiInternalV1RecipesDeleteResponse401 = {
+export type deleteApiRecipesDeleteResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type deleteApiInternalV1RecipesDeleteResponse403 = {
+export type deleteApiRecipesDeleteResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type deleteApiInternalV1RecipesDeleteResponse404 = {
+export type deleteApiRecipesDeleteResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type deleteApiInternalV1RecipesDeleteResponseSuccess = (deleteApiInternalV1RecipesDeleteResponse204) & {
+export type deleteApiRecipesDeleteResponseSuccess = (deleteApiRecipesDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiInternalV1RecipesDeleteResponseError = (deleteApiInternalV1RecipesDeleteResponse401 | deleteApiInternalV1RecipesDeleteResponse403 | deleteApiInternalV1RecipesDeleteResponse404) & {
+export type deleteApiRecipesDeleteResponseError = (deleteApiRecipesDeleteResponse401 | deleteApiRecipesDeleteResponse403 | deleteApiRecipesDeleteResponse404) & {
   headers: Headers;
 };
 
-export type deleteApiInternalV1RecipesDeleteResponse = (deleteApiInternalV1RecipesDeleteResponseSuccess | deleteApiInternalV1RecipesDeleteResponseError)
+export type deleteApiRecipesDeleteResponse = (deleteApiRecipesDeleteResponseSuccess | deleteApiRecipesDeleteResponseError)
 
-export const getDeleteApiInternalV1RecipesDeleteUrl = (uuid: string,) => {
+export const getDeleteApiRecipesDeleteUrl = (uuid: string,) => {
 
 
 
@@ -278,9 +278,9 @@ export const getDeleteApiInternalV1RecipesDeleteUrl = (uuid: string,) => {
  * Deletes a recipe.
  * @summary Delete recipe
  */
-export const deleteApiInternalV1RecipesDelete = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteApiInternalV1RecipesDeleteResponse> => {
+export const deleteApiRecipesDelete = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteApiRecipesDeleteResponse> => {
 
-  return apiFetch<deleteApiInternalV1RecipesDeleteResponse>(getDeleteApiInternalV1RecipesDeleteUrl(uuid),
+  return apiFetch<deleteApiRecipesDeleteResponse>(getDeleteApiRecipesDeleteUrl(uuid),
   {
     ...options,
     method: 'DELETE'
@@ -290,41 +290,41 @@ export const deleteApiInternalV1RecipesDelete = async (uuid: string, options?: P
 );}
 
 
-export type postApiInternalV1RecipesCookResponse200 = {
-  data: PostApiInternalV1RecipesCook200
+export type postApiRecipesCookResponse200 = {
+  data: PostApiRecipesCook200
   status: 200
 }
 
-export type postApiInternalV1RecipesCookResponse401 = {
+export type postApiRecipesCookResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type postApiInternalV1RecipesCookResponse403 = {
+export type postApiRecipesCookResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type postApiInternalV1RecipesCookResponse404 = {
+export type postApiRecipesCookResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type postApiInternalV1RecipesCookResponse409 = {
+export type postApiRecipesCookResponse409 = {
   data: ApiProblem
   status: 409
 }
 
-export type postApiInternalV1RecipesCookResponseSuccess = (postApiInternalV1RecipesCookResponse200) & {
+export type postApiRecipesCookResponseSuccess = (postApiRecipesCookResponse200) & {
   headers: Headers;
 };
-export type postApiInternalV1RecipesCookResponseError = (postApiInternalV1RecipesCookResponse401 | postApiInternalV1RecipesCookResponse403 | postApiInternalV1RecipesCookResponse404 | postApiInternalV1RecipesCookResponse409) & {
+export type postApiRecipesCookResponseError = (postApiRecipesCookResponse401 | postApiRecipesCookResponse403 | postApiRecipesCookResponse404 | postApiRecipesCookResponse409) & {
   headers: Headers;
 };
 
-export type postApiInternalV1RecipesCookResponse = (postApiInternalV1RecipesCookResponseSuccess | postApiInternalV1RecipesCookResponseError)
+export type postApiRecipesCookResponse = (postApiRecipesCookResponseSuccess | postApiRecipesCookResponseError)
 
-export const getPostApiInternalV1RecipesCookUrl = (uuid: string,) => {
+export const getPostApiRecipesCookUrl = (uuid: string,) => {
 
 
 
@@ -336,9 +336,9 @@ export const getPostApiInternalV1RecipesCookUrl = (uuid: string,) => {
  * Cooks the recipe, consuming ingredients marked consume_on_cook.
  * @summary Cook recipe
  */
-export const postApiInternalV1RecipesCook = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<postApiInternalV1RecipesCookResponse> => {
+export const postApiRecipesCook = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<postApiRecipesCookResponse> => {
 
-  return apiFetch<postApiInternalV1RecipesCookResponse>(getPostApiInternalV1RecipesCookUrl(uuid),
+  return apiFetch<postApiRecipesCookResponse>(getPostApiRecipesCookUrl(uuid),
   {
     ...options,
     method: 'POST'
@@ -348,36 +348,36 @@ export const postApiInternalV1RecipesCook = async (uuid: string, options?: Param
 );}
 
 
-export type postApiInternalV1RecipesAddMissingResponse200 = {
-  data: PostApiInternalV1RecipesAddMissing200
+export type postApiRecipesAddMissingToShoppingListResponse200 = {
+  data: PostApiRecipesAddMissingToShoppingList200
   status: 200
 }
 
-export type postApiInternalV1RecipesAddMissingResponse401 = {
+export type postApiRecipesAddMissingToShoppingListResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type postApiInternalV1RecipesAddMissingResponse403 = {
+export type postApiRecipesAddMissingToShoppingListResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type postApiInternalV1RecipesAddMissingResponse404 = {
+export type postApiRecipesAddMissingToShoppingListResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type postApiInternalV1RecipesAddMissingResponseSuccess = (postApiInternalV1RecipesAddMissingResponse200) & {
+export type postApiRecipesAddMissingToShoppingListResponseSuccess = (postApiRecipesAddMissingToShoppingListResponse200) & {
   headers: Headers;
 };
-export type postApiInternalV1RecipesAddMissingResponseError = (postApiInternalV1RecipesAddMissingResponse401 | postApiInternalV1RecipesAddMissingResponse403 | postApiInternalV1RecipesAddMissingResponse404) & {
+export type postApiRecipesAddMissingToShoppingListResponseError = (postApiRecipesAddMissingToShoppingListResponse401 | postApiRecipesAddMissingToShoppingListResponse403 | postApiRecipesAddMissingToShoppingListResponse404) & {
   headers: Headers;
 };
 
-export type postApiInternalV1RecipesAddMissingResponse = (postApiInternalV1RecipesAddMissingResponseSuccess | postApiInternalV1RecipesAddMissingResponseError)
+export type postApiRecipesAddMissingToShoppingListResponse = (postApiRecipesAddMissingToShoppingListResponseSuccess | postApiRecipesAddMissingToShoppingListResponseError)
 
-export const getPostApiInternalV1RecipesAddMissingUrl = (uuid: string,) => {
+export const getPostApiRecipesAddMissingToShoppingListUrl = (uuid: string,) => {
 
 
 
@@ -389,9 +389,9 @@ export const getPostApiInternalV1RecipesAddMissingUrl = (uuid: string,) => {
  * Adds missing ingredients (shortfall) to the shopping list with RECIPE source.
  * @summary Add missing ingredients to shopping list
  */
-export const postApiInternalV1RecipesAddMissing = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<postApiInternalV1RecipesAddMissingResponse> => {
+export const postApiRecipesAddMissingToShoppingList = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<postApiRecipesAddMissingToShoppingListResponse> => {
 
-  return apiFetch<postApiInternalV1RecipesAddMissingResponse>(getPostApiInternalV1RecipesAddMissingUrl(uuid),
+  return apiFetch<postApiRecipesAddMissingToShoppingListResponse>(getPostApiRecipesAddMissingToShoppingListUrl(uuid),
   {
     ...options,
     method: 'POST'

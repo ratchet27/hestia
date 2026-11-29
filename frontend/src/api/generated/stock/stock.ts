@@ -9,42 +9,42 @@ import type {
   AddStockRequest,
   ApiProblem,
   ConsumeStockRequest,
-  GetApiInternalV1StocksEntriesList200,
-  GetApiInternalV1StocksEntriesListParams,
-  GetApiInternalV1StocksEntriesShow200,
-  GetApiInternalV1StocksExpiring200,
-  GetApiInternalV1StocksExpiringParams,
-  GetApiInternalV1StocksSummary200,
-  GetApiInternalV1StocksSummaryParams,
-  PatchApiInternalV1StocksEntriesUpdate200,
-  PostApiInternalV1StocksAdd201,
-  PostApiInternalV1StocksConsume200,
+  GetApiStocksEntriesList200,
+  GetApiStocksEntriesListParams,
+  GetApiStocksEntriesShow200,
+  GetApiStocksExpiring200,
+  GetApiStocksExpiringParams,
+  GetApiStocksSummary200,
+  GetApiStocksSummaryParams,
+  PatchApiStocksEntriesUpdate200,
+  PostApiStocksAdd201,
+  PostApiStocksConsume200,
   SecurityError,
   UpdateStockEntryRequest
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
 
-export type getApiInternalV1StocksSummaryResponse200 = {
-  data: GetApiInternalV1StocksSummary200
+export type getApiStocksSummaryResponse200 = {
+  data: GetApiStocksSummary200
   status: 200
 }
 
-export type getApiInternalV1StocksSummaryResponse401 = {
+export type getApiStocksSummaryResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type getApiInternalV1StocksSummaryResponseSuccess = (getApiInternalV1StocksSummaryResponse200) & {
+export type getApiStocksSummaryResponseSuccess = (getApiStocksSummaryResponse200) & {
   headers: Headers;
 };
-export type getApiInternalV1StocksSummaryResponseError = (getApiInternalV1StocksSummaryResponse401) & {
+export type getApiStocksSummaryResponseError = (getApiStocksSummaryResponse401) & {
   headers: Headers;
 };
 
-export type getApiInternalV1StocksSummaryResponse = (getApiInternalV1StocksSummaryResponseSuccess | getApiInternalV1StocksSummaryResponseError)
+export type getApiStocksSummaryResponse = (getApiStocksSummaryResponseSuccess | getApiStocksSummaryResponseError)
 
-export const getGetApiInternalV1StocksSummaryUrl = (params?: GetApiInternalV1StocksSummaryParams,) => {
+export const getGetApiStocksSummaryUrl = (params?: GetApiStocksSummaryParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -63,9 +63,9 @@ export const getGetApiInternalV1StocksSummaryUrl = (params?: GetApiInternalV1Sto
  * Returns stock summary aggregated by product with location breakdown.
  * @summary Get stock summary
  */
-export const getApiInternalV1StocksSummary = async (params?: GetApiInternalV1StocksSummaryParams, options?: Parameters<typeof apiFetch>[1]): Promise<getApiInternalV1StocksSummaryResponse> => {
+export const getApiStocksSummary = async (params?: GetApiStocksSummaryParams, options?: Parameters<typeof apiFetch>[1]): Promise<getApiStocksSummaryResponse> => {
 
-  return apiFetch<getApiInternalV1StocksSummaryResponse>(getGetApiInternalV1StocksSummaryUrl(params),
+  return apiFetch<getApiStocksSummaryResponse>(getGetApiStocksSummaryUrl(params),
   {
     ...options,
     method: 'GET'
@@ -75,31 +75,31 @@ export const getApiInternalV1StocksSummary = async (params?: GetApiInternalV1Sto
 );}
 
 
-export type getApiInternalV1StocksEntriesListResponse200 = {
-  data: GetApiInternalV1StocksEntriesList200
+export type getApiStocksEntriesListResponse200 = {
+  data: GetApiStocksEntriesList200
   status: 200
 }
 
-export type getApiInternalV1StocksEntriesListResponse401 = {
+export type getApiStocksEntriesListResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type getApiInternalV1StocksEntriesListResponse422 = {
+export type getApiStocksEntriesListResponse422 = {
   data: ApiProblem
   status: 422
 }
 
-export type getApiInternalV1StocksEntriesListResponseSuccess = (getApiInternalV1StocksEntriesListResponse200) & {
+export type getApiStocksEntriesListResponseSuccess = (getApiStocksEntriesListResponse200) & {
   headers: Headers;
 };
-export type getApiInternalV1StocksEntriesListResponseError = (getApiInternalV1StocksEntriesListResponse401 | getApiInternalV1StocksEntriesListResponse422) & {
+export type getApiStocksEntriesListResponseError = (getApiStocksEntriesListResponse401 | getApiStocksEntriesListResponse422) & {
   headers: Headers;
 };
 
-export type getApiInternalV1StocksEntriesListResponse = (getApiInternalV1StocksEntriesListResponseSuccess | getApiInternalV1StocksEntriesListResponseError)
+export type getApiStocksEntriesListResponse = (getApiStocksEntriesListResponseSuccess | getApiStocksEntriesListResponseError)
 
-export const getGetApiInternalV1StocksEntriesListUrl = (params?: GetApiInternalV1StocksEntriesListParams,) => {
+export const getGetApiStocksEntriesListUrl = (params?: GetApiStocksEntriesListParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -118,9 +118,9 @@ export const getGetApiInternalV1StocksEntriesListUrl = (params?: GetApiInternalV
  * Returns individual stock entries with optional filtering.
  * @summary List stock entries
  */
-export const getApiInternalV1StocksEntriesList = async (params?: GetApiInternalV1StocksEntriesListParams, options?: Parameters<typeof apiFetch>[1]): Promise<getApiInternalV1StocksEntriesListResponse> => {
+export const getApiStocksEntriesList = async (params?: GetApiStocksEntriesListParams, options?: Parameters<typeof apiFetch>[1]): Promise<getApiStocksEntriesListResponse> => {
 
-  return apiFetch<getApiInternalV1StocksEntriesListResponse>(getGetApiInternalV1StocksEntriesListUrl(params),
+  return apiFetch<getApiStocksEntriesListResponse>(getGetApiStocksEntriesListUrl(params),
   {
     ...options,
     method: 'GET'
@@ -130,31 +130,31 @@ export const getApiInternalV1StocksEntriesList = async (params?: GetApiInternalV
 );}
 
 
-export type getApiInternalV1StocksEntriesShowResponse200 = {
-  data: GetApiInternalV1StocksEntriesShow200
+export type getApiStocksEntriesShowResponse200 = {
+  data: GetApiStocksEntriesShow200
   status: 200
 }
 
-export type getApiInternalV1StocksEntriesShowResponse401 = {
+export type getApiStocksEntriesShowResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type getApiInternalV1StocksEntriesShowResponse404 = {
+export type getApiStocksEntriesShowResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type getApiInternalV1StocksEntriesShowResponseSuccess = (getApiInternalV1StocksEntriesShowResponse200) & {
+export type getApiStocksEntriesShowResponseSuccess = (getApiStocksEntriesShowResponse200) & {
   headers: Headers;
 };
-export type getApiInternalV1StocksEntriesShowResponseError = (getApiInternalV1StocksEntriesShowResponse401 | getApiInternalV1StocksEntriesShowResponse404) & {
+export type getApiStocksEntriesShowResponseError = (getApiStocksEntriesShowResponse401 | getApiStocksEntriesShowResponse404) & {
   headers: Headers;
 };
 
-export type getApiInternalV1StocksEntriesShowResponse = (getApiInternalV1StocksEntriesShowResponseSuccess | getApiInternalV1StocksEntriesShowResponseError)
+export type getApiStocksEntriesShowResponse = (getApiStocksEntriesShowResponseSuccess | getApiStocksEntriesShowResponseError)
 
-export const getGetApiInternalV1StocksEntriesShowUrl = (uuid: string,) => {
+export const getGetApiStocksEntriesShowUrl = (uuid: string,) => {
 
 
 
@@ -166,9 +166,9 @@ export const getGetApiInternalV1StocksEntriesShowUrl = (uuid: string,) => {
  * Returns a single stock entry by ID.
  * @summary Get stock entry
  */
-export const getApiInternalV1StocksEntriesShow = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<getApiInternalV1StocksEntriesShowResponse> => {
+export const getApiStocksEntriesShow = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<getApiStocksEntriesShowResponse> => {
 
-  return apiFetch<getApiInternalV1StocksEntriesShowResponse>(getGetApiInternalV1StocksEntriesShowUrl(uuid),
+  return apiFetch<getApiStocksEntriesShowResponse>(getGetApiStocksEntriesShowUrl(uuid),
   {
     ...options,
     method: 'GET'
@@ -178,36 +178,36 @@ export const getApiInternalV1StocksEntriesShow = async (uuid: string, options?: 
 );}
 
 
-export type deleteApiInternalV1StocksEntriesDeleteResponse204 = {
+export type deleteApiStocksEntriesDeleteResponse204 = {
   data: void
   status: 204
 }
 
-export type deleteApiInternalV1StocksEntriesDeleteResponse401 = {
+export type deleteApiStocksEntriesDeleteResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type deleteApiInternalV1StocksEntriesDeleteResponse403 = {
+export type deleteApiStocksEntriesDeleteResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type deleteApiInternalV1StocksEntriesDeleteResponse404 = {
+export type deleteApiStocksEntriesDeleteResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type deleteApiInternalV1StocksEntriesDeleteResponseSuccess = (deleteApiInternalV1StocksEntriesDeleteResponse204) & {
+export type deleteApiStocksEntriesDeleteResponseSuccess = (deleteApiStocksEntriesDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiInternalV1StocksEntriesDeleteResponseError = (deleteApiInternalV1StocksEntriesDeleteResponse401 | deleteApiInternalV1StocksEntriesDeleteResponse403 | deleteApiInternalV1StocksEntriesDeleteResponse404) & {
+export type deleteApiStocksEntriesDeleteResponseError = (deleteApiStocksEntriesDeleteResponse401 | deleteApiStocksEntriesDeleteResponse403 | deleteApiStocksEntriesDeleteResponse404) & {
   headers: Headers;
 };
 
-export type deleteApiInternalV1StocksEntriesDeleteResponse = (deleteApiInternalV1StocksEntriesDeleteResponseSuccess | deleteApiInternalV1StocksEntriesDeleteResponseError)
+export type deleteApiStocksEntriesDeleteResponse = (deleteApiStocksEntriesDeleteResponseSuccess | deleteApiStocksEntriesDeleteResponseError)
 
-export const getDeleteApiInternalV1StocksEntriesDeleteUrl = (uuid: string,) => {
+export const getDeleteApiStocksEntriesDeleteUrl = (uuid: string,) => {
 
 
 
@@ -219,9 +219,9 @@ export const getDeleteApiInternalV1StocksEntriesDeleteUrl = (uuid: string,) => {
  * Removes a single stock entry.
  * @summary Delete stock entry
  */
-export const deleteApiInternalV1StocksEntriesDelete = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteApiInternalV1StocksEntriesDeleteResponse> => {
+export const deleteApiStocksEntriesDelete = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteApiStocksEntriesDeleteResponse> => {
 
-  return apiFetch<deleteApiInternalV1StocksEntriesDeleteResponse>(getDeleteApiInternalV1StocksEntriesDeleteUrl(uuid),
+  return apiFetch<deleteApiStocksEntriesDeleteResponse>(getDeleteApiStocksEntriesDeleteUrl(uuid),
   {
     ...options,
     method: 'DELETE'
@@ -231,46 +231,46 @@ export const deleteApiInternalV1StocksEntriesDelete = async (uuid: string, optio
 );}
 
 
-export type patchApiInternalV1StocksEntriesUpdateResponse200 = {
-  data: PatchApiInternalV1StocksEntriesUpdate200
+export type patchApiStocksEntriesUpdateResponse200 = {
+  data: PatchApiStocksEntriesUpdate200
   status: 200
 }
 
-export type patchApiInternalV1StocksEntriesUpdateResponse400 = {
+export type patchApiStocksEntriesUpdateResponse400 = {
   data: ApiProblem
   status: 400
 }
 
-export type patchApiInternalV1StocksEntriesUpdateResponse401 = {
+export type patchApiStocksEntriesUpdateResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type patchApiInternalV1StocksEntriesUpdateResponse403 = {
+export type patchApiStocksEntriesUpdateResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type patchApiInternalV1StocksEntriesUpdateResponse404 = {
+export type patchApiStocksEntriesUpdateResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type patchApiInternalV1StocksEntriesUpdateResponse422 = {
+export type patchApiStocksEntriesUpdateResponse422 = {
   data: ApiProblem
   status: 422
 }
 
-export type patchApiInternalV1StocksEntriesUpdateResponseSuccess = (patchApiInternalV1StocksEntriesUpdateResponse200) & {
+export type patchApiStocksEntriesUpdateResponseSuccess = (patchApiStocksEntriesUpdateResponse200) & {
   headers: Headers;
 };
-export type patchApiInternalV1StocksEntriesUpdateResponseError = (patchApiInternalV1StocksEntriesUpdateResponse400 | patchApiInternalV1StocksEntriesUpdateResponse401 | patchApiInternalV1StocksEntriesUpdateResponse403 | patchApiInternalV1StocksEntriesUpdateResponse404 | patchApiInternalV1StocksEntriesUpdateResponse422) & {
+export type patchApiStocksEntriesUpdateResponseError = (patchApiStocksEntriesUpdateResponse400 | patchApiStocksEntriesUpdateResponse401 | patchApiStocksEntriesUpdateResponse403 | patchApiStocksEntriesUpdateResponse404 | patchApiStocksEntriesUpdateResponse422) & {
   headers: Headers;
 };
 
-export type patchApiInternalV1StocksEntriesUpdateResponse = (patchApiInternalV1StocksEntriesUpdateResponseSuccess | patchApiInternalV1StocksEntriesUpdateResponseError)
+export type patchApiStocksEntriesUpdateResponse = (patchApiStocksEntriesUpdateResponseSuccess | patchApiStocksEntriesUpdateResponseError)
 
-export const getPatchApiInternalV1StocksEntriesUpdateUrl = (uuid: string,) => {
+export const getPatchApiStocksEntriesUpdateUrl = (uuid: string,) => {
 
 
 
@@ -282,10 +282,10 @@ export const getPatchApiInternalV1StocksEntriesUpdateUrl = (uuid: string,) => {
  * Updates entry location and/or best_before.
  * @summary Update stock entry
  */
-export const patchApiInternalV1StocksEntriesUpdate = async (uuid: string,
-    updateStockEntryRequest: UpdateStockEntryRequest, options?: Parameters<typeof apiFetch>[1]): Promise<patchApiInternalV1StocksEntriesUpdateResponse> => {
+export const patchApiStocksEntriesUpdate = async (uuid: string,
+    updateStockEntryRequest: UpdateStockEntryRequest, options?: Parameters<typeof apiFetch>[1]): Promise<patchApiStocksEntriesUpdateResponse> => {
 
-  return apiFetch<patchApiInternalV1StocksEntriesUpdateResponse>(getPatchApiInternalV1StocksEntriesUpdateUrl(uuid),
+  return apiFetch<patchApiStocksEntriesUpdateResponse>(getPatchApiStocksEntriesUpdateUrl(uuid),
   {
     ...options,
     method: 'PATCH',
@@ -295,31 +295,31 @@ export const patchApiInternalV1StocksEntriesUpdate = async (uuid: string,
 );}
 
 
-export type getApiInternalV1StocksExpiringResponse200 = {
-  data: GetApiInternalV1StocksExpiring200
+export type getApiStocksExpiringResponse200 = {
+  data: GetApiStocksExpiring200
   status: 200
 }
 
-export type getApiInternalV1StocksExpiringResponse401 = {
+export type getApiStocksExpiringResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type getApiInternalV1StocksExpiringResponse422 = {
+export type getApiStocksExpiringResponse422 = {
   data: ApiProblem
   status: 422
 }
 
-export type getApiInternalV1StocksExpiringResponseSuccess = (getApiInternalV1StocksExpiringResponse200) & {
+export type getApiStocksExpiringResponseSuccess = (getApiStocksExpiringResponse200) & {
   headers: Headers;
 };
-export type getApiInternalV1StocksExpiringResponseError = (getApiInternalV1StocksExpiringResponse401 | getApiInternalV1StocksExpiringResponse422) & {
+export type getApiStocksExpiringResponseError = (getApiStocksExpiringResponse401 | getApiStocksExpiringResponse422) & {
   headers: Headers;
 };
 
-export type getApiInternalV1StocksExpiringResponse = (getApiInternalV1StocksExpiringResponseSuccess | getApiInternalV1StocksExpiringResponseError)
+export type getApiStocksExpiringResponse = (getApiStocksExpiringResponseSuccess | getApiStocksExpiringResponseError)
 
-export const getGetApiInternalV1StocksExpiringUrl = (params?: GetApiInternalV1StocksExpiringParams,) => {
+export const getGetApiStocksExpiringUrl = (params?: GetApiStocksExpiringParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -338,9 +338,9 @@ export const getGetApiInternalV1StocksExpiringUrl = (params?: GetApiInternalV1St
  * Returns entries expiring within N days, including already expired. Ordered by urgency.
  * @summary Get expiring entries
  */
-export const getApiInternalV1StocksExpiring = async (params?: GetApiInternalV1StocksExpiringParams, options?: Parameters<typeof apiFetch>[1]): Promise<getApiInternalV1StocksExpiringResponse> => {
+export const getApiStocksExpiring = async (params?: GetApiStocksExpiringParams, options?: Parameters<typeof apiFetch>[1]): Promise<getApiStocksExpiringResponse> => {
 
-  return apiFetch<getApiInternalV1StocksExpiringResponse>(getGetApiInternalV1StocksExpiringUrl(params),
+  return apiFetch<getApiStocksExpiringResponse>(getGetApiStocksExpiringUrl(params),
   {
     ...options,
     method: 'GET'
@@ -350,46 +350,46 @@ export const getApiInternalV1StocksExpiring = async (params?: GetApiInternalV1St
 );}
 
 
-export type postApiInternalV1StocksAddResponse201 = {
-  data: PostApiInternalV1StocksAdd201
+export type postApiStocksAddResponse201 = {
+  data: PostApiStocksAdd201
   status: 201
 }
 
-export type postApiInternalV1StocksAddResponse400 = {
+export type postApiStocksAddResponse400 = {
   data: ApiProblem
   status: 400
 }
 
-export type postApiInternalV1StocksAddResponse401 = {
+export type postApiStocksAddResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type postApiInternalV1StocksAddResponse403 = {
+export type postApiStocksAddResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type postApiInternalV1StocksAddResponse404 = {
+export type postApiStocksAddResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type postApiInternalV1StocksAddResponse422 = {
+export type postApiStocksAddResponse422 = {
   data: ApiProblem
   status: 422
 }
 
-export type postApiInternalV1StocksAddResponseSuccess = (postApiInternalV1StocksAddResponse201) & {
+export type postApiStocksAddResponseSuccess = (postApiStocksAddResponse201) & {
   headers: Headers;
 };
-export type postApiInternalV1StocksAddResponseError = (postApiInternalV1StocksAddResponse400 | postApiInternalV1StocksAddResponse401 | postApiInternalV1StocksAddResponse403 | postApiInternalV1StocksAddResponse404 | postApiInternalV1StocksAddResponse422) & {
+export type postApiStocksAddResponseError = (postApiStocksAddResponse400 | postApiStocksAddResponse401 | postApiStocksAddResponse403 | postApiStocksAddResponse404 | postApiStocksAddResponse422) & {
   headers: Headers;
 };
 
-export type postApiInternalV1StocksAddResponse = (postApiInternalV1StocksAddResponseSuccess | postApiInternalV1StocksAddResponseError)
+export type postApiStocksAddResponse = (postApiStocksAddResponseSuccess | postApiStocksAddResponseError)
 
-export const getPostApiInternalV1StocksAddUrl = () => {
+export const getPostApiStocksAddUrl = () => {
 
 
 
@@ -401,9 +401,9 @@ export const getPostApiInternalV1StocksAddUrl = () => {
  * Creates N stock entries (one per unit).
  * @summary Add stock
  */
-export const postApiInternalV1StocksAdd = async (addStockRequest: AddStockRequest, options?: Parameters<typeof apiFetch>[1]): Promise<postApiInternalV1StocksAddResponse> => {
+export const postApiStocksAdd = async (addStockRequest: AddStockRequest, options?: Parameters<typeof apiFetch>[1]): Promise<postApiStocksAddResponse> => {
 
-  return apiFetch<postApiInternalV1StocksAddResponse>(getPostApiInternalV1StocksAddUrl(),
+  return apiFetch<postApiStocksAddResponse>(getPostApiStocksAddUrl(),
   {
     ...options,
     method: 'POST',
@@ -413,51 +413,51 @@ export const postApiInternalV1StocksAdd = async (addStockRequest: AddStockReques
 );}
 
 
-export type postApiInternalV1StocksConsumeResponse200 = {
-  data: PostApiInternalV1StocksConsume200
+export type postApiStocksConsumeResponse200 = {
+  data: PostApiStocksConsume200
   status: 200
 }
 
-export type postApiInternalV1StocksConsumeResponse400 = {
+export type postApiStocksConsumeResponse400 = {
   data: ApiProblem
   status: 400
 }
 
-export type postApiInternalV1StocksConsumeResponse401 = {
+export type postApiStocksConsumeResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type postApiInternalV1StocksConsumeResponse403 = {
+export type postApiStocksConsumeResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type postApiInternalV1StocksConsumeResponse404 = {
+export type postApiStocksConsumeResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type postApiInternalV1StocksConsumeResponse409 = {
+export type postApiStocksConsumeResponse409 = {
   data: ApiProblem
   status: 409
 }
 
-export type postApiInternalV1StocksConsumeResponse422 = {
+export type postApiStocksConsumeResponse422 = {
   data: ApiProblem
   status: 422
 }
 
-export type postApiInternalV1StocksConsumeResponseSuccess = (postApiInternalV1StocksConsumeResponse200) & {
+export type postApiStocksConsumeResponseSuccess = (postApiStocksConsumeResponse200) & {
   headers: Headers;
 };
-export type postApiInternalV1StocksConsumeResponseError = (postApiInternalV1StocksConsumeResponse400 | postApiInternalV1StocksConsumeResponse401 | postApiInternalV1StocksConsumeResponse403 | postApiInternalV1StocksConsumeResponse404 | postApiInternalV1StocksConsumeResponse409 | postApiInternalV1StocksConsumeResponse422) & {
+export type postApiStocksConsumeResponseError = (postApiStocksConsumeResponse400 | postApiStocksConsumeResponse401 | postApiStocksConsumeResponse403 | postApiStocksConsumeResponse404 | postApiStocksConsumeResponse409 | postApiStocksConsumeResponse422) & {
   headers: Headers;
 };
 
-export type postApiInternalV1StocksConsumeResponse = (postApiInternalV1StocksConsumeResponseSuccess | postApiInternalV1StocksConsumeResponseError)
+export type postApiStocksConsumeResponse = (postApiStocksConsumeResponseSuccess | postApiStocksConsumeResponseError)
 
-export const getPostApiInternalV1StocksConsumeUrl = () => {
+export const getPostApiStocksConsumeUrl = () => {
 
 
 
@@ -469,9 +469,9 @@ export const getPostApiInternalV1StocksConsumeUrl = () => {
  * Deletes N entries in FIFO order from specified location.
  * @summary Consume stock
  */
-export const postApiInternalV1StocksConsume = async (consumeStockRequest: ConsumeStockRequest, options?: Parameters<typeof apiFetch>[1]): Promise<postApiInternalV1StocksConsumeResponse> => {
+export const postApiStocksConsume = async (consumeStockRequest: ConsumeStockRequest, options?: Parameters<typeof apiFetch>[1]): Promise<postApiStocksConsumeResponse> => {
 
-  return apiFetch<postApiInternalV1StocksConsumeResponse>(getPostApiInternalV1StocksConsumeUrl(),
+  return apiFetch<postApiStocksConsumeResponse>(getPostApiStocksConsumeUrl(),
   {
     ...options,
     method: 'POST',

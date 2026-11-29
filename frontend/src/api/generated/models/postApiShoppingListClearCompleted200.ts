@@ -7,6 +7,6 @@
  */
 import type { ClearCompletedResultResponse } from './clearCompletedResultResponse.ts';
 
-export type PostApiInternalV1ShoppingListClear200 = {
+export type PostApiShoppingListClearCompleted200 = {
   data: ClearCompletedResultResponse;
 };

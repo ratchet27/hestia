@@ -8,8 +8,8 @@
 import type {
   ApiProblem,
   GetApiLocationsList200,
-  PatchApiLocationsUpdate200,
   PostApiLocationsCreate201,
+  PutApiLocationsUpdate200,
   SaveLocationRequest,
   SecurityError
 } from '../models';
@@ -122,6 +122,75 @@ export const postApiLocationsCreate = async (saveLocationRequest: SaveLocationRe
 );}
 
 
+export type putApiLocationsUpdateResponse200 = {
+  data: PutApiLocationsUpdate200
+  status: 200
+}
+
+export type putApiLocationsUpdateResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
+export type putApiLocationsUpdateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type putApiLocationsUpdateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
+export type putApiLocationsUpdateResponse404 = {
+  data: ApiProblem
+  status: 404
+}
+
+export type putApiLocationsUpdateResponse409 = {
+  data: ApiProblem
+  status: 409
+}
+
+export type putApiLocationsUpdateResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
+export type putApiLocationsUpdateResponseSuccess = (putApiLocationsUpdateResponse200) & {
+  headers: Headers;
+};
+export type putApiLocationsUpdateResponseError = (putApiLocationsUpdateResponse400 | putApiLocationsUpdateResponse401 | putApiLocationsUpdateResponse403 | putApiLocationsUpdateResponse404 | putApiLocationsUpdateResponse409 | putApiLocationsUpdateResponse422) & {
+  headers: Headers;
+};
+
+export type putApiLocationsUpdateResponse = (putApiLocationsUpdateResponseSuccess | putApiLocationsUpdateResponseError)
+
+export const getPutApiLocationsUpdateUrl = (uuid: string,) => {
+
+
+
+
+  return `/api/internal/v1/locations/${uuid}`
+}
+
+/**
+ * Renames a storage location.
+ * @summary Rename location
+ */
+export const putApiLocationsUpdate = async (uuid: string,
+    saveLocationRequest: SaveLocationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<putApiLocationsUpdateResponse> => {
+
+  return apiFetch<putApiLocationsUpdateResponse>(getPutApiLocationsUpdateUrl(uuid),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(saveLocationRequest)
+  }
+);}
+
+
 export type deleteApiLocationsDeleteResponse204 = {
   data: void
   status: 204
@@ -176,75 +245,6 @@ export const deleteApiLocationsDelete = async (uuid: string, options?: Parameter
     method: 'DELETE'
 
 
-  }
-);}
-
-
-export type patchApiLocationsUpdateResponse200 = {
-  data: PatchApiLocationsUpdate200
-  status: 200
-}
-
-export type patchApiLocationsUpdateResponse400 = {
-  data: ApiProblem
-  status: 400
-}
-
-export type patchApiLocationsUpdateResponse401 = {
-  data: SecurityError
-  status: 401
-}
-
-export type patchApiLocationsUpdateResponse403 = {
-  data: SecurityError
-  status: 403
-}
-
-export type patchApiLocationsUpdateResponse404 = {
-  data: ApiProblem
-  status: 404
-}
-
-export type patchApiLocationsUpdateResponse409 = {
-  data: ApiProblem
-  status: 409
-}
-
-export type patchApiLocationsUpdateResponse422 = {
-  data: ApiProblem
-  status: 422
-}
-
-export type patchApiLocationsUpdateResponseSuccess = (patchApiLocationsUpdateResponse200) & {
-  headers: Headers;
-};
-export type patchApiLocationsUpdateResponseError = (patchApiLocationsUpdateResponse400 | patchApiLocationsUpdateResponse401 | patchApiLocationsUpdateResponse403 | patchApiLocationsUpdateResponse404 | patchApiLocationsUpdateResponse409 | patchApiLocationsUpdateResponse422) & {
-  headers: Headers;
-};
-
-export type patchApiLocationsUpdateResponse = (patchApiLocationsUpdateResponseSuccess | patchApiLocationsUpdateResponseError)
-
-export const getPatchApiLocationsUpdateUrl = (uuid: string,) => {
-
-
-
-
-  return `/api/internal/v1/locations/${uuid}`
-}
-
-/**
- * Renames a storage location.
- * @summary Rename location
- */
-export const patchApiLocationsUpdate = async (uuid: string,
-    saveLocationRequest: SaveLocationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<patchApiLocationsUpdateResponse> => {
-
-  return apiFetch<patchApiLocationsUpdateResponse>(getPatchApiLocationsUpdateUrl(uuid),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(saveLocationRequest)
   }
 );}
 

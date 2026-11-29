@@ -6,6 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GetApiInternalV1StocksSummary200Meta = {
-  total: number;
-};
+export interface ProductDeleteQuery {
+  hard?: boolean;
+}

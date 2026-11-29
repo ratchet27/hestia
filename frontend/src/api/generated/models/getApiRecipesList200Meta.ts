@@ -6,9 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GetApiInternalV1StocksExpiringParams = {
-/**
- * @minimum 0
- */
-days?: number;
+export type GetApiRecipesList200Meta = {
+  total: number;
 };

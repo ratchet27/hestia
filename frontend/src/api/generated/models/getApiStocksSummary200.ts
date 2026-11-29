@@ -5,10 +5,10 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
-import type { GetApiInternalV1StocksSummary200Meta } from './getApiInternalV1StocksSummary200Meta.ts';
+import type { GetApiStocksSummary200Meta } from './getApiStocksSummary200Meta.ts';
 import type { ProductSummaryResponse } from './productSummaryResponse.ts';
 
-export type GetApiInternalV1StocksSummary200 = {
+export type GetApiStocksSummary200 = {
   data: ProductSummaryResponse[];
-  meta: GetApiInternalV1StocksSummary200Meta;
+  meta: GetApiStocksSummary200Meta;
 };

@@ -5,8 +5,7 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
-import type { CategoryListItemResponse } from './categoryListItemResponse.ts';
 
-export type PatchApiCategoriesUpdate200 = {
-  data: CategoryListItemResponse;
+export type GetApiShoppingListList200Meta = {
+  total: number;
 };

@@ -5,8 +5,8 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
-import type { ShoppingItemResponse } from './shoppingItemResponse.ts';
+import type { TaskListStatus } from './taskListStatus.ts';
 
-export type PostApiInternalV1ShoppingListCreate201 = {
-  data: ShoppingItemResponse;
-};
+export interface TaskListQuery {
+  status?: TaskListStatus;
+}

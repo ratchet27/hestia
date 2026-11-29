@@ -7,6 +7,6 @@
  */
 import type { LocationListItemResponse } from './locationListItemResponse.ts';
 
-export type PatchApiLocationsUpdate200 = {
+export type PutApiLocationsUpdate200 = {
   data: LocationListItemResponse;
 };

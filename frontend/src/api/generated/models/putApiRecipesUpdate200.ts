@@ -5,8 +5,8 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
-import type { ShoppingItemResponse } from './shoppingItemResponse.ts';
+import type { RecipeResponse } from './recipeResponse.ts';
 
-export type GetApiInternalV1ShoppingListShow200 = {
-  data: ShoppingItemResponse;
+export type PutApiRecipesUpdate200 = {
+  data: RecipeResponse;
 };
