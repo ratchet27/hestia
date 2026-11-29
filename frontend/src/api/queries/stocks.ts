@@ -3,6 +3,7 @@ import type { AddStockRequest, ConsumeStockRequest } from "../generated/models";
 import {
   getApiStocksEntriesList,
   getApiStocksExpiring,
+  getApiStocksSummary,
   postApiStocksAdd,
   postApiStocksConsume,
 } from "../generated/stock/stock";
@@ -29,6 +30,20 @@ export function useExpiringStock(days: number = 7) {
     queryKey: queryKeys.stocks.expiring(days),
     queryFn: async () => {
       return unwrap(await getApiStocksExpiring({ days }));
+    },
+  });
+}
+
+/**
+ * Active products below their minimum stock, with `total_quantity`, `min_stock`
+ * and `deficit` as the backend computes them (backend StockLevel).
+ * Products with no stock at all are included.
+ */
+export function useLowStock() {
+  return useQuery({
+    queryKey: queryKeys.stocks.lowStock(),
+    queryFn: async () => {
+      return unwrap(await getApiStocksSummary({ low_stock: true }));
     },
   });
 }

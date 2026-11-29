@@ -8,7 +8,7 @@ import { useRenameCategory } from "./categories";
 import { AFFECTS, invalidateAfter, type Resource } from "./invalidation";
 import { queryKeys } from "./keys";
 import { useRenameLocation } from "./locations";
-import { useUpdateProduct } from "./products";
+import { useCreateProduct, useUpdateProduct } from "./products";
 import { useCookRecipe } from "./recipes";
 import { useAddStock, useConsumeStock } from "./stocks";
 
@@ -110,6 +110,33 @@ describe("shopping-list cache invalidation", () => {
     });
   });
 
+  it("useCreateProduct invalidates stock levels and the shopping list (creation reconciles)", async () => {
+    server.use(
+      http.post("*/api/internal/v1/products", () =>
+        HttpResponse.json({ data: { id: "p1" } }, { status: 201 }),
+      ),
+    );
+    const { invalidate, wrapper } = setup();
+    const { result } = renderHook(() => useCreateProduct(), { wrapper });
+
+    await result.current.mutateAsync({
+      name: "Milk",
+      category_id: "c1",
+      default_location_id: "l1",
+      min_stock: 2,
+    });
+
+    await waitFor(() => {
+      expect(invalidatedKeys(invalidate)).toEqual(
+        expect.arrayContaining([
+          queryKeys.products.all,
+          queryKeys.stocks.all,
+          queryKeys.shoppingList.all,
+        ]),
+      );
+    });
+  });
+
   it("useUpdateProduct invalidates the shopping list (min_stock / active can change)", async () => {
     server.use(
       http.put("*/api/internal/v1/products/:id", () =>
@@ -134,6 +161,7 @@ describe("shopping-list cache invalidation", () => {
       expect(invalidatedKeys(invalidate)).toEqual(
         expect.arrayContaining([
           queryKeys.products.all,
+          queryKeys.stocks.all,
           queryKeys.shoppingList.all,
         ]),
       );
