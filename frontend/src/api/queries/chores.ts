@@ -7,6 +7,7 @@ import {
   putApiChoresUpdate,
 } from "../generated/chores/chores";
 import type { SaveChoreRequest } from "../generated/models";
+import { invalidateAfter } from "./invalidation";
 import { queryKeys } from "./keys";
 import { unwrap } from "./unwrap";
 
@@ -23,7 +24,7 @@ export function useCreateChore() {
     mutationFn: async (data: SaveChoreRequest) =>
       unwrap(await postApiChoresCreate(data)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.chores.all });
+      invalidateAfter(queryClient, "chores");
     },
   });
 }
@@ -34,7 +35,7 @@ export function useUpdateChore() {
     mutationFn: async ({ id, data }: { id: string; data: SaveChoreRequest }) =>
       unwrap(await putApiChoresUpdate(id, data)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.chores.all });
+      invalidateAfter(queryClient, "chores");
     },
   });
 }
@@ -46,7 +47,7 @@ export function useDeleteChore() {
       await deleteApiChoresDelete(id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.chores.all });
+      invalidateAfter(queryClient, "chores");
     },
   });
 }
@@ -56,7 +57,7 @@ export function useMarkChoreDone() {
   return useMutation({
     mutationFn: async (id: string) => unwrap(await postApiChoresDone(id)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.chores.all });
+      invalidateAfter(queryClient, "chores");
     },
   });
 }

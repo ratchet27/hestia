@@ -7,6 +7,7 @@ import {
   postApiTasksCreate,
   putApiTasksUpdate,
 } from "../generated/tasks/tasks";
+import { invalidateAfter } from "./invalidation";
 import { queryKeys, type TaskListStatus } from "./keys";
 import { unwrap } from "./unwrap";
 
@@ -23,7 +24,7 @@ export function useCreateTask() {
     mutationFn: async (data: SaveTaskRequest) =>
       unwrap(await postApiTasksCreate(data)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all });
+      invalidateAfter(queryClient, "tasks");
     },
   });
 }
@@ -34,7 +35,7 @@ export function useUpdateTask() {
     mutationFn: async ({ id, data }: { id: string; data: SaveTaskRequest }) =>
       unwrap(await putApiTasksUpdate(id, data)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all });
+      invalidateAfter(queryClient, "tasks");
     },
   });
 }
@@ -46,7 +47,7 @@ export function useDeleteTask() {
       await deleteApiTasksDelete(id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all });
+      invalidateAfter(queryClient, "tasks");
     },
   });
 }
@@ -56,7 +57,7 @@ export function useToggleTaskDone() {
   return useMutation({
     mutationFn: async (id: string) => unwrap(await patchApiTasksToggleDone(id)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all });
+      invalidateAfter(queryClient, "tasks");
     },
   });
 }

@@ -6,6 +6,7 @@ import {
   postApiInternalV1StocksAdd,
   postApiInternalV1StocksConsume,
 } from "../generated/stock/stock";
+import { invalidateAfter } from "./invalidation";
 import { queryKeys, type StockFilters } from "./keys";
 import { unwrap } from "./unwrap";
 
@@ -40,9 +41,7 @@ export function useAddStock() {
       return unwrap(await postApiInternalV1StocksAdd(data));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.stocks.all });
-      // The backend reconciles AUTO shopping items on every stock change.
-      queryClient.invalidateQueries({ queryKey: queryKeys.shoppingList.all });
+      invalidateAfter(queryClient, "stocks");
     },
   });
 }
@@ -55,9 +54,7 @@ export function useConsumeStock() {
       return unwrap(await postApiInternalV1StocksConsume(data));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.stocks.all });
-      // The backend reconciles AUTO shopping items on every stock change.
-      queryClient.invalidateQueries({ queryKey: queryKeys.shoppingList.all });
+      invalidateAfter(queryClient, "stocks");
     },
   });
 }

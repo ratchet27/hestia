@@ -5,6 +5,7 @@ import {
   patchApiLocationsUpdate,
   postApiLocationsCreate,
 } from "../generated/locations/locations";
+import { invalidateAfter } from "./invalidation";
 import { queryKeys } from "./keys";
 import { unwrap } from "./unwrap";
 
@@ -22,8 +23,7 @@ export function useCreateLocation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (name: string) => postApiLocationsCreate({ name }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.locations.all }),
+    onSuccess: () => invalidateAfter(queryClient, "locations"),
   });
 }
 
@@ -32,8 +32,7 @@ export function useRenameLocation() {
   return useMutation({
     mutationFn: ({ id, name }: { id: string; name: string }) =>
       patchApiLocationsUpdate(id, { name }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.locations.all }),
+    onSuccess: () => invalidateAfter(queryClient, "locations"),
   });
 }
 
@@ -41,7 +40,6 @@ export function useDeleteLocation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteApiLocationsDelete(id),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.locations.all }),
+    onSuccess: () => invalidateAfter(queryClient, "locations"),
   });
 }
