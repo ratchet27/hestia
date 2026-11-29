@@ -1530,7 +1530,6 @@
                         "schema": {
                             "type": "string",
                             "nullable": true,
-                            "default": null,
                             "maxLength": 255
                         }
                     },
@@ -1540,8 +1539,7 @@
                         "required": false,
                         "schema": {
                             "type": "string",
-                            "nullable": true,
-                            "default": null
+                            "nullable": true
                         }
                     }
                 ],
@@ -4104,7 +4102,6 @@
                     "assignee": {
                         "type": "string",
                         "nullable": true,
-                        "default": null,
                         "maxLength": 100
                     }
                 },
@@ -4127,13 +4124,11 @@
                     "name": {
                         "type": "string",
                         "nullable": true,
-                        "default": null,
                         "maxLength": 255
                     },
                     "category_id": {
                         "type": "string",
-                        "nullable": true,
-                        "default": null
+                        "nullable": true
                     },
                     "include_archived": {
                         "type": "boolean",
@@ -4162,7 +4157,6 @@
                     "default_expiry_days": {
                         "type": "integer",
                         "nullable": true,
-                        "default": null,
                         "maximum": 3650,
                         "minimum": 1
                     },
@@ -4196,8 +4190,7 @@
                                     "type": "string"
                                 }
                             }
-                        ],
-                        "default": null
+                        ]
                     }
                 },
                 "type": "object"
@@ -4222,7 +4215,6 @@
                     "default_expiry_days": {
                         "type": "integer",
                         "nullable": true,
-                        "default": null,
                         "maximum": 3650,
                         "minimum": 1
                     },
@@ -4235,7 +4227,6 @@
                     "unit": {
                         "type": "string",
                         "nullable": true,
-                        "default": null,
                         "maxLength": 50
                     },
                     "active": {
@@ -4257,8 +4248,7 @@
                                     "type": "string"
                                 }
                             }
-                        ],
-                        "default": null
+                        ]
                     }
                 },
                 "type": "object"
@@ -4313,13 +4303,11 @@
                     },
                     "instructions": {
                         "type": "string",
-                        "nullable": true,
-                        "default": null
+                        "nullable": true
                     },
                     "source_url": {
                         "type": "string",
                         "nullable": true,
-                        "default": null,
                         "maxLength": 1024
                     }
                 },
@@ -4329,13 +4317,11 @@
                 "properties": {
                     "product_id": {
                         "type": "string",
-                        "nullable": true,
-                        "default": null
+                        "nullable": true
                     },
                     "custom_name": {
                         "type": "string",
                         "nullable": true,
-                        "default": null,
                         "maxLength": 255
                     },
                     "amount": {
@@ -4347,7 +4333,6 @@
                     "note": {
                         "type": "string",
                         "nullable": true,
-                        "default": null,
                         "maxLength": 500
                     }
                 },
@@ -4358,20 +4343,17 @@
                     "amount": {
                         "type": "integer",
                         "nullable": true,
-                        "default": null,
                         "minimum": 0,
                         "exclusiveMinimum": true
                     },
                     "note": {
                         "type": "string",
                         "nullable": true,
-                        "default": null,
                         "maxLength": 500
                     },
                     "done": {
                         "type": "boolean",
-                        "nullable": true,
-                        "default": null
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -4380,13 +4362,11 @@
                 "properties": {
                     "location": {
                         "type": "string",
-                        "nullable": true,
-                        "default": null
+                        "nullable": true
                     },
                     "product": {
                         "type": "string",
-                        "nullable": true,
-                        "default": null
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -4422,8 +4402,7 @@
                     },
                     "best_before": {
                         "type": "string",
-                        "nullable": true,
-                        "default": null
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -4453,13 +4432,11 @@
                 "properties": {
                     "location_id": {
                         "type": "string",
-                        "nullable": true,
-                        "default": null
+                        "nullable": true
                     },
                     "best_before": {
                         "type": "string",
-                        "nullable": true,
-                        "default": null
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -4475,8 +4452,7 @@
                     },
                     "due_date": {
                         "type": "string",
-                        "nullable": true,
-                        "default": null
+                        "nullable": true
                     },
                     "priority": {
                         "type": "string",
@@ -5159,8 +5135,7 @@
                     },
                     "error": {
                         "type": "string",
-                        "nullable": true,
-                        "default": null
+                        "nullable": true
                     }
                 },
                 "type": "object"

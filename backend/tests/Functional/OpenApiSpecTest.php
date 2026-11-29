@@ -94,6 +94,23 @@ final class OpenApiSpecTest extends KernelTestCase
         }
     }
 
+    /**
+     * A literal `null` anywhere (e.g. nelmio's `default: null`) crashes Spectral,
+     * super-linter's OPENAPI check; NullDefaultProcessor strips the known source.
+     */
+    public function testSpecHasNoNullValues(): void
+    {
+        $nulls = [];
+        $spec = self::spec();
+        array_walk_recursive($spec, static function (mixed $value, int|string $key) use (&$nulls): void {
+            if ($value === null) {
+                $nulls[] = $key;
+            }
+        });
+
+        static::assertSame([], $nulls, 'Keys holding null in the spec');
+    }
+
     public function testApiProblemSchemaRequiresWhatEveryProblemCarries(): void
     {
         /** @var array{required: list<string>, additionalProperties: bool} $schema */
