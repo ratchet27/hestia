@@ -9,6 +9,6 @@ import type { GetApiInternalV1RecipesIndex200Meta } from './getApiInternalV1Reci
 import type { RecipeResponse } from './recipeResponse.ts';
 
 export type GetApiInternalV1RecipesIndex200 = {
-  data?: RecipeResponse[];
-  meta?: GetApiInternalV1RecipesIndex200Meta;
+  data: RecipeResponse[];
+  meta: GetApiInternalV1RecipesIndex200Meta;
 };

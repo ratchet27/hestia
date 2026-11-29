@@ -8,5 +8,5 @@
 import type { ShoppingItemResponse } from './shoppingItemResponse.ts';
 
 export type GetApiInternalV1ShoppingListShow200 = {
-  data?: ShoppingItemResponse;
+  data: ShoppingItemResponse;
 };

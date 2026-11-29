@@ -7,5 +7,5 @@
  */
 
 export type GetApiChoresList200Meta = {
-  total?: number;
+  total: number;
 };

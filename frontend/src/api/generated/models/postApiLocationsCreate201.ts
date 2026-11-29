@@ -8,5 +8,5 @@
 import type { LocationListItemResponse } from './locationListItemResponse.ts';
 
 export type PostApiLocationsCreate201 = {
-  data?: LocationListItemResponse;
+  data: LocationListItemResponse;
 };

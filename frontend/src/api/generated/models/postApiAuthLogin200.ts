@@ -8,5 +8,5 @@
 import type { UserResponse } from './userResponse.ts';
 
 export type PostApiAuthLogin200 = {
-  data?: UserResponse;
+  data: UserResponse;
 };

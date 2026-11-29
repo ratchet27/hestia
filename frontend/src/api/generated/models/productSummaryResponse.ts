@@ -5,13 +5,13 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
+import type { LocationQuantityResponse } from './locationQuantityResponse.ts';
 import type { ProductBriefResponse } from './productBriefResponse.ts';
-import type { ProductSummaryResponseLocations } from './productSummaryResponseLocations.ts';
 
 export interface ProductSummaryResponse {
   product: ProductBriefResponse;
   total_quantity: number;
   /** @nullable */
   earliest_expiry?: string | null;
-  locations: ProductSummaryResponseLocations;
+  locations: LocationQuantityResponse[];
 }

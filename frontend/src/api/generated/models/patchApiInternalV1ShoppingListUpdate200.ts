@@ -8,5 +8,5 @@
 import type { ShoppingItemResponse } from './shoppingItemResponse.ts';
 
 export type PatchApiInternalV1ShoppingListUpdate200 = {
-  data?: ShoppingItemResponse;
+  data: ShoppingItemResponse;
 };

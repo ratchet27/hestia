@@ -7,5 +7,5 @@
  */
 
 export type GetApiInternalV1ShoppingListIndex200Meta = {
-  total?: number;
+  total: number;
 };

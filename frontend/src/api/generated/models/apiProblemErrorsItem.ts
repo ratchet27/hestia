@@ -6,6 +6,8 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type PostApiInternalV1RecipesAddMissing200Data = {
-  added?: number;
+export type ApiProblemErrorsItem = {
+  /** The offending field, by its wire (snake_case) name. */
+  property: string;
+  violation: string;
 };

@@ -9,6 +9,6 @@ import type { ExpiringEntryResponse } from './expiringEntryResponse.ts';
 import type { GetApiInternalV1StocksExpiring200Meta } from './getApiInternalV1StocksExpiring200Meta.ts';
 
 export type GetApiInternalV1StocksExpiring200 = {
-  data?: ExpiringEntryResponse[];
-  meta?: GetApiInternalV1StocksExpiring200Meta;
+  data: ExpiringEntryResponse[];
+  meta: GetApiInternalV1StocksExpiring200Meta;
 };

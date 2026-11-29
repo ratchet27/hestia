@@ -5,7 +5,7 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
-import type { RecipeResponseIngredients } from './recipeResponseIngredients.ts';
+import type { RecipeIngredientResponse } from './recipeIngredientResponse.ts';
 
 export interface RecipeResponse {
   id: string;
@@ -15,6 +15,6 @@ export interface RecipeResponse {
   /** @nullable */
   source_url?: string | null;
   cookable: boolean;
-  ingredients: RecipeResponseIngredients;
+  ingredients: RecipeIngredientResponse[];
   created_at: string;
 }

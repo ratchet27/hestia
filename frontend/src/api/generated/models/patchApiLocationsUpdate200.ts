@@ -8,5 +8,5 @@
 import type { LocationListItemResponse } from './locationListItemResponse.ts';
 
 export type PatchApiLocationsUpdate200 = {
-  data?: LocationListItemResponse;
+  data: LocationListItemResponse;
 };

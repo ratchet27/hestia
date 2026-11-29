@@ -7,5 +7,5 @@
  */
 
 export type GetApiProductsBarcodesList200Meta = {
-  total?: number;
+  total: number;
 };

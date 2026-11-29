@@ -9,6 +9,6 @@ import type { GetApiInternalV1ShoppingListIndex200Meta } from './getApiInternalV
 import type { ShoppingItemResponse } from './shoppingItemResponse.ts';
 
 export type GetApiInternalV1ShoppingListIndex200 = {
-  data?: ShoppingItemResponse[];
-  meta?: GetApiInternalV1ShoppingListIndex200Meta;
+  data: ShoppingItemResponse[];
+  meta: GetApiInternalV1ShoppingListIndex200Meta;
 };

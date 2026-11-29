@@ -9,6 +9,6 @@ import type { GetApiProductsList200Meta } from './getApiProductsList200Meta.ts';
 import type { ProductResponse } from './productResponse.ts';
 
 export type GetApiProductsList200 = {
-  data?: ProductResponse[];
-  meta?: GetApiProductsList200Meta;
+  data: ProductResponse[];
+  meta: GetApiProductsList200Meta;
 };

@@ -8,5 +8,5 @@
 import type { StockEntryResponse } from './stockEntryResponse.ts';
 
 export type GetApiInternalV1StocksEntriesShow200 = {
-  data?: StockEntryResponse;
+  data: StockEntryResponse;
 };

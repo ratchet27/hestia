@@ -8,5 +8,5 @@
 import type { TaskResponse } from './taskResponse.ts';
 
 export type GetApiTasksShow200 = {
-  data?: TaskResponse;
+  data: TaskResponse;
 };

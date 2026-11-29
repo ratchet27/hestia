@@ -13,11 +13,15 @@ export interface CreateProductRequest {
   category_id: string;
   default_location_id: string;
   /**
-     * @exclusiveMinimum 0
+     * @minimum 1
+     * @maximum 3650
      * @nullable
      */
   default_expiry_days?: number | null;
-  /** @minimum 0 */
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
   min_stock?: number;
   /** @maxLength 50 */
   unit?: string;

@@ -9,6 +9,6 @@ import type { GetApiTasksList200Meta } from './getApiTasksList200Meta.ts';
 import type { TaskResponse } from './taskResponse.ts';
 
 export type GetApiTasksList200 = {
-  data?: TaskResponse[];
-  meta?: GetApiTasksList200Meta;
+  data: TaskResponse[];
+  meta: GetApiTasksList200Meta;
 };

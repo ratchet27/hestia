@@ -6,4 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type ConsumeResultResponseDeletedEntries = string[] | {[key: string]: string};
+export interface ClearCompletedResultResponse {
+  cleared: number;
+}

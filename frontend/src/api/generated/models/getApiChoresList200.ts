@@ -9,6 +9,6 @@ import type { ChoreResponse } from './choreResponse.ts';
 import type { GetApiChoresList200Meta } from './getApiChoresList200Meta.ts';
 
 export type GetApiChoresList200 = {
-  data?: ChoreResponse[];
-  meta?: GetApiChoresList200Meta;
+  data: ChoreResponse[];
+  meta: GetApiChoresList200Meta;
 };

@@ -7,5 +7,5 @@
  */
 
 export type GetApiCategoriesList200Meta = {
-  total?: number;
+  total: number;
 };

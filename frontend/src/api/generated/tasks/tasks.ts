@@ -13,7 +13,8 @@ import type {
   PatchApiTasksToggleDone200,
   PostApiTasksCreate201,
   PutApiTasksUpdate200,
-  SaveTaskRequest
+  SaveTaskRequest,
+  SecurityError
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -23,12 +24,19 @@ export type getApiTasksListResponse200 = {
   status: 200
 }
 
+export type getApiTasksListResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiTasksListResponseSuccess = (getApiTasksListResponse200) & {
   headers: Headers;
 };
-;
+export type getApiTasksListResponseError = (getApiTasksListResponse401) & {
+  headers: Headers;
+};
 
-export type getApiTasksListResponse = (getApiTasksListResponseSuccess)
+export type getApiTasksListResponse = (getApiTasksListResponseSuccess | getApiTasksListResponseError)
 
 export const getGetApiTasksListUrl = (params?: GetApiTasksListParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -71,10 +79,25 @@ export type postApiTasksCreateResponse400 = {
   status: 400
 }
 
+export type postApiTasksCreateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiTasksCreateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
+export type postApiTasksCreateResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type postApiTasksCreateResponseSuccess = (postApiTasksCreateResponse201) & {
   headers: Headers;
 };
-export type postApiTasksCreateResponseError = (postApiTasksCreateResponse400) & {
+export type postApiTasksCreateResponseError = (postApiTasksCreateResponse400 | postApiTasksCreateResponse401 | postApiTasksCreateResponse403 | postApiTasksCreateResponse422) & {
   headers: Headers;
 };
 
@@ -109,6 +132,11 @@ export type getApiTasksShowResponse200 = {
   status: 200
 }
 
+export type getApiTasksShowResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiTasksShowResponse404 = {
   data: ApiProblem
   status: 404
@@ -117,7 +145,7 @@ export type getApiTasksShowResponse404 = {
 export type getApiTasksShowResponseSuccess = (getApiTasksShowResponse200) & {
   headers: Headers;
 };
-export type getApiTasksShowResponseError = (getApiTasksShowResponse404) & {
+export type getApiTasksShowResponseError = (getApiTasksShowResponse401 | getApiTasksShowResponse404) & {
   headers: Headers;
 };
 
@@ -157,15 +185,30 @@ export type putApiTasksUpdateResponse400 = {
   status: 400
 }
 
+export type putApiTasksUpdateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type putApiTasksUpdateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type putApiTasksUpdateResponse404 = {
   data: ApiProblem
   status: 404
 }
 
+export type putApiTasksUpdateResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type putApiTasksUpdateResponseSuccess = (putApiTasksUpdateResponse200) & {
   headers: Headers;
 };
-export type putApiTasksUpdateResponseError = (putApiTasksUpdateResponse400 | putApiTasksUpdateResponse404) & {
+export type putApiTasksUpdateResponseError = (putApiTasksUpdateResponse400 | putApiTasksUpdateResponse401 | putApiTasksUpdateResponse403 | putApiTasksUpdateResponse404 | putApiTasksUpdateResponse422) & {
   headers: Headers;
 };
 
@@ -201,6 +244,16 @@ export type deleteApiTasksDeleteResponse204 = {
   status: 204
 }
 
+export type deleteApiTasksDeleteResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type deleteApiTasksDeleteResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type deleteApiTasksDeleteResponse404 = {
   data: ApiProblem
   status: 404
@@ -209,7 +262,7 @@ export type deleteApiTasksDeleteResponse404 = {
 export type deleteApiTasksDeleteResponseSuccess = (deleteApiTasksDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiTasksDeleteResponseError = (deleteApiTasksDeleteResponse404) & {
+export type deleteApiTasksDeleteResponseError = (deleteApiTasksDeleteResponse401 | deleteApiTasksDeleteResponse403 | deleteApiTasksDeleteResponse404) & {
   headers: Headers;
 };
 
@@ -244,6 +297,16 @@ export type patchApiTasksToggleDoneResponse200 = {
   status: 200
 }
 
+export type patchApiTasksToggleDoneResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type patchApiTasksToggleDoneResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type patchApiTasksToggleDoneResponse404 = {
   data: ApiProblem
   status: 404
@@ -252,7 +315,7 @@ export type patchApiTasksToggleDoneResponse404 = {
 export type patchApiTasksToggleDoneResponseSuccess = (patchApiTasksToggleDoneResponse200) & {
   headers: Headers;
 };
-export type patchApiTasksToggleDoneResponseError = (patchApiTasksToggleDoneResponse404) & {
+export type patchApiTasksToggleDoneResponseError = (patchApiTasksToggleDoneResponse401 | patchApiTasksToggleDoneResponse403 | patchApiTasksToggleDoneResponse404) & {
   headers: Headers;
 };
 

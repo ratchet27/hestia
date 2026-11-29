@@ -8,5 +8,5 @@
 import type { TelegramStatusResponse } from './telegramStatusResponse.ts';
 
 export type GetApiTelegramStatus200 = {
-  data?: TelegramStatusResponse;
+  data: TelegramStatusResponse;
 };

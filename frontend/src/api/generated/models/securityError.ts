@@ -6,6 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type PostApiInternalV1ShoppingListClear200Data = {
-  cleared?: number;
-};
+export interface SecurityError {
+  message: string;
+}

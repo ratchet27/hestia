@@ -7,11 +7,13 @@
  */
 import type {
   AddShoppingItemRequest,
+  ApiProblem,
   GetApiInternalV1ShoppingListIndex200,
   GetApiInternalV1ShoppingListShow200,
   PatchApiInternalV1ShoppingListUpdate200,
   PostApiInternalV1ShoppingListClear200,
   PostApiInternalV1ShoppingListCreate201,
+  SecurityError,
   UpdateShoppingItemRequest
 } from '../models';
 
@@ -22,12 +24,19 @@ export type getApiInternalV1ShoppingListIndexResponse200 = {
   status: 200
 }
 
+export type getApiInternalV1ShoppingListIndexResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiInternalV1ShoppingListIndexResponseSuccess = (getApiInternalV1ShoppingListIndexResponse200) & {
   headers: Headers;
 };
-;
+export type getApiInternalV1ShoppingListIndexResponseError = (getApiInternalV1ShoppingListIndexResponse401) & {
+  headers: Headers;
+};
 
-export type getApiInternalV1ShoppingListIndexResponse = (getApiInternalV1ShoppingListIndexResponseSuccess)
+export type getApiInternalV1ShoppingListIndexResponse = (getApiInternalV1ShoppingListIndexResponseSuccess | getApiInternalV1ShoppingListIndexResponseError)
 
 export const getGetApiInternalV1ShoppingListIndexUrl = () => {
 
@@ -58,15 +67,35 @@ export type postApiInternalV1ShoppingListCreateResponse201 = {
   status: 201
 }
 
+export type postApiInternalV1ShoppingListCreateResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
+export type postApiInternalV1ShoppingListCreateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiInternalV1ShoppingListCreateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
+export type postApiInternalV1ShoppingListCreateResponse404 = {
+  data: ApiProblem
+  status: 404
+}
+
 export type postApiInternalV1ShoppingListCreateResponse422 = {
-  data: void
+  data: ApiProblem
   status: 422
 }
 
 export type postApiInternalV1ShoppingListCreateResponseSuccess = (postApiInternalV1ShoppingListCreateResponse201) & {
   headers: Headers;
 };
-export type postApiInternalV1ShoppingListCreateResponseError = (postApiInternalV1ShoppingListCreateResponse422) & {
+export type postApiInternalV1ShoppingListCreateResponseError = (postApiInternalV1ShoppingListCreateResponse400 | postApiInternalV1ShoppingListCreateResponse401 | postApiInternalV1ShoppingListCreateResponse403 | postApiInternalV1ShoppingListCreateResponse404 | postApiInternalV1ShoppingListCreateResponse422) & {
   headers: Headers;
 };
 
@@ -101,15 +130,20 @@ export type getApiInternalV1ShoppingListShowResponse200 = {
   status: 200
 }
 
+export type getApiInternalV1ShoppingListShowResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiInternalV1ShoppingListShowResponse404 = {
-  data: void
+  data: ApiProblem
   status: 404
 }
 
 export type getApiInternalV1ShoppingListShowResponseSuccess = (getApiInternalV1ShoppingListShowResponse200) & {
   headers: Headers;
 };
-export type getApiInternalV1ShoppingListShowResponseError = (getApiInternalV1ShoppingListShowResponse404) & {
+export type getApiInternalV1ShoppingListShowResponseError = (getApiInternalV1ShoppingListShowResponse401 | getApiInternalV1ShoppingListShowResponse404) & {
   headers: Headers;
 };
 
@@ -144,15 +178,25 @@ export type deleteApiInternalV1ShoppingListDeleteResponse204 = {
   status: 204
 }
 
+export type deleteApiInternalV1ShoppingListDeleteResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type deleteApiInternalV1ShoppingListDeleteResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type deleteApiInternalV1ShoppingListDeleteResponse404 = {
-  data: void
+  data: ApiProblem
   status: 404
 }
 
 export type deleteApiInternalV1ShoppingListDeleteResponseSuccess = (deleteApiInternalV1ShoppingListDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiInternalV1ShoppingListDeleteResponseError = (deleteApiInternalV1ShoppingListDeleteResponse404) & {
+export type deleteApiInternalV1ShoppingListDeleteResponseError = (deleteApiInternalV1ShoppingListDeleteResponse401 | deleteApiInternalV1ShoppingListDeleteResponse403 | deleteApiInternalV1ShoppingListDeleteResponse404) & {
   headers: Headers;
 };
 
@@ -187,20 +231,35 @@ export type patchApiInternalV1ShoppingListUpdateResponse200 = {
   status: 200
 }
 
+export type patchApiInternalV1ShoppingListUpdateResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
+export type patchApiInternalV1ShoppingListUpdateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type patchApiInternalV1ShoppingListUpdateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type patchApiInternalV1ShoppingListUpdateResponse404 = {
-  data: void
+  data: ApiProblem
   status: 404
 }
 
 export type patchApiInternalV1ShoppingListUpdateResponse422 = {
-  data: void
+  data: ApiProblem
   status: 422
 }
 
 export type patchApiInternalV1ShoppingListUpdateResponseSuccess = (patchApiInternalV1ShoppingListUpdateResponse200) & {
   headers: Headers;
 };
-export type patchApiInternalV1ShoppingListUpdateResponseError = (patchApiInternalV1ShoppingListUpdateResponse404 | patchApiInternalV1ShoppingListUpdateResponse422) & {
+export type patchApiInternalV1ShoppingListUpdateResponseError = (patchApiInternalV1ShoppingListUpdateResponse400 | patchApiInternalV1ShoppingListUpdateResponse401 | patchApiInternalV1ShoppingListUpdateResponse403 | patchApiInternalV1ShoppingListUpdateResponse404 | patchApiInternalV1ShoppingListUpdateResponse422) & {
   headers: Headers;
 };
 
@@ -236,12 +295,24 @@ export type postApiInternalV1ShoppingListClearResponse200 = {
   status: 200
 }
 
+export type postApiInternalV1ShoppingListClearResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiInternalV1ShoppingListClearResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type postApiInternalV1ShoppingListClearResponseSuccess = (postApiInternalV1ShoppingListClearResponse200) & {
   headers: Headers;
 };
-;
+export type postApiInternalV1ShoppingListClearResponseError = (postApiInternalV1ShoppingListClearResponse401 | postApiInternalV1ShoppingListClearResponse403) & {
+  headers: Headers;
+};
 
-export type postApiInternalV1ShoppingListClearResponse = (postApiInternalV1ShoppingListClearResponseSuccess)
+export type postApiInternalV1ShoppingListClearResponse = (postApiInternalV1ShoppingListClearResponseSuccess | postApiInternalV1ShoppingListClearResponseError)
 
 export const getPostApiInternalV1ShoppingListClearUrl = () => {
 

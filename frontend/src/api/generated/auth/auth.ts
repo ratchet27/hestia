@@ -6,9 +6,11 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  ApiProblem,
   GetApiAuthMe200,
   PostApiAuthLogin200,
-  PostApiAuthLoginBody
+  PostApiAuthLoginBody,
+  SecurityError
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -18,15 +20,20 @@ export type postApiAuthLoginResponse200 = {
   status: 200
 }
 
+export type postApiAuthLoginResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
 export type postApiAuthLoginResponse401 = {
-  data: void
+  data: SecurityError
   status: 401
 }
 
 export type postApiAuthLoginResponseSuccess = (postApiAuthLoginResponse200) & {
   headers: Headers;
 };
-export type postApiAuthLoginResponseError = (postApiAuthLoginResponse401) & {
+export type postApiAuthLoginResponseError = (postApiAuthLoginResponse400 | postApiAuthLoginResponse401) & {
   headers: Headers;
 };
 
@@ -61,12 +68,19 @@ export type postApiAuthLogoutResponse204 = {
   status: 204
 }
 
+export type postApiAuthLogoutResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type postApiAuthLogoutResponseSuccess = (postApiAuthLogoutResponse204) & {
   headers: Headers;
 };
-;
+export type postApiAuthLogoutResponseError = (postApiAuthLogoutResponse401) & {
+  headers: Headers;
+};
 
-export type postApiAuthLogoutResponse = (postApiAuthLogoutResponseSuccess)
+export type postApiAuthLogoutResponse = (postApiAuthLogoutResponseSuccess | postApiAuthLogoutResponseError)
 
 export const getPostApiAuthLogoutUrl = () => {
 
@@ -98,7 +112,7 @@ export type getApiAuthMeResponse200 = {
 }
 
 export type getApiAuthMeResponse401 = {
-  data: void
+  data: SecurityError
   status: 401
 }
 

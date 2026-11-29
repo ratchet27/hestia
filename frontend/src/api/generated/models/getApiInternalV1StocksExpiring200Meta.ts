@@ -7,5 +7,5 @@
  */
 
 export type GetApiInternalV1StocksExpiring200Meta = {
-  total?: number;
+  total: number;
 };

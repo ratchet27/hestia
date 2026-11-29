@@ -5,13 +5,21 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
-import type { ApiProblemExtraData } from './apiProblemExtraData.ts';
+import type { ApiProblemErrorsItem } from './apiProblemErrorsItem.ts';
 
+/**
+ * RFC 7807 problem details. Fields specific to one problem type (e.g. `id`, `name`, `usageCount`, `productName`, `missing`) sit at the top level next to the standard ones.
+ */
 export interface ApiProblem {
+  /** Generic human-readable summary. */
   title: string;
+  /** Stable SCREAMING_SNAKE code the client matches on. */
   type: string;
-  code?: number;
-  extra_data?: ApiProblemExtraData;
-  /** @nullable */
-  detail?: string | null;
-}
+  /** The HTTP status code. */
+  code: number;
+  /** Specifics of this occurrence. */
+  detail?: string;
+  /** Present on VALIDATION_ERROR only. */
+  errors?: ApiProblemErrorsItem[];
+  [key: string]: unknown;
+ }

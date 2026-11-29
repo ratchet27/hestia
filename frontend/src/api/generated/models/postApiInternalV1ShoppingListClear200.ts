@@ -5,8 +5,8 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
-import type { PostApiInternalV1ShoppingListClear200Data } from './postApiInternalV1ShoppingListClear200Data.ts';
+import type { ClearCompletedResultResponse } from './clearCompletedResultResponse.ts';
 
 export type PostApiInternalV1ShoppingListClear200 = {
-  data?: PostApiInternalV1ShoppingListClear200Data;
+  data: ClearCompletedResultResponse;
 };

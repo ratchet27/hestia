@@ -6,10 +6,12 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  ApiProblem,
   GetApiCategoriesList200,
   PatchApiCategoriesUpdate200,
   PostApiCategoriesCreate201,
-  SaveCategoryRequest
+  SaveCategoryRequest,
+  SecurityError
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -19,12 +21,19 @@ export type getApiCategoriesListResponse200 = {
   status: 200
 }
 
+export type getApiCategoriesListResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiCategoriesListResponseSuccess = (getApiCategoriesListResponse200) & {
   headers: Headers;
 };
-;
+export type getApiCategoriesListResponseError = (getApiCategoriesListResponse401) & {
+  headers: Headers;
+};
 
-export type getApiCategoriesListResponse = (getApiCategoriesListResponseSuccess)
+export type getApiCategoriesListResponse = (getApiCategoriesListResponseSuccess | getApiCategoriesListResponseError)
 
 export const getGetApiCategoriesListUrl = () => {
 
@@ -55,20 +64,35 @@ export type postApiCategoriesCreateResponse201 = {
   status: 201
 }
 
+export type postApiCategoriesCreateResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
+export type postApiCategoriesCreateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiCategoriesCreateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type postApiCategoriesCreateResponse409 = {
-  data: void
+  data: ApiProblem
   status: 409
 }
 
 export type postApiCategoriesCreateResponse422 = {
-  data: void
+  data: ApiProblem
   status: 422
 }
 
 export type postApiCategoriesCreateResponseSuccess = (postApiCategoriesCreateResponse201) & {
   headers: Headers;
 };
-export type postApiCategoriesCreateResponseError = (postApiCategoriesCreateResponse409 | postApiCategoriesCreateResponse422) & {
+export type postApiCategoriesCreateResponseError = (postApiCategoriesCreateResponse400 | postApiCategoriesCreateResponse401 | postApiCategoriesCreateResponse403 | postApiCategoriesCreateResponse409 | postApiCategoriesCreateResponse422) & {
   headers: Headers;
 };
 
@@ -103,20 +127,30 @@ export type deleteApiCategoriesDeleteResponse204 = {
   status: 204
 }
 
+export type deleteApiCategoriesDeleteResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type deleteApiCategoriesDeleteResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type deleteApiCategoriesDeleteResponse404 = {
-  data: void
+  data: ApiProblem
   status: 404
 }
 
 export type deleteApiCategoriesDeleteResponse409 = {
-  data: void
+  data: ApiProblem
   status: 409
 }
 
 export type deleteApiCategoriesDeleteResponseSuccess = (deleteApiCategoriesDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiCategoriesDeleteResponseError = (deleteApiCategoriesDeleteResponse404 | deleteApiCategoriesDeleteResponse409) & {
+export type deleteApiCategoriesDeleteResponseError = (deleteApiCategoriesDeleteResponse401 | deleteApiCategoriesDeleteResponse403 | deleteApiCategoriesDeleteResponse404 | deleteApiCategoriesDeleteResponse409) & {
   headers: Headers;
 };
 
@@ -151,20 +185,40 @@ export type patchApiCategoriesUpdateResponse200 = {
   status: 200
 }
 
+export type patchApiCategoriesUpdateResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
+export type patchApiCategoriesUpdateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type patchApiCategoriesUpdateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type patchApiCategoriesUpdateResponse404 = {
-  data: void
+  data: ApiProblem
   status: 404
 }
 
 export type patchApiCategoriesUpdateResponse409 = {
-  data: void
+  data: ApiProblem
   status: 409
+}
+
+export type patchApiCategoriesUpdateResponse422 = {
+  data: ApiProblem
+  status: 422
 }
 
 export type patchApiCategoriesUpdateResponseSuccess = (patchApiCategoriesUpdateResponse200) & {
   headers: Headers;
 };
-export type patchApiCategoriesUpdateResponseError = (patchApiCategoriesUpdateResponse404 | patchApiCategoriesUpdateResponse409) & {
+export type patchApiCategoriesUpdateResponseError = (patchApiCategoriesUpdateResponse400 | patchApiCategoriesUpdateResponse401 | patchApiCategoriesUpdateResponse403 | patchApiCategoriesUpdateResponse404 | patchApiCategoriesUpdateResponse409 | patchApiCategoriesUpdateResponse422) & {
   headers: Headers;
 };
 

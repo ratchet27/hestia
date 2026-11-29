@@ -8,5 +8,5 @@
 import type { ConsumeResultResponse } from './consumeResultResponse.ts';
 
 export type PostApiInternalV1StocksConsume200 = {
-  data?: ConsumeResultResponse;
+  data: ConsumeResultResponse;
 };

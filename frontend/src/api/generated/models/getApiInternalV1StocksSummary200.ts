@@ -9,6 +9,6 @@ import type { GetApiInternalV1StocksSummary200Meta } from './getApiInternalV1Sto
 import type { ProductSummaryResponse } from './productSummaryResponse.ts';
 
 export type GetApiInternalV1StocksSummary200 = {
-  data?: ProductSummaryResponse[];
-  meta?: GetApiInternalV1StocksSummary200Meta;
+  data: ProductSummaryResponse[];
+  meta: GetApiInternalV1StocksSummary200Meta;
 };

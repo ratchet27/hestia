@@ -7,5 +7,5 @@
  */
 
 export type GetApiLocationsList200Meta = {
-  total?: number;
+  total: number;
 };
