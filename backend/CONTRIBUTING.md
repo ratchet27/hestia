@@ -106,15 +106,14 @@ public function createProduct(array $data): Product
 
 ### Response Serialization
 
-Pass response objects directly to `$this->json()`:
+Pass response objects directly to `$this->json()`, wrapped in the envelope helper
+(`DataResponse::body()` / `ListResponse::body()`, see "OpenAPI" in `AGENTS.md`):
 
 ```php
 // Good
-return $this->json([
-    'data' => $this->mapper->map($product, ProductResponse::class),
-]);
+return $this->json(DataResponse::body($this->mapper->map($product, ProductResponse::class)));
 
-// Bad - don't call toArray()
+// Bad - don't call toArray(), don't hand-build the envelope
 return $this->json([
     'data' => $this->mapper->map($product, ProductResponse::class)->toArray(),
 ]);
@@ -122,31 +121,36 @@ return $this->json([
 
 ### OpenAPI Documentation
 
-Use OpenAPI attributes to document API endpoints:
+Declare each response once with the attributes in `src/OpenApi/` (the full rules are
+under "OpenAPI" in `AGENTS.md`):
 
 ```php
+use App\OpenApi\DataResponse;
+use App\OpenApi\ListResponse;
+use App\OpenApi\ProblemResponse;
 use OpenApi\Attributes as OA;
 
 #[OA\Tag(name: 'Products')]
 final class ProductController extends AbstractController
 {
     #[Route('/products', methods: ['GET'])]
-    #[OA\Response(response: 200, description: 'List of products')]
+    #[ListResponse(ProductResponse::class, 'List of products')]
     public function list(): JsonResponse
     {
-        // ...
+        return $this->json(ListResponse::body($products));
     }
 
-    #[Route('/products', methods: ['POST'])]
-    #[OA\Response(response: 201, description: 'Product created')]
-    #[OA\Response(response: 400, description: 'Invalid input')]
-    public function create(
-        #[MapRequestPayload] CreateProductRequest $request,
-    ): JsonResponse {
-        // ...
+    #[Route('/products/{uuid}', methods: ['GET'])]
+    #[DataResponse(ProductResponse::class, 'Product details')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Product not found (PRODUCT_NOT_FOUND)')]
+    public function show(Uuid $uuid): JsonResponse
+    {
+        return $this->json(DataResponse::body($product));
     }
 }
 ```
+
+Then run `make openapi` and commit `openapi.json`.
 
 ## Directory Structure
 

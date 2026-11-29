@@ -3,8 +3,9 @@ import type {
   ProductResponse,
 } from "../../api/generated/models";
 
-// The API serialises `barcodes` either as an array or as an object keyed by
-// index (a Doctrine collection quirk the generated type reflects); normalise
+// The API serialises `barcodes` as an array, except right after a PUT that
+// drops a barcode: the Doctrine collection keeps its gapped keys and the JSON
+// becomes an object keyed by index (the generated type says so). Normalise
 // once here instead of at every read site.
 export function barcodesOf(
   product: Pick<ProductResponse, "barcodes"> | undefined,

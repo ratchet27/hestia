@@ -51,6 +51,12 @@ jobs:
         run: curl -v --fail-with-body http://localhost
       - name: Run PHPUnit
         run: docker compose exec -T php bin/phpunit
+      - name: Check the committed OpenAPI spec is current
+        # The frontend client is generated from backend/openapi.json; a stale
+        # file means the client no longer matches what the backend serves.
+        run: |
+          make openapi
+          git diff --exit-code -- openapi.json
       - name: Doctrine mapping validator
         # --skip-sync: the DB legitimately differs from the mapping by one
         # partial unique index (shopping_list_product_unique) that Doctrine

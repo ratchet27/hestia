@@ -58,14 +58,21 @@ Linting strictness: **5/10** (balanced)
 
 ## API Client Generation (Orval)
 
-To regenerate the API client from backend OpenAPI spec:
+`src/api/generated/**` is generated from the committed spec `backend/openapi.json`;
+never edit it by hand. After the spec changes (`make openapi` in `backend/`, see
+`backend/AGENTS.md` "OpenAPI"):
 
 ```bash
-# Backend must be running first (https://localhost/api/doc.json)
-NODE_TLS_REJECT_UNAUTHORIZED=0 bun run generate-api
+bun run generate-api    # no backend needed; wipes and rewrites src/api/generated
 ```
 
-**Note:** The `NODE_TLS_REJECT_UNAUTHORIZED=0` is required because the backend uses a self-signed certificate.
+Commit the result with the spec. Frontend Code Quality CI regenerates and fails on any
+difference. `API_SPEC_URL=<url-or-path> bun run generate-api` overrides the input (e.g. a dev
+backend's `https://localhost/api/doc.json`, which also needs `NODE_TLS_REJECT_UNAUTHORIZED=0`
+for the self-signed certificate), but commit only output generated from `backend/openapi.json`.
+
+Error bodies are typed too: `ApiProblem` (every 4xx except 401/403) and `SecurityError`
+(`{message}`, the 401/403 from the firewall and CSRF check). `apiFetch` reads both.
 
 ## API Client Contract (`src/api/client.ts`)
 

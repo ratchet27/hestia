@@ -43,6 +43,7 @@ Application runs at https://localhost (self-signed cert).
 ```
 src/
 ├── Controller/     # HTTP controllers
+├── OpenApi/        # Response envelopes + OpenAPI attributes/describers
 ├── Entity/         # Doctrine entities
 ├── Repository/     # Doctrine repositories
 └── Service/        # Business logic
@@ -79,24 +80,77 @@ public function show(Uuid $uuid): JsonResponse
 
 Invalid UUIDs return 404 (route not matched) rather than 400.
 
-#### OpenAPI Documentation
+#### OpenAPI
 
-Use HTTP method attributes for operation summary/description, and `#[OA\Response]` with `content` for response schemas:
+The spec is committed as `openapi.json` and the frontend client is generated from that
+file, so the PHP attributes are the contract. CI fails when `openapi.json` is stale
+(Backend CI) or when `frontend/src/api/generated` no longer matches it (Frontend Code Quality).
+`OpenApiSpecTest` holds the spec to the rules below.
 
-```php
-use Nelmio\ApiDocBundle\Attribute\Model;
-use OpenApi\Attributes as OA;
+**After any change to a route, a request/response DTO or a response attribute:**
 
-#[OA\Get(summary: 'Get product', description: 'Returns a single product by its UUID.')]
-#[OA\Response(response: 200, description: 'Product details', content: new Model(type: ProductResponse::class))]
-#[OA\Response(response: 404, description: 'Product not found', content: new Model(type: ApiProblem::class))]
-public function show(Uuid $uuid): JsonResponse
+```bash
+make openapi                                   # rewrites openapi.json (test env, no web server)
+cd ../frontend && bun run generate-api         # regenerates src/api/generated from it
 ```
 
-- Use `#[OA\Get]`, `#[OA\Post]`, `#[OA\Put]`, `#[OA\Delete]` with `summary` and `description`
-- Use `Model(type: ...)` to reference response/error classes
-- Use `ApiProblem::class` for all error responses (RFC 7807)
-- Path parameters are auto-documented from route - no need for `#[OA\Parameter]`
+Commit both. `openapi.json` and `src/api/generated/**` are generator output: never edit them by hand.
+
+**Success responses** use the envelope classes in `src/OpenApi/`. Each one is both the
+attribute that documents the envelope and the `body()` that builds it, so the two cannot
+drift. State the DTO class once:
+
+```php
+use App\OpenApi\DataResponse;
+use App\OpenApi\ListResponse;
+use App\OpenApi\ProblemResponse;
+
+#[OA\Get(summary: 'Get product', description: 'Returns a single product by its UUID.')]
+#[DataResponse(ProductResponse::class, 'Product details')]
+#[ProblemResponse(Response::HTTP_NOT_FOUND, 'Product not found (PRODUCT_NOT_FOUND)')]
+public function show(Uuid $uuid): JsonResponse
+{
+    return $this->json(DataResponse::body($this->mapper->map($product, ProductResponse::class)));
+}
+```
+
+- `#[DataResponse(Dto::class, 'description')]` + `DataResponse::body($dto)` → `{ "data": <dto> }`.
+  For a non-200 pass the status to both: `#[DataResponse(Dto::class, 'Created', Response::HTTP_CREATED)]`
+  and `$this->json(DataResponse::body($dto), Response::HTTP_CREATED)`.
+- `#[ListResponse(Dto::class, 'description')]` + `ListResponse::body($dtos)` → `{ "data": [...], "meta": { "total": n } }`.
+- No body: `#[OA\Response(response: 204, description: '...')]`.
+- Never write `['data' => ...]` or an inline `OA\JsonContent` envelope by hand, and never put
+  a raw array under `data`: give it a response DTO (e.g. `AddStockResultResponse`).
+- Arrays inside DTOs: document them as `list<Dto>`, not `Dto[]`. `Dto[]` means "any keys"
+  and the spec then says "array or object keyed by index". Only use `list<>` when the value
+  really is a list at runtime (see `ProductResponse::$barcodes` for one that is not).
+
+**Errors.** Declare only the action's *own* failures, one `#[ProblemResponse(status, description)]`
+per status, naming the problem `type`s in the description. Take the status from the exception
+class the service actually throws (`src/Exception/**`), not from memory, and when one status
+covers several types, list them all (`'Validation failed (VALIDATION_ERROR), or the location
+does not exist (INVALID_LOCATION_REFERENCE)'`).
+
+`PipelineProblemsDescriber` adds the failures every action inherits from the request
+pipeline; do not declare these yourself unless the same status also has an action-specific cause:
+
+| Status | Body | Added when |
+|---|---|---|
+| 401 | `SecurityError` `{message}` | the path is not `PUBLIC_ACCESS` in `security.yaml` `access_control` |
+| 403 | `SecurityError` `{message}` | `CsrfDoubleSubmitSubscriber::protects()` (unsafe methods except login/logout) |
+| 400 | `ApiProblem` BAD_REQUEST | the action has a `#[MapRequestPayload]` (malformed or empty JSON) |
+| 422 | `ApiProblem` VALIDATION_ERROR | the action has a `#[MapRequestPayload]` or `#[MapQueryString]` |
+
+If an action declares one of these statuses itself (e.g. a 422 that also covers
+`INVALID_*_REFERENCE`), its own entry wins, so its description must mention the pipeline cause too.
+
+The `ApiProblem` and `SecurityError` schemas are written by hand in
+`config/packages/nelmio_api_doc.yaml`, because `ApiProblem`'s PHP properties (`extraData`)
+are not its wire shape. Change them together with `ApiProblem::jsonSerialize()`.
+
+- Use `#[OA\Get]`, `#[OA\Post]`, `#[OA\Put]`, `#[OA\Patch]`, `#[OA\Delete]` with `summary` and `description`.
+- Path parameters are auto-documented from the route, so no `#[OA\Parameter]` is needed for them.
+- The `/api/doc` Swagger UI and `/api/doc.json` routes still exist in dev only, for browsing.
 
 ### Services
 - Constructor injection (autowired)
@@ -281,6 +335,9 @@ docker compose exec php vendor/bin/deptrac analyse
 - `Repository` must not use `Service`, `Controller`, `Request`, `Response`.
 - `Service` must not use `Controller`.
 - `Request` / `Response` DTOs must not use `Service`, `Repository`, `Controller`.
+- `OpenApi` (response envelopes and spec describers) depends on no layer, and only
+  `Controller` (plus the uncovered `Security` handlers) may use it: building the HTTP envelope
+  is not a service's job.
 
 Other namespaces (`Command`, `Enum`, `Exception`, …) are not layers and are unconstrained.
 

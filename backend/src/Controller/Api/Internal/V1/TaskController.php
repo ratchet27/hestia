@@ -4,11 +4,12 @@ declare(strict_types = 1);
 
 namespace App\Controller\Api\Internal\V1;
 
-use App\Exception\ApiProblem;
+use App\OpenApi\DataResponse;
+use App\OpenApi\ListResponse;
+use App\OpenApi\ProblemResponse;
 use App\Request\SaveTaskRequest;
 use App\Response\Task\TaskResponse;
 use App\Service\TaskService;
-use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -37,18 +38,7 @@ final class TaskController extends AbstractController
         in: 'query',
         schema: new OA\Schema(type: 'string', default: 'active')
     )]
-    #[OA\Response(response: 200, description: 'List of tasks', content: new OA\JsonContent(properties: [
-        new OA\Property(
-            property: 'data',
-            type: 'array',
-            items: new OA\Items(ref: new Model(type: TaskResponse::class))
-        ),
-        new OA\Property(
-            property: 'meta',
-            properties: [new OA\Property(property: 'total', type: 'integer')],
-            type: 'object'
-        )
-    ]))]
+    #[ListResponse(TaskResponse::class, 'List of tasks')]
     public function list(Request $request): JsonResponse
     {
         $status = $request->query->getString('status', 'active');
@@ -56,40 +46,30 @@ final class TaskController extends AbstractController
 
         $data = array_map(fn($task) => $this->mapper->map($task, TaskResponse::class), $tasks);
 
-        return $this->json([
-            'data' => $data,
-            'meta' => ['total' => count($data)]
-        ]);
+        return $this->json(ListResponse::body($data));
     }
 
     #[Route('/tasks/{uuid}', name: 'api_tasks_show', requirements: ['uuid' => Requirement::UUID_V7], methods: ['GET'])]
     #[OA\Get(description: 'Returns a single task by its UUID.', summary: 'Get task')]
-    #[OA\Response(response: 200, description: 'Task details', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: TaskResponse::class))
-    ]))]
-    #[OA\Response(response: 404, description: 'Task not found', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(TaskResponse::class, 'Task details')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Task not found (TASK_NOT_FOUND)')]
     public function show(Uuid $uuid): JsonResponse
     {
         $task = $this->taskService->getTask($uuid);
 
-        return $this->json(['data' => $this->mapper->map($task, TaskResponse::class)]);
+        return $this->json(DataResponse::body($this->mapper->map($task, TaskResponse::class)));
     }
 
     #[Route('/tasks', name: 'api_tasks_create', methods: ['POST'])]
     #[OA\Post(description: 'Creates a new task.', summary: 'Create task')]
-    #[OA\Response(response: 201, description: 'Task created', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: TaskResponse::class))
-    ]))]
-    #[OA\Response(response: 400, description: 'Invalid input', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(TaskResponse::class, 'Task created', Response::HTTP_CREATED)]
     public function create(
         #[MapRequestPayload]
         SaveTaskRequest $request
     ): JsonResponse {
         $task = $this->taskService->createTask($request);
 
-        return $this->json([
-            'data' => $this->mapper->map($task, TaskResponse::class)
-        ], Response::HTTP_CREATED);
+        return $this->json(DataResponse::body($this->mapper->map($task, TaskResponse::class)), Response::HTTP_CREATED);
     }
 
     #[Route(
@@ -99,11 +79,8 @@ final class TaskController extends AbstractController
         methods: ['PUT']
     )]
     #[OA\Put(description: 'Updates an existing task.', summary: 'Update task')]
-    #[OA\Response(response: 200, description: 'Task updated', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: TaskResponse::class))
-    ]))]
-    #[OA\Response(response: 400, description: 'Invalid input', content: new Model(type: ApiProblem::class))]
-    #[OA\Response(response: 404, description: 'Task not found', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(TaskResponse::class, 'Task updated')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Task not found (TASK_NOT_FOUND)')]
     public function update(
         Uuid $uuid,
         #[MapRequestPayload]
@@ -111,9 +88,7 @@ final class TaskController extends AbstractController
     ): JsonResponse {
         $task = $this->taskService->updateTask($uuid, $request);
 
-        return $this->json([
-            'data' => $this->mapper->map($task, TaskResponse::class)
-        ]);
+        return $this->json(DataResponse::body($this->mapper->map($task, TaskResponse::class)));
     }
 
     #[Route(
@@ -124,7 +99,7 @@ final class TaskController extends AbstractController
     )]
     #[OA\Delete(description: 'Deletes a task.', summary: 'Delete task')]
     #[OA\Response(response: 204, description: 'Task deleted')]
-    #[OA\Response(response: 404, description: 'Task not found', content: new Model(type: ApiProblem::class))]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Task not found (TASK_NOT_FOUND)')]
     public function delete(Uuid $uuid): JsonResponse
     {
         $this->taskService->deleteTask($uuid);
@@ -139,14 +114,12 @@ final class TaskController extends AbstractController
         methods: ['PATCH']
     )]
     #[OA\Patch(description: 'Toggles task done status.', summary: 'Toggle task done')]
-    #[OA\Response(response: 200, description: 'Task status toggled', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: TaskResponse::class))
-    ]))]
-    #[OA\Response(response: 404, description: 'Task not found', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(TaskResponse::class, 'Task status toggled')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Task not found (TASK_NOT_FOUND)')]
     public function toggleDone(Uuid $uuid): JsonResponse
     {
         $task = $this->taskService->toggleTaskDone($uuid);
 
-        return $this->json(['data' => $this->mapper->map($task, TaskResponse::class)]);
+        return $this->json(DataResponse::body($this->mapper->map($task, TaskResponse::class)));
     }
 }

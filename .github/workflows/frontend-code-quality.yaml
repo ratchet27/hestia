@@ -32,3 +32,15 @@ jobs:
 
       - name: Run Biome and TypeScript
         run: bun run check
+
+      # Regenerates from the committed backend/openapi.json (no backend needed).
+      # `git status`, not `git diff`: a newly generated file is untracked.
+      - name: Check the generated API client is current
+        run: |
+          bun run generate-api
+          if [ -n "$(git status --porcelain -- src/api/generated)" ]; then
+            git status --short -- src/api/generated
+            git diff -- src/api/generated
+            echo "::error::src/api/generated is stale: run 'bun run generate-api' and commit the result."
+            exit 1
+          fi

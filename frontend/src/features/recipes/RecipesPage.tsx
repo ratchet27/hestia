@@ -6,7 +6,6 @@ import {
   useRecipes,
 } from "../../api/queries/recipes";
 import { Icons } from "../../components/Icons";
-import { ingredientsOf } from "./ingredients";
 import { RecipeForm } from "./RecipeForm";
 
 export function RecipesPage(): ReactElement {
@@ -40,8 +39,9 @@ export function RecipesPage(): ReactElement {
 
       <div className="grid grid-cols-2 gap-6">
         {recipes.map((recipe) => {
-          const ingredients = ingredientsOf(recipe);
-          const missingCount = ingredients.filter((i) => !i.has_enough).length;
+          const missingCount = recipe.ingredients.filter(
+            (i) => !i.has_enough,
+          ).length;
 
           return (
             <div
@@ -67,7 +67,7 @@ export function RecipesPage(): ReactElement {
                   {t("recipes.ingredients")}
                 </h4>
                 <div className="space-y-2">
-                  {ingredients.map((ing) => (
+                  {recipe.ingredients.map((ing) => (
                     <div
                       key={ing.id}
                       className="flex items-center justify-between"

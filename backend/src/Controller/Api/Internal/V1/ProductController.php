@@ -4,13 +4,14 @@ declare(strict_types = 1);
 
 namespace App\Controller\Api\Internal\V1;
 
-use App\Exception\ApiProblem;
+use App\OpenApi\DataResponse;
+use App\OpenApi\ListResponse;
+use App\OpenApi\ProblemResponse;
 use App\Request\CreateProductRequest;
 use App\Request\ProductListQuery;
 use App\Request\UpdateProductRequest;
 use App\Response\Product\ProductResponse;
 use App\Service\ProductService;
-use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -43,18 +44,7 @@ final class ProductController extends AbstractController
         in: 'query',
         schema: new OA\Schema(type: 'boolean')
     )]
-    #[OA\Response(response: 200, description: 'List of products', content: new OA\JsonContent(properties: [
-        new OA\Property(
-            property: 'data',
-            type: 'array',
-            items: new OA\Items(ref: new Model(type: ProductResponse::class))
-        ),
-        new OA\Property(
-            property: 'meta',
-            properties: [new OA\Property(property: 'total', type: 'integer')],
-            type: 'object'
-        )
-    ]))]
+    #[ListResponse(ProductResponse::class, 'List of products')]
     public function list(
         #[MapQueryString]
         ProductListQuery $query = new ProductListQuery()
@@ -63,10 +53,7 @@ final class ProductController extends AbstractController
 
         $data = array_map(fn($product) => $this->mapper->map($product, ProductResponse::class), $products);
 
-        return $this->json([
-            'data' => $data,
-            'meta' => ['total' => count($data)]
-        ]);
+        return $this->json(ListResponse::body($data));
     }
 
     #[Route(
@@ -76,32 +63,33 @@ final class ProductController extends AbstractController
         methods: ['GET']
     )]
     #[OA\Get(description: 'Returns a single product by its UUID.', summary: 'Get product')]
-    #[OA\Response(response: 200, description: 'Product details', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: ProductResponse::class))
-    ]))]
-    #[OA\Response(response: 404, description: 'Product not found', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(ProductResponse::class, 'Product details')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Product not found (PRODUCT_NOT_FOUND)')]
     public function show(Uuid $uuid): JsonResponse
     {
         $product = $this->productService->getProduct($uuid);
 
-        return $this->json(['data' => $this->mapper->map($product, ProductResponse::class)]);
+        return $this->json(DataResponse::body($this->mapper->map($product, ProductResponse::class)));
     }
 
     #[Route('/products', name: 'api_products_create', methods: ['POST'])]
     #[OA\Post(description: 'Creates a new product in the inventory.', summary: 'Create product')]
-    #[OA\Response(response: 201, description: 'Product created', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: ProductResponse::class))
-    ]))]
-    #[OA\Response(response: 400, description: 'Invalid input', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(ProductResponse::class, 'Product created', Response::HTTP_CREATED)]
+    #[ProblemResponse(Response::HTTP_CONFLICT, 'A barcode belongs to another product (BARCODE_ALREADY_EXISTS)')]
+    #[ProblemResponse(
+        Response::HTTP_UNPROCESSABLE_ENTITY,
+        'Validation failed (VALIDATION_ERROR), or the category or location does not exist (INVALID_CATEGORY_REFERENCE, INVALID_LOCATION_REFERENCE)'
+    )]
     public function create(
         #[MapRequestPayload]
         CreateProductRequest $request
     ): JsonResponse {
         $product = $this->productService->createProduct($request);
 
-        return $this->json([
-            'data' => $this->mapper->map($product, ProductResponse::class)
-        ], Response::HTTP_CREATED);
+        return $this->json(
+            DataResponse::body($this->mapper->map($product, ProductResponse::class)),
+            Response::HTTP_CREATED
+        );
     }
 
     #[Route(
@@ -111,11 +99,13 @@ final class ProductController extends AbstractController
         methods: ['PUT']
     )]
     #[OA\Put(description: 'Updates an existing product.', summary: 'Update product')]
-    #[OA\Response(response: 200, description: 'Product updated', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: ProductResponse::class))
-    ]))]
-    #[OA\Response(response: 400, description: 'Invalid input', content: new Model(type: ApiProblem::class))]
-    #[OA\Response(response: 404, description: 'Product not found', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(ProductResponse::class, 'Product updated')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Product not found (PRODUCT_NOT_FOUND)')]
+    #[ProblemResponse(Response::HTTP_CONFLICT, 'A barcode belongs to another product (BARCODE_ALREADY_EXISTS)')]
+    #[ProblemResponse(
+        Response::HTTP_UNPROCESSABLE_ENTITY,
+        'Validation failed (VALIDATION_ERROR), or the category or location does not exist (INVALID_CATEGORY_REFERENCE, INVALID_LOCATION_REFERENCE)'
+    )]
     public function update(
         Uuid $uuid,
         #[MapRequestPayload]
@@ -123,9 +113,7 @@ final class ProductController extends AbstractController
     ): JsonResponse {
         $product = $this->productService->updateProduct($uuid, $request);
 
-        return $this->json([
-            'data' => $this->mapper->map($product, ProductResponse::class)
-        ]);
+        return $this->json(DataResponse::body($this->mapper->map($product, ProductResponse::class)));
     }
 
     #[Route(
@@ -139,7 +127,11 @@ final class ProductController extends AbstractController
         summary: 'Delete product'
     )]
     #[OA\Response(response: 204, description: 'Product deleted')]
-    #[OA\Response(response: 404, description: 'Product not found', content: new Model(type: ApiProblem::class))]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Product not found (PRODUCT_NOT_FOUND)')]
+    #[ProblemResponse(
+        Response::HTTP_CONFLICT,
+        'Hard delete of a product still used by a recipe or stock (PRODUCT_IN_USE)'
+    )]
     public function delete(Uuid $uuid, Request $request): JsonResponse
     {
         if ($request->query->getBoolean('hard', false)) {

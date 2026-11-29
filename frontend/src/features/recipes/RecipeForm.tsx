@@ -11,7 +11,7 @@ import {
   useUpdateRecipe,
 } from "../../api/queries/recipes";
 import { Modal } from "../../components/Modal";
-import { ingredientsOf, toIngredientPayloads } from "./ingredients";
+import { toIngredientPayloads } from "./ingredients";
 
 interface IngredientRow {
   product_id: string;
@@ -49,7 +49,7 @@ export function RecipeForm({
         name: existing?.name ?? "",
         instructions: existing?.instructions ?? "",
         source_url: existing?.source_url ?? "",
-        ingredients: toIngredientPayloads(ingredientsOf(existing)),
+        ingredients: toIngredientPayloads(existing?.ingredients ?? []),
       },
     });
 
@@ -61,7 +61,7 @@ export function RecipeForm({
         name: existing.name ?? "",
         instructions: existing.instructions ?? "",
         source_url: existing.source_url ?? "",
-        ingredients: toIngredientPayloads(ingredientsOf(existing)),
+        ingredients: toIngredientPayloads(existing.ingredients),
       });
     }
   }, [existing, reset]);

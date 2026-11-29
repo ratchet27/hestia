@@ -1,19 +1,7 @@
 import type {
   RecipeIngredientPayload,
   RecipeIngredientResponse,
-  RecipeResponse,
 } from "../../api/generated/models";
-
-// The API serialises `ingredients` either as an array or as an object keyed by
-// index (a Doctrine collection quirk the generated type reflects); normalise
-// once here instead of at every read site.
-export function ingredientsOf(
-  recipe: Pick<RecipeResponse, "ingredients"> | undefined,
-): RecipeIngredientResponse[] {
-  const ingredients = recipe?.ingredients;
-  if (!ingredients) return [];
-  return Array.isArray(ingredients) ? ingredients : Object.values(ingredients);
-}
 
 export function toIngredientPayloads(
   ingredients: RecipeIngredientResponse[],

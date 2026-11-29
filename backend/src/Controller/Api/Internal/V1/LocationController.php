@@ -4,6 +4,9 @@ declare(strict_types = 1);
 
 namespace App\Controller\Api\Internal\V1;
 
+use App\OpenApi\DataResponse;
+use App\OpenApi\ListResponse;
+use App\OpenApi\ProblemResponse;
 use App\Request\SaveLocationRequest;
 use App\Response\Location\LocationListItemResponse;
 use App\Service\LocationService;
@@ -27,41 +30,24 @@ final class LocationController extends AbstractController
 
     #[Route('/locations', name: 'api_locations_list', methods: ['GET'])]
     #[OA\Get(description: 'Returns all storage locations with usage counts.', summary: 'List locations')]
-    #[OA\Response(response: 200, description: 'List of locations', content: new OA\JsonContent(properties: [
-        new OA\Property(
-            property: 'data',
-            type: 'array',
-            items: new OA\Items(ref: new Model(type: LocationListItemResponse::class))
-        ),
-        new OA\Property(
-            property: 'meta',
-            properties: [new OA\Property(property: 'total', type: 'integer')],
-            type: 'object'
-        )
-    ]))]
+    #[ListResponse(LocationListItemResponse::class, 'List of locations')]
     public function list(): JsonResponse
     {
         $data = $this->locationService->listItems();
 
-        return $this->json([
-            'data' => $data,
-            'meta' => ['total' => count($data)]
-        ]);
+        return $this->json(ListResponse::body($data));
     }
 
     #[Route('/locations', name: 'api_locations_create', methods: ['POST'])]
     #[OA\Post(summary: 'Create location', description: 'Creates a storage location.')]
     #[OA\RequestBody(required: true, content: new Model(type: SaveLocationRequest::class))]
-    #[OA\Response(response: 201, description: 'Location created', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: LocationListItemResponse::class))
-    ]))]
-    #[OA\Response(response: 409, description: 'Name already exists')]
-    #[OA\Response(response: 422, description: 'Validation error')]
+    #[DataResponse(LocationListItemResponse::class, 'Location created', Response::HTTP_CREATED)]
+    #[ProblemResponse(Response::HTTP_CONFLICT, 'Name already exists (LOCATION_NAME_TAKEN)')]
     public function create(#[MapRequestPayload] SaveLocationRequest $request): JsonResponse
     {
         $location = $this->locationService->create($request);
 
-        return $this->json(['data' => $this->locationService->toListItem($location)], Response::HTTP_CREATED);
+        return $this->json(DataResponse::body($this->locationService->toListItem($location)), Response::HTTP_CREATED);
     }
 
     #[Route(
@@ -72,16 +58,14 @@ final class LocationController extends AbstractController
     )]
     #[OA\Patch(summary: 'Rename location', description: 'Renames a storage location.')]
     #[OA\RequestBody(required: true, content: new Model(type: SaveLocationRequest::class))]
-    #[OA\Response(response: 200, description: 'Location updated', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: LocationListItemResponse::class))
-    ]))]
-    #[OA\Response(response: 404, description: 'Location not found')]
-    #[OA\Response(response: 409, description: 'Name already exists')]
+    #[DataResponse(LocationListItemResponse::class, 'Location updated')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Location not found (LOCATION_NOT_FOUND)')]
+    #[ProblemResponse(Response::HTTP_CONFLICT, 'Name already exists (LOCATION_NAME_TAKEN)')]
     public function update(Uuid $uuid, #[MapRequestPayload] SaveLocationRequest $request): JsonResponse
     {
         $location = $this->locationService->update($uuid, $request);
 
-        return $this->json(['data' => $this->locationService->toListItem($location)]);
+        return $this->json(DataResponse::body($this->locationService->toListItem($location)));
     }
 
     #[Route(
@@ -92,8 +76,8 @@ final class LocationController extends AbstractController
     )]
     #[OA\Delete(summary: 'Delete location', description: 'Deletes a location only when nothing references it.')]
     #[OA\Response(response: 204, description: 'Location deleted')]
-    #[OA\Response(response: 404, description: 'Location not found')]
-    #[OA\Response(response: 409, description: 'Location is in use')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Location not found (LOCATION_NOT_FOUND)')]
+    #[ProblemResponse(Response::HTTP_CONFLICT, 'Location is in use (LOCATION_IN_USE)')]
     public function delete(Uuid $uuid): JsonResponse
     {
         $this->locationService->delete($uuid);

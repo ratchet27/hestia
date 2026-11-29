@@ -94,11 +94,19 @@ final class CsrfDoubleSubmitSubscriber implements EventSubscriberInterface
 
     private function isProtected(Request $request): bool
     {
-        if (in_array($request->getMethod(), self::SAFE_METHODS, true)) {
+        return self::protects($request->getMethod(), $request->getPathInfo());
+    }
+
+    /**
+     * Whether a `$method` request to `$path` must carry the CSRF token. Public so the
+     * OpenAPI spec documents the 403 from this very rule (PipelineProblemsDescriber).
+     */
+    public static function protects(string $method, string $path): bool
+    {
+        if (in_array($method, self::SAFE_METHODS, true)) {
             return false;
         }
 
-        $path = $request->getPathInfo();
         if (!str_starts_with($path, '/api/internal/v1')) {
             return false;
         }

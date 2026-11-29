@@ -1,9 +1,59 @@
+# The spec is committed as backend/openapi.json (`make openapi`) and the frontend
+# client is generated from that file. See backend/AGENTS.md, "OpenAPI".
 nelmio_api_doc:
     documentation:
         info:
             title: Hestia API
             description: Internal API for Hestia household inventory management
             version: 1.0.0
+        components:
+            schemas:
+                # The wire shape of App\Exception\ApiProblem::jsonSerialize(). Declared
+                # here rather than derived from the class because the class's
+                # properties (`extraData`) are not what goes on the wire.
+                # Referenced by App\OpenApi\ProblemResponse.
+                ApiProblem:
+                    description: >-
+                        RFC 7807 problem details. Fields specific to one problem type
+                        (e.g. `id`, `name`, `usageCount`, `productName`, `missing`) sit
+                        at the top level next to the standard ones.
+                    type: object
+                    required: [title, type, code]
+                    properties:
+                        title:
+                            type: string
+                            description: Generic human-readable summary.
+                        type:
+                            type: string
+                            description: Stable SCREAMING_SNAKE code the client matches on.
+                            example: PRODUCT_NOT_FOUND
+                        code:
+                            type: integer
+                            description: The HTTP status code.
+                        detail:
+                            type: string
+                            description: Specifics of this occurrence.
+                        errors:
+                            type: array
+                            description: Present on VALIDATION_ERROR only.
+                            items:
+                                type: object
+                                required: [property, violation]
+                                properties:
+                                    property:
+                                        type: string
+                                        description: The offending field, by its wire (snake_case) name.
+                                    violation:
+                                        type: string
+                    additionalProperties: true
+                # Body of the firewall's 401 and the CSRF subscriber's 403 (App\Security).
+                # Not a problem document. Referenced by App\OpenApi\PipelineProblemsDescriber.
+                SecurityError:
+                    type: object
+                    required: [message]
+                    properties:
+                        message:
+                            type: string
     areas:
         path_patterns:
             - ^/api/internal/v1

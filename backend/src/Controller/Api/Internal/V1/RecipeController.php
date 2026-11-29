@@ -4,8 +4,11 @@ declare(strict_types = 1);
 
 namespace App\Controller\Api\Internal\V1;
 
-use App\Exception\ApiProblem;
+use App\OpenApi\DataResponse;
+use App\OpenApi\ListResponse;
+use App\OpenApi\ProblemResponse;
 use App\Request\SaveRecipeRequest;
+use App\Response\Recipe\AddMissingResultResponse;
 use App\Response\Recipe\RecipeResponse;
 use App\Service\RecipeService;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -28,26 +31,12 @@ final class RecipeController extends AbstractController
 
     #[Route('/recipes', name: 'api_internal_v1_recipes_index', methods: ['GET'])]
     #[OA\Get(description: 'Returns all recipes ordered by name.', summary: 'List recipes')]
-    #[OA\Response(response: 200, description: 'List of recipes', content: new OA\JsonContent(properties: [
-        new OA\Property(
-            property: 'data',
-            type: 'array',
-            items: new OA\Items(ref: new Model(type: RecipeResponse::class))
-        ),
-        new OA\Property(
-            property: 'meta',
-            properties: [new OA\Property(property: 'total', type: 'integer')],
-            type: 'object'
-        )
-    ]))]
+    #[ListResponse(RecipeResponse::class, 'List of recipes')]
     public function index(): JsonResponse
     {
         $items = $this->recipeService->list();
 
-        return $this->json([
-            'data' => $items,
-            'meta' => ['total' => count($items)]
-        ]);
+        return $this->json(ListResponse::body($items));
     }
 
     #[Route(
@@ -57,29 +46,21 @@ final class RecipeController extends AbstractController
         methods: ['GET']
     )]
     #[OA\Get(description: 'Returns a single recipe by its UUID.', summary: 'Get recipe')]
-    #[OA\Response(response: 200, description: 'Recipe details', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: RecipeResponse::class))
-    ]))]
-    #[OA\Response(response: 404, description: 'Recipe not found', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(RecipeResponse::class, 'Recipe details')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Recipe not found (RECIPE_NOT_FOUND)')]
     public function show(Uuid $uuid): JsonResponse
     {
-        return $this->json([
-            'data' => $this->recipeService->getResponse($uuid)
-        ]);
+        return $this->json(DataResponse::body($this->recipeService->getResponse($uuid)));
     }
 
     #[Route('/recipes', name: 'api_internal_v1_recipes_create', methods: ['POST'])]
     #[OA\Post(description: 'Creates a new recipe.', summary: 'Create recipe')]
     #[OA\RequestBody(required: true, content: new Model(type: SaveRecipeRequest::class))]
-    #[OA\Response(response: 201, description: 'Recipe created', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: RecipeResponse::class))
-    ]))]
-    #[OA\Response(response: 422, description: 'Validation error')]
+    #[DataResponse(RecipeResponse::class, 'Recipe created', Response::HTTP_CREATED)]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'An ingredient product does not exist (PRODUCT_NOT_FOUND)')]
     public function create(#[MapRequestPayload] SaveRecipeRequest $request): JsonResponse
     {
-        return $this->json([
-            'data' => $this->recipeService->create($request)
-        ], Response::HTTP_CREATED);
+        return $this->json(DataResponse::body($this->recipeService->create($request)), Response::HTTP_CREATED);
     }
 
     #[Route(
@@ -90,16 +71,14 @@ final class RecipeController extends AbstractController
     )]
     #[OA\Put(description: 'Updates an existing recipe.', summary: 'Update recipe')]
     #[OA\RequestBody(required: true, content: new Model(type: SaveRecipeRequest::class))]
-    #[OA\Response(response: 200, description: 'Recipe updated', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: RecipeResponse::class))
-    ]))]
-    #[OA\Response(response: 404, description: 'Recipe not found', content: new Model(type: ApiProblem::class))]
-    #[OA\Response(response: 422, description: 'Validation error')]
+    #[DataResponse(RecipeResponse::class, 'Recipe updated')]
+    #[ProblemResponse(
+        Response::HTTP_NOT_FOUND,
+        'Recipe or an ingredient product not found (RECIPE_NOT_FOUND, PRODUCT_NOT_FOUND)'
+    )]
     public function update(Uuid $uuid, #[MapRequestPayload] SaveRecipeRequest $request): JsonResponse
     {
-        return $this->json([
-            'data' => $this->recipeService->update($uuid, $request)
-        ]);
+        return $this->json(DataResponse::body($this->recipeService->update($uuid, $request)));
     }
 
     #[Route(
@@ -110,7 +89,7 @@ final class RecipeController extends AbstractController
     )]
     #[OA\Delete(description: 'Deletes a recipe.', summary: 'Delete recipe')]
     #[OA\Response(response: 204, description: 'Recipe deleted')]
-    #[OA\Response(response: 404, description: 'Recipe not found', content: new Model(type: ApiProblem::class))]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Recipe not found (RECIPE_NOT_FOUND)')]
     public function delete(Uuid $uuid): JsonResponse
     {
         $this->recipeService->delete($uuid);
@@ -125,20 +104,12 @@ final class RecipeController extends AbstractController
         methods: ['POST']
     )]
     #[OA\Post(description: 'Cooks the recipe, consuming ingredients marked consume_on_cook.', summary: 'Cook recipe')]
-    #[OA\Response(response: 200, description: 'Recipe cooked', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: RecipeResponse::class))
-    ]))]
-    #[OA\Response(response: 404, description: 'Recipe not found', content: new Model(type: ApiProblem::class))]
-    #[OA\Response(
-        response: 409,
-        description: 'Recipe not cookable (missing ingredients)',
-        content: new Model(type: ApiProblem::class)
-    )]
+    #[DataResponse(RecipeResponse::class, 'Recipe cooked')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Recipe not found (RECIPE_NOT_FOUND)')]
+    #[ProblemResponse(Response::HTTP_CONFLICT, 'Not all ingredients are in stock (RECIPE_NOT_COOKABLE)')]
     public function cook(Uuid $uuid): JsonResponse
     {
-        return $this->json([
-            'data' => $this->recipeService->cook($uuid)
-        ]);
+        return $this->json(DataResponse::body($this->recipeService->cook($uuid)));
     }
 
     #[Route(
@@ -151,18 +122,10 @@ final class RecipeController extends AbstractController
         description: 'Adds missing ingredients (shortfall) to the shopping list with RECIPE source.',
         summary: 'Add missing ingredients to shopping list'
     )]
-    #[OA\Response(response: 200, description: 'Missing ingredients added', content: new OA\JsonContent(properties: [
-        new OA\Property(
-            property: 'data',
-            properties: [new OA\Property(property: 'added', type: 'integer')],
-            type: 'object'
-        )
-    ]))]
-    #[OA\Response(response: 404, description: 'Recipe not found', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(AddMissingResultResponse::class, 'Missing ingredients added')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Recipe not found (RECIPE_NOT_FOUND)')]
     public function addMissing(Uuid $uuid): JsonResponse
     {
-        return $this->json([
-            'data' => $this->recipeService->addMissingToShoppingList($uuid)
-        ]);
+        return $this->json(DataResponse::body($this->recipeService->addMissingToShoppingList($uuid)));
     }
 }

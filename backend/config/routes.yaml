@@ -17,8 +17,8 @@ api_internal_v1:
     prefix: /api/internal/v1
 
 # API documentation: dev only. Prod has no reason to hand out the full
-# route/DTO map to anonymous clients; the frontend regenerates its client
-# from a dev backend (frontend/AGENTS.md).
+# route/DTO map to anonymous clients. The frontend client is generated from
+# the committed backend/openapi.json (`make openapi`), not from these routes.
 when@dev:
     api_doc:
         path: /api/doc
