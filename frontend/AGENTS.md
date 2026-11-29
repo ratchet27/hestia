@@ -56,6 +56,31 @@ Linting strictness: **5/10** (balanced)
 - **No unused files, exports or dependencies.** Enforced by `knip` (`bun run knip`, part of `check`;
   config `knip.json`, which ignores the generated client). Un-export or delete what it reports.
 
+## UI primitives (`src/components/ui/`)
+
+Forms and buttons are built from these, not from hand-written Tailwind strings:
+
+| Need | Use |
+|------|-----|
+| Labelled form field (label, error, hint) | `<Field label error? hint? id?>` wrapping one control |
+| Text/number/date input | `<Input {...register("x")} />` |
+| Dropdown | `<Select>` with `<option>` children |
+| Multi-line text | `<Textarea>` |
+| Any button | `<Button variant? size?>`: `primary` (default), `secondary`, `dark`, `success`, `danger`, `danger-outline`, `link`; sizes `md` (default), `sm`. Defaults to `type="button"`; pass `type="submit"` explicitly |
+| White bordered panel | `<Card className="p-5">` |
+| Cancel/submit(/delete) row of a form | `FormActions` (already uses `Button`) |
+
+- `Field` gives the control its `id`, `aria-invalid` and `aria-describedby`; don't set them by hand
+  and don't render your own error `<p>`. Pass RHF's `errors.x?.message` as `error`.
+- `className` on primitives is for layout only (`flex-1`, `w-full`, grid placement). There is no
+  class-conflict merging, so don't pass colours, borders or padding to restyle them; add a variant.
+- Colours come from the semantic tokens in `src/index.css` (`@theme`): `brand`, `brand-strong`,
+  `surface`, `surface-muted`, `line`, `line-subtle`, `ink`, `ink-soft`, `ink-muted`, `danger*`,
+  `success*` (e.g. `bg-brand`, `text-ink-muted`). Prefer them over raw palette shades in new code.
+- Raw `<input>/<select>/<textarea>/<button>` with hand-written control classes belong only in
+  `src/components/ui/`. Exceptions are elements that are not a form control or button style:
+  checkboxes, row/tab/toggle buttons and card-shaped buttons.
+
 ## API Client Generation (Orval)
 
 `src/api/generated/**` is generated from the committed spec `backend/openapi.json`;

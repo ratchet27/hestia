@@ -1,5 +1,43 @@
 @import 'tailwindcss';
 
+/*
+ * Semantic design tokens. Each one becomes a colour utility family
+ * (`bg-brand`, `text-ink-muted`, `border-line`, `ring-brand`, …) and a CSS
+ * variable on :root (`var(--color-brand)`). New UI uses these names, not raw
+ * palette shades, so a re-skin is an edit here rather than a grep.
+ */
+@theme {
+  /* The one brand shade: fills, focus rings, brand headings. */
+  --color-brand: var(--color-amber-500);
+  /* Hover state of brand fills, and brand-coloured text/links on light backgrounds. */
+  --color-brand-strong: var(--color-amber-600);
+
+  /* Cards, modals, controls. */
+  --color-surface: var(--color-white);
+  /* Hover background of neutral (outline) controls. */
+  --color-surface-muted: var(--color-stone-50);
+
+  /* Control borders (inputs, outline buttons). */
+  --color-line: var(--color-stone-300);
+  /* Card borders and dividers. */
+  --color-line-subtle: var(--color-stone-200);
+
+  /* Text: headings/body, labels, secondary text. */
+  --color-ink: var(--color-stone-800);
+  --color-ink-soft: var(--color-stone-700);
+  --color-ink-muted: var(--color-stone-500);
+
+  /* Destructive actions and validation errors. */
+  --color-danger: var(--color-red-500);
+  --color-danger-strong: var(--color-red-600);
+  --color-danger-subtle: var(--color-red-50);
+  --color-danger-line: var(--color-red-200);
+
+  /* Positive confirmations ("done", "bought"). */
+  --color-success: var(--color-green-500);
+  --color-success-strong: var(--color-green-600);
+}
+
 html {
   font-size: 150%; /* 24px base instead of 16px - scales all rem units */
 }

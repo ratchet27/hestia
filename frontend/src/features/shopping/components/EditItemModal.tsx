@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import type { ShoppingItemResponse } from "@/api/generated/models";
 import { FormActions } from "@/components/FormActions";
 import { Modal } from "@/components/Modal";
+import { Input } from "@/components/ui/controls";
+import { Field } from "@/components/ui/Field";
 
 interface EditItemModalProps {
   item: ShoppingItemResponse;
@@ -36,39 +38,23 @@ export function EditItemModal({
     <Modal title={item.name} onClose={onClose}>
       <form onSubmit={handleSubmit}>
         <div className="space-y-4">
-          <div>
-            <label
-              htmlFor="amount"
-              className="block text-sm font-medium text-stone-700 mb-1"
-            >
-              {t("shopping.edit.amount")}
-            </label>
-            <input
-              id="amount"
+          <Field id="amount" label={t("shopping.edit.amount")}>
+            <Input
               type="number"
               min="1"
               value={amount}
               onChange={(e) => setAmount(Number(e.target.value))}
-              className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
-          </div>
+          </Field>
 
-          <div>
-            <label
-              htmlFor="note"
-              className="block text-sm font-medium text-stone-700 mb-1"
-            >
-              {t("shopping.edit.note")}
-            </label>
-            <input
-              id="note"
+          <Field id="note" label={t("shopping.edit.note")}>
+            <Input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder={t("shopping.edit.notePlaceholder")}
-              className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
-          </div>
+          </Field>
         </div>
 
         <FormActions
