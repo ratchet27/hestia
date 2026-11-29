@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Repository;
 
 use App\Entity\Task;
+use App\Enum\TaskListStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -19,19 +20,20 @@ class TaskRepository extends ServiceEntityRepository
     }
 
     /**
-     * @param string $status 'active'|'completed'|'all'
      * @return Task[]
      */
-    public function findByStatus(string $status): array
+    public function findByStatus(TaskListStatus $status): array
     {
         $qb = $this->createQueryBuilder('t');
 
-        if ($status === 'active') {
-            $qb->where('t.done = false');
-        } elseif ($status === 'completed') {
-            $since = new \DateTimeImmutable('-3 days');
-            $qb->where('t.done = true')->andWhere('t.doneAt >= :since')->setParameter('since', $since);
-        }
+        match ($status) {
+            TaskListStatus::ACTIVE => $qb->where('t.done = false'),
+            TaskListStatus::COMPLETED => $qb
+                ->where('t.done = true')
+                ->andWhere('t.doneAt >= :since')
+                ->setParameter('since', new \DateTimeImmutable('-3 days')),
+            TaskListStatus::ALL => $qb
+        };
 
         // @mago-ignore analysis:mixed-return-statement
         return $qb->orderBy('t.createdAt', 'DESC')->getQuery()->getResult();

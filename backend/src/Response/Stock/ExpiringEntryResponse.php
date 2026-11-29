@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Response\Stock;
 
+use OpenApi\Attributes as OA;
 use App\Entity\StockEntry;
 use App\Response\Location\LocationResponse;
 use Symfony\Component\Uid\Uuid;
@@ -14,6 +15,7 @@ final readonly class ExpiringEntryResponse
         public Uuid $id,
         public ProductBriefResponse $product,
         public LocationResponse $location,
+        #[OA\Property(format: 'date')]
         public string $best_before,
         public int $days_until_expiry
     ) {

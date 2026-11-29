@@ -29,10 +29,10 @@ final class RecipeController extends AbstractController
     ) {
     }
 
-    #[Route('/recipes', name: 'api_internal_v1_recipes_index', methods: ['GET'])]
+    #[Route('/recipes', name: 'api_recipes_list', methods: ['GET'])]
     #[OA\Get(description: 'Returns all recipes ordered by name.', summary: 'List recipes')]
     #[ListResponse(RecipeResponse::class, 'List of recipes')]
-    public function index(): JsonResponse
+    public function list(): JsonResponse
     {
         $items = $this->recipeService->list();
 
@@ -41,7 +41,7 @@ final class RecipeController extends AbstractController
 
     #[Route(
         '/recipes/{uuid}',
-        name: 'api_internal_v1_recipes_show',
+        name: 'api_recipes_show',
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['GET']
     )]
@@ -53,7 +53,7 @@ final class RecipeController extends AbstractController
         return $this->json(DataResponse::body($this->recipeService->getResponse($uuid)));
     }
 
-    #[Route('/recipes', name: 'api_internal_v1_recipes_create', methods: ['POST'])]
+    #[Route('/recipes', name: 'api_recipes_create', methods: ['POST'])]
     #[OA\Post(description: 'Creates a new recipe.', summary: 'Create recipe')]
     #[OA\RequestBody(required: true, content: new Model(type: SaveRecipeRequest::class))]
     #[DataResponse(RecipeResponse::class, 'Recipe created', Response::HTTP_CREATED)]
@@ -65,7 +65,7 @@ final class RecipeController extends AbstractController
 
     #[Route(
         '/recipes/{uuid}',
-        name: 'api_internal_v1_recipes_update',
+        name: 'api_recipes_update',
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['PUT']
     )]
@@ -83,7 +83,7 @@ final class RecipeController extends AbstractController
 
     #[Route(
         '/recipes/{uuid}',
-        name: 'api_internal_v1_recipes_delete',
+        name: 'api_recipes_delete',
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['DELETE']
     )]
@@ -99,7 +99,7 @@ final class RecipeController extends AbstractController
 
     #[Route(
         '/recipes/{uuid}/cook',
-        name: 'api_internal_v1_recipes_cook',
+        name: 'api_recipes_cook',
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['POST']
     )]
@@ -114,7 +114,7 @@ final class RecipeController extends AbstractController
 
     #[Route(
         '/recipes/{uuid}/add-missing-to-shopping-list',
-        name: 'api_internal_v1_recipes_add_missing',
+        name: 'api_recipes_add_missing_to_shopping_list',
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['POST']
     )]

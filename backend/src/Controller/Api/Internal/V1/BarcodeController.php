@@ -39,7 +39,7 @@ final class BarcodeController extends AbstractController
     #[OA\Get(description: 'Returns all barcodes associated with a product.', summary: 'List product barcodes')]
     #[ListResponse(BarcodeResponse::class, 'List of barcodes for a product')]
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Product not found (PRODUCT_NOT_FOUND)')]
-    public function listForProduct(Uuid $uuid): JsonResponse
+    public function list(Uuid $uuid): JsonResponse
     {
         $barcodes = $this->barcodeService->listBarcodes($uuid);
 
@@ -58,7 +58,7 @@ final class BarcodeController extends AbstractController
     #[DataResponse(BarcodeResponse::class, 'Barcode added to product', Response::HTTP_CREATED)]
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Product not found (PRODUCT_NOT_FOUND)')]
     #[ProblemResponse(Response::HTTP_CONFLICT, 'Barcode already exists (BARCODE_ALREADY_EXISTS)')]
-    public function addToProduct(
+    public function create(
         Uuid $uuid,
         #[MapRequestPayload]
         CreateBarcodeRequest $request

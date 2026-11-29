@@ -109,7 +109,7 @@ class LocationControllerTest extends WebTestCase
     {
         $location = LocationFactory::createOne(['name' => 'Балкон']);
 
-        $response = $this->apiPatch('/locations/' . $location->getId(), ['name' => 'Лоджия']);
+        $response = $this->apiPut('/locations/' . $location->getId(), ['name' => 'Лоджия']);
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
 
         static::assertSame('Лоджия', $data['data']['name']);
@@ -118,7 +118,7 @@ class LocationControllerTest extends WebTestCase
 
     public function testRenameMissingLocationIsNotFound(): void
     {
-        $response = $this->apiPatch('/locations/' . Uuid::v7(), ['name' => 'Лоджия']);
+        $response = $this->apiPut('/locations/' . Uuid::v7(), ['name' => 'Лоджия']);
         $data = static::assertErrorResponse($response, Response::HTTP_NOT_FOUND);
         static::assertSame('LOCATION_NOT_FOUND', $data['type']);
     }
@@ -162,7 +162,7 @@ class LocationControllerTest extends WebTestCase
         LocationFactory::createOne(['name' => 'Балкон']);
         $other = LocationFactory::createOne(['name' => 'Гараж']);
 
-        $response = $this->apiPatch('/locations/' . $other->getId(), ['name' => 'Балкон']);
+        $response = $this->apiPut('/locations/' . $other->getId(), ['name' => 'Балкон']);
         $data = static::assertErrorResponse($response, Response::HTTP_CONFLICT);
 
         static::assertSame('LOCATION_NAME_TAKEN', $data['type']);

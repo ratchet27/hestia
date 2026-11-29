@@ -8,6 +8,7 @@ use App\OpenApi\DataResponse;
 use App\OpenApi\ListResponse;
 use App\OpenApi\ProblemResponse;
 use App\Request\CreateProductRequest;
+use App\Request\ProductDeleteQuery;
 use App\Request\ProductListQuery;
 use App\Request\UpdateProductRequest;
 use App\Response\Product\ProductResponse;
@@ -15,7 +16,6 @@ use App\Service\ProductService;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
@@ -132,9 +132,12 @@ final class ProductController extends AbstractController
         Response::HTTP_CONFLICT,
         'Hard delete of a product still used by a recipe or stock (PRODUCT_IN_USE)'
     )]
-    public function delete(Uuid $uuid, Request $request): JsonResponse
-    {
-        if ($request->query->getBoolean('hard', false)) {
+    public function delete(
+        Uuid $uuid,
+        #[MapQueryString]
+        ProductDeleteQuery $query = new ProductDeleteQuery()
+    ): JsonResponse {
+        if ($query->hard) {
             $this->productService->hardDelete($uuid);
 
             return $this->json(null, Response::HTTP_NO_CONTENT);

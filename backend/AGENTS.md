@@ -61,6 +61,30 @@ config/
 - Use `#[Route]` attributes
 - Return JSON responses via `JsonResponse` or serializer
 
+#### Controller conventions
+
+Route names become operationIds and therefore the generated frontend function names
+(`api_products_list` → `getApiProductsList`), so keep one dialect:
+
+- **Route name:** `api_<resource>_<action>`. `<resource>` is the path below `/api/internal/v1`
+  without its `{params}`, `/` and `-` turned into `_` (`/stocks/entries/{uuid}` → `stocks_entries`,
+  `/shopping-list/clear-completed` → `shopping_list_clear_completed`). Append a CRUD action
+  (`list`, `show`, `create`, `update`, `delete`) for CRUD routes; a custom-action path
+  (`/chores/{uuid}/done`, `/stocks/add`) already ends in its verb and gets nothing more.
+- **Action methods:** `list` (collection GET), `show`, `create`, `update`, `delete`; custom actions
+  are named for what they do (`markDone`, `cook`). A controller serving two resources suffixes the
+  second one's methods (`StockController::showEntry`).
+- **PUT vs PATCH:** a full update is `PUT` with the same `Save*Request` as `POST`. `PATCH` only when
+  every field of the body is optional (a genuinely partial update: `UpdateShoppingItemRequest`,
+  `UpdateStockEntryRequest`) or for a bodiless state flip (`PATCH /tasks/{uuid}/done`).
+- **Query strings:** always a `#[MapQueryString]` DTO in `src/Request/*Query.php` with a default
+  value, never `$request->query->get…()`. A closed set of values is a backed enum
+  (`TaskListStatus`), so an unknown value is a 422 and the spec/client get the enum.
+  (One exception remains: `StockController::summary`'s `low_stock`, slated for removal.)
+
+`ApiConventionsTest` checks the route-name scheme against the HTTP method and that no PATCH
+body has a required field.
+
 #### UUID Route Parameters
 
 Use Symfony's `Uuid` type-hint with `Requirement::UUID_V7` for automatic validation:
@@ -188,10 +212,10 @@ available") and flat snake_case `extraData`. Rules:
 Turn entities into response DTOs using exactly one of these, by case:
 
 1. **Flat entity → DTO, no computed fields:** Symfony ObjectMapper `#[Map]` on the
-   DTO (e.g. `CategoryResponse`, `LocationResponse`, `TaskResponse`, `ProductResponse`).
+   DTO (e.g. `CategoryResponse`, `LocationResponse`, `ProductResponse`).
 2. **Entity → DTO with computed/derived fields:** a pure static factory
    `DTO::fromEntity(Entity $e, …scalars): self` on the DTO (e.g.
-   `StockEntryResponse`, `ExpiringEntryResponse`, `ShoppingItemResponse`). Keep the
+   `StockEntryResponse`, `ExpiringEntryResponse`, `ShoppingItemResponse`, `TaskResponse`). Keep the
    factory free of services — if a value needs a collaborator (e.g.
    `days_until_expiry` needs `HouseholdCalendar`), the **service** computes the
    scalar and passes it in. This keeps factories unit-testable with no container.
@@ -205,7 +229,8 @@ not a fourth mechanism.
 
 Date formatting: `DateTimeImmutable` fields serialize as ISO-8601/ATOM via
 `DateTimeImmutableNormalizer`; date-only fields (e.g. `best_before`) are formatted
-`Y-m-d` in the factory/service. Keep that distinction.
+`Y-m-d` in the factory/service (so a DTO with one is never a plain `#[Map]`) and carry
+`#[OA\Property(format: 'date')]`. Keep that distinction.
 
 Opportunistic migration (not yet converted): `RecipeService::toResponse` (it is a
 private method building the DTO plus computed stock fields; case 3 in spirit).

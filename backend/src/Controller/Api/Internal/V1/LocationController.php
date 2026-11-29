@@ -54,9 +54,9 @@ final class LocationController extends AbstractController
         '/locations/{uuid}',
         name: 'api_locations_update',
         requirements: ['uuid' => Requirement::UUID_V7],
-        methods: ['PATCH']
+        methods: ['PUT']
     )]
-    #[OA\Patch(summary: 'Rename location', description: 'Renames a storage location.')]
+    #[OA\Put(summary: 'Rename location', description: 'Renames a storage location.')]
     #[OA\RequestBody(required: true, content: new Model(type: SaveLocationRequest::class))]
     #[DataResponse(LocationListItemResponse::class, 'Location updated')]
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Location not found (LOCATION_NOT_FOUND)')]
