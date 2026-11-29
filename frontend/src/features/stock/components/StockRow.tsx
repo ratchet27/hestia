@@ -37,7 +37,7 @@ export function StockRow({ entry, onConsume }: StockRowProps) {
         </div>
       </td>
       <td className="px-4 py-3.5 text-stone-600">
-        {entryQuantity(entry.product.unit)}
+        {entryQuantity(t, entry.product.unit)}
       </td>
       <td className="px-4 py-3.5">
         {entry.best_before ? (

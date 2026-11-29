@@ -4,9 +4,10 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../api/client";
 import { errorMessage, reportError } from "../../api/errors";
-import type {
-  ProductResponse,
-  SaveProductRequest,
+import {
+  type ProductResponse,
+  ProductUnit,
+  type SaveProductRequest,
 } from "../../api/generated/models";
 import { FormActions } from "../../components/FormActions";
 import { Button } from "../../components/ui/Button";
@@ -23,12 +24,21 @@ interface ProductFormProps {
   isSubmitting: boolean;
 }
 
-/** Stored unit codes (the DB value); labels come from i18n `products.form.units`. */
-const UNIT_CODES = ["шт", "кг", "г", "л", "мл", "уп"] as const;
+// The options are the backend's ProductUnit codes; the label is the long form
+// ("шт (штуки)"), lists show the short one through lib/quantity's formatUnit. A
+// Record so a unit added to the backend enum fails tsc here until it has a label.
+const UNIT_LABEL_KEYS: Record<ProductUnit, string> = {
+  piece: "products.form.units.piece",
+  kg: "products.form.units.kg",
+  g: "products.form.units.g",
+  l: "products.form.units.l",
+  ml: "products.form.units.ml",
+  pack: "products.form.units.pack",
+};
 
 interface FormValues {
   name: string;
-  unit: string;
+  unit: ProductUnit;
   category_id: string;
   default_location_id: string;
   default_expiry_days: string;
@@ -81,7 +91,7 @@ export function ProductForm({
   } = useForm<FormValues>({
     defaultValues: {
       name: product?.name ?? "",
-      unit: product?.unit ?? "шт",
+      unit: product?.unit ?? ProductUnit.piece,
       category_id: product?.category.id ?? categories[0]?.id ?? "",
       default_location_id:
         product?.default_location.id ?? locations[0]?.id ?? "",
@@ -170,9 +180,9 @@ export function ProductForm({
         <Select
           {...register("unit", { required: t("products.form.unitRequired") })}
         >
-          {UNIT_CODES.map((code) => (
+          {Object.values(ProductUnit).map((code) => (
             <option key={code} value={code}>
-              {t(`products.form.units.${code}`)}
+              {t(UNIT_LABEL_KEYS[code])}
             </option>
           ))}
         </Select>

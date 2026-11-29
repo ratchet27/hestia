@@ -197,7 +197,7 @@ export function DashboardPage(): ReactElement {
                         {item.product.name}
                       </p>
                       <p className="text-sm text-stone-500">
-                        {entryQuantity(item.product.unit)} ·{" "}
+                        {entryQuantity(t, item.product.unit)} ·{" "}
                         {item.location.name}
                       </p>
                     </div>
