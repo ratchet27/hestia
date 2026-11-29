@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryMeta,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type { AddStockRequest, ConsumeStockRequest } from "../generated/models";
 import {
   getApiStocksEntriesList,
@@ -11,8 +16,10 @@ import { invalidateAfter } from "./invalidation";
 import { queryKeys, type StockFilters } from "./keys";
 import { unwrap } from "./unwrap";
 
-export function useStockEntries(filters?: StockFilters) {
+/** Pass `{ handlesError: true }` as `meta` when the caller renders this query's error itself. */
+export function useStockEntries(filters?: StockFilters, meta?: QueryMeta) {
   return useQuery({
+    meta,
     queryKey: queryKeys.stocks.entries(filters),
     queryFn: async () => {
       return unwrap(
@@ -30,8 +37,9 @@ export function useStockEntries(filters?: StockFilters) {
  * the backend's default window applies (ExpiringStockQuery::DEFAULT_DAYS, carried by the
  * spec); pass it only for a screen that deliberately wants a different window.
  */
-export function useExpiringStock(days?: number) {
+export function useExpiringStock(days?: number, meta?: QueryMeta) {
   return useQuery({
+    meta,
     queryKey: queryKeys.stocks.expiring(days),
     queryFn: async () => {
       return unwrap(await getApiStocksExpiring({ days }));
@@ -44,8 +52,9 @@ export function useExpiringStock(days?: number) {
  * and `deficit` as the backend computes them (backend StockLevel).
  * Products with no stock at all are included.
  */
-export function useLowStock() {
+export function useLowStock(meta?: QueryMeta) {
   return useQuery({
+    meta,
     queryKey: queryKeys.stocks.lowStock(),
     queryFn: async () => {
       return unwrap(await getApiStocksSummary({ low_stock: true }));

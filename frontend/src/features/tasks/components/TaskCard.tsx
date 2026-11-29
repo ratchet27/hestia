@@ -28,7 +28,7 @@ export function TaskCard({
     : null;
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: card wraps an action button; a real <button> would nest interactive elements
+    // biome-ignore lint/a11y/useSemanticElements: card wraps an action button; a real button element would nest interactive elements
     <div
       role="button"
       tabIndex={0}

@@ -1,6 +1,7 @@
 {
   "common": {
     "loading": "Loading...",
+    "loadFailed": "Could not load this. Check the server connection.",
     "cancel": "Cancel",
     "add": "Add",
     "adding": "Adding...",
@@ -80,6 +81,11 @@
     "tasks": "Tasks",
     "settings": "Settings",
     "tagline": "Home Management"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "There is nothing at this address.",
+    "back": "Back to the dashboard"
   },
   "dashboard": {
     "welcome": "Welcome!",
@@ -179,7 +185,9 @@
     "submit": "Sign in",
     "submitting": "Signing in...",
     "usernameRequired": "Enter your username",
-    "passwordRequired": "Enter your password"
+    "passwordRequired": "Enter your password",
+    "sessionError": "Could not reach the server.",
+    "retry": "Retry"
   },
   "tasks": {
     "title": "Tasks & Chores",

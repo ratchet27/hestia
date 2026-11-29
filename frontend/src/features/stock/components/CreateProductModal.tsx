@@ -1,11 +1,9 @@
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import type { SaveProductRequest } from "../../../api/generated/models";
-import {
-  useCategories,
-  useCreateProduct,
-  useLocations,
-} from "../../../api/queries";
+import { useCategories } from "../../../api/queries/categories";
+import { useLocations } from "../../../api/queries/locations";
+import { useCreateProduct } from "../../../api/queries/products";
 import { Modal } from "../../../components/Modal";
 import { ProductForm } from "../../products/ProductForm";
 

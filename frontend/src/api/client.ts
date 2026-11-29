@@ -1,8 +1,9 @@
+import { paths } from "../paths";
 import type { ApiProblem, ApiProblemErrorsItem } from "./generated/models";
 
 // Empty by default: the API is same-origin. In dev the Vite proxy forwards /api
 // to the backend; in prod Caddy serves the SPA and the API from one host.
-// Set VITE_API_BASE_URL only when the API lives elsewhere.
+// VITE_API_BASE_URL stays empty: with no CORS a different origin cannot work.
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
 
 /**
@@ -98,9 +99,9 @@ export async function apiFetch<T>(
       !url.includes("/auth/me") &&
       !url.includes("/auth/login") &&
       typeof window !== "undefined" &&
-      window.location.pathname !== "/login"
+      window.location.pathname !== paths.login
     ) {
-      window.location.assign("/login");
+      window.location.assign(paths.login);
     }
 
     throw new ApiError(response.status, data as Partial<ApiProblem>);

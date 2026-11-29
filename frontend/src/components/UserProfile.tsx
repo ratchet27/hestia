@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../data/hooks";
+import { useAuth } from "../auth/hooks";
 
 export function UserProfile(): ReactElement | null {
   const { t } = useTranslation();

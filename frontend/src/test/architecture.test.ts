@@ -26,7 +26,6 @@ const ALLOWED_CROSS_FEATURE: ReadonlyArray<{ from: string; to: string }> = [
 // Files that may keep a raw `<button>`. Everything else uses `Button` from
 // src/components/ui. An entry fails the test once its file has no raw button
 // left, so migrating a file also removes its line here.
-const FOLLOW_UP = "migrated in a follow-up";
 const ALLOWED_RAW_BUTTONS: Readonly<Record<string, string>> = {
   "components/LanguageSwitcher.tsx": "segmented toggle (aria-pressed)",
   "components/UserProfile.tsx": "text button on the dark sidebar",
@@ -42,10 +41,9 @@ const ALLOWED_RAW_BUTTONS: Readonly<Record<string, string>> = {
   "features/stock/components/LocationTabs.tsx": "tabs",
   "features/stock/components/StockRow.tsx":
     "square consume tick in a table row",
-  "features/dashboard/DashboardPage.tsx": FOLLOW_UP,
-  "features/tasks/TasksPage.tsx": FOLLOW_UP,
-  "features/tasks/components/ChoreCard.tsx": FOLLOW_UP,
-  "features/tasks/components/TaskCard.tsx": FOLLOW_UP,
+  "features/dashboard/DashboardPage.tsx":
+    "card-shaped stat tile that links to the shopping list",
+  "features/tasks/components/TaskCard.tsx": "round done/undone toggle circle",
 };
 
 // Files that may keep raw `<input>` and the hand-written label/error classes:
