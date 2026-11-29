@@ -8,13 +8,14 @@ type ButtonVariant =
   | "success" // mark done / bought
   | "danger" // confirm a destructive action
   | "danger-outline" // first step of a destructive action
-  | "link"; // inline text action ("show all", "add")
+  | "link" // inline text action ("show all", "add")
+  | "ghost"; // icon-only remove/dismiss (✕); grey, red on hover
 
 type ButtonSize = "md" | "sm";
 
 interface ButtonProps extends ComponentPropsWithRef<"button"> {
   variant?: ButtonVariant;
-  /** Ignored by `link`, which has no box. */
+  /** Ignored by `link` and `ghost`, which have no box. */
   size?: ButtonSize;
 }
 
@@ -27,6 +28,7 @@ const variantClass: Record<ButtonVariant, string> = {
   "danger-outline":
     "text-danger-strong border border-danger-line hover:bg-danger-subtle",
   link: "text-sm text-brand-strong hover:underline",
+  ghost: "text-ink-muted hover:text-danger disabled:hover:text-ink-muted",
 };
 
 const sizeClass: Record<ButtonSize, string> = {
@@ -52,7 +54,9 @@ export function Button({
       type={type}
       className={cn(
         "inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
-        variant !== "link" && cn("rounded-lg", sizeClass[size]),
+        variant !== "link" &&
+          variant !== "ghost" &&
+          cn("rounded-lg", sizeClass[size]),
         variantClass[variant],
         className,
       )}
