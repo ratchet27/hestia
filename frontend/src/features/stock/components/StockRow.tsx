@@ -1,13 +1,13 @@
 import { useTranslation } from "react-i18next";
 import type { StockEntryResponse } from "../../../api/generated/models";
 import { formatShortDate } from "../../../lib/dates";
-import { entryQuantity } from "../../../lib/quantity";
 import {
   getExpiryStatus,
   getRelativeExpiryText,
   statusColors,
   statusRowBg,
-} from "../utils/expiryStatus";
+} from "../../../lib/expiryStatus";
+import { entryQuantity } from "../../../lib/quantity";
 
 interface StockRowProps {
   entry: StockEntryResponse;

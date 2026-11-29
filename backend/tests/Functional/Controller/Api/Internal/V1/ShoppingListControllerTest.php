@@ -536,7 +536,9 @@ class ShoppingListControllerTest extends WebTestCase
         ]);
 
         $doneItem1 = $this->createItem(['product' => $product1, 'done' => true]);
-        $doneItem2 = $this->createItem(['product' => $product1, 'done' => true]);
+        // A product appears on the list at most once (shopping_list_product_unique),
+        // so the second done item is a free-text one.
+        $doneItem2 = $this->createItem(['product' => null, 'customName' => 'Batteries', 'done' => true]);
         $pendingItem = $this->createItem(['product' => $product2, 'done' => false]);
 
         $response = $this->apiPost('/shopping-list/clear-completed', []);

@@ -1,13 +1,13 @@
 import { useTranslation } from "react-i18next";
 import type { ExpiringEntryResponse } from "../../../api/generated/models";
 import { formatShortDate } from "../../../lib/dates";
-import { entryQuantity } from "../../../lib/quantity";
 import {
   getExpiryStatus,
   getRelativeExpiryText,
   statusBorderColors,
   statusColors,
-} from "../utils/expiryStatus";
+} from "../../../lib/expiryStatus";
+import { entryQuantity } from "../../../lib/quantity";
 
 interface AttentionCardProps {
   entry: ExpiringEntryResponse;

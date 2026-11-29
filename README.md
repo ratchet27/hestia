@@ -155,7 +155,7 @@ Telegram notifications are optional — without a `TELEGRAM_DSN` in
 
 ```bash
 cd backend  && make test    # PHPUnit
-cd backend  && make lint    # rector → mago format → mago lint → mago analyze → phpstan
+cd backend  && make lint    # rector → mago format → mago lint → mago analyze → phpstan → deptrac
 cd backend  && make mutate  # Infection (mutation testing, pcov)
 cd frontend && bun run test:run
 cd frontend && bun run check

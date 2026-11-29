@@ -1,12 +1,12 @@
 import type { ChoreResponse, TaskResponse } from "../../api/generated/models";
 import { getDaysUntil } from "../../lib/dates";
 
-export interface GroupedChores {
+interface GroupedChores {
   overdue: ChoreResponse[];
   upcoming: ChoreResponse[];
 }
 
-export interface GroupedTasks {
+interface GroupedTasks {
   overdue: TaskResponse[];
   active: TaskResponse[];
   completed: TaskResponse[];

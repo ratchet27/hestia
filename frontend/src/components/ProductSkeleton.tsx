@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
-export function ProductSkeleton(): ReactElement {
+
+function ProductSkeleton(): ReactElement {
   return (
     <div className="bg-white rounded-xl p-4 shadow-sm border border-stone-200 animate-pulse">
       <div className="flex justify-between items-start mb-3">

@@ -7,11 +7,8 @@ import { useExpiringStock, useStockEntries } from "../../api/queries/stocks";
 import { useTasks } from "../../api/queries/tasks";
 import { Icons } from "../../components/Icons";
 import { formatShortDate, getDaysUntil } from "../../lib/dates";
+import { getExpiryStatus, getRelativeExpiryText } from "../../lib/expiryStatus";
 import { entryQuantity } from "../../lib/quantity";
-import {
-  getExpiryStatus,
-  getRelativeExpiryText,
-} from "../stock/utils/expiryStatus";
 
 export function DashboardPage(): ReactElement {
   const { t } = useTranslation();

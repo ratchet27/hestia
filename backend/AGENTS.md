@@ -226,15 +226,15 @@ Reserve the full `make mutate` for the final gate.
 ## Code Quality
 
 **You MUST run `make lint` before claiming any backend work is complete.** It runs the full
-gate in order — `rector → mago format → mago lint → mago analyze → phpstan` — the same
-five checks CI's Code Quality job runs (CI in check/dry-run mode, `make lint` auto-fixing locally).
+gate in order — `rector → mago format → mago lint → mago analyze → phpstan → deptrac` — the same
+six checks CI's Code Quality job runs (CI in check/dry-run mode, `make lint` auto-fixing locally).
 
 **Do NOT substitute a subset** (e.g. bare `mago format && mago lint`). That skips
 `mago analyze`, so analyzer-only errors (`invalid-return-statement`, `mixed-argument`, …)
-pass locally and then fail CI. `make lint` needs Docker up (rector + phpstan run in the
-container; mago runs on the host, never in Docker).
+pass locally and then fail CI. `make lint` needs Docker up (rector, phpstan and deptrac run in
+the container; mago runs on the host, never in Docker).
 
-Tools configured: Rector, Mago, PHPStan. Run in this order (file-modifying first, then analysis).
+Tools configured: Rector, Mago, PHPStan, Deptrac. Run in this order (file-modifying first, then analysis).
 
 ### Rector (refactoring)
 
@@ -264,6 +264,25 @@ Prefer a real fix (e.g. an explicit `(string)` cast) when one is clean.
 ```bash
 docker compose exec php vendor/bin/phpstan analyse
 ```
+
+### Deptrac (layer rules)
+
+```bash
+docker compose exec php vendor/bin/deptrac analyse
+```
+
+`deptrac.yaml` enforces the layer rules between `App\` namespaces:
+
+- `Controller` must not use `Repository` or a Doctrine entity manager
+  (`EntityManagerInterface`, `ObjectManager`, `ManagerRegistry`); go through a service.
+- `Entity` must not use `Request`, `Response`, `Service`, `Controller` or `Repository`. The one
+  allowed edge is `#[ORM\Entity(repositoryClass: …)]`, listed per entity under
+  `skip_violations`; a new entity adds its own line there.
+- `Repository` must not use `Service`, `Controller`, `Request`, `Response`.
+- `Service` must not use `Controller`.
+- `Request` / `Response` DTOs must not use `Service`, `Repository`, `Controller`.
+
+Other namespaces (`Command`, `Enum`, `Exception`, …) are not layers and are unconstrained.
 
 ### Quick Check (all tools)
 

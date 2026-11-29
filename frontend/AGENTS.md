@@ -19,9 +19,12 @@
 **You MUST run BOTH before claiming any work is complete:**
 
 ```bash
-bun run check:write  # biome check --write src (auto-fixes format + safe lint) && tsc --noEmit
+bun run check:write  # biome check --write src (auto-fixes format + safe lint) && tsc --noEmit && knip
 bun run test:run     # vitest run — all tests must pass
 ```
+
+CI runs the same two (`bun run check` in Frontend Code Quality, `bun run test:run` in Frontend CI),
+so every rule below is a CI gate.
 
 `check:write` is the working gate: it fixes formatting/imports/safe-lint **and** type-checks in
 one pass (the frontend analogue of backend `make lint`, which also auto-fixes). Don't run a
@@ -38,6 +41,20 @@ Linting strictness: **5/10** (balanced)
 - No unused variables or imports
 - No `any` without justification
 - Prefer functional components and hooks
+
+### Enforced rules
+
+- **Generated API functions** (`src/api/generated/<tag>/*`) are imported only in `src/api/queries/**`;
+  types from `src/api/generated/models` are fine everywhere. Enforced by `src/test/architecture.test.ts` (Vitest).
+- **No cross-feature imports**: `src/features/<x>/**` must not import `src/features/<y>/**`. Shared code
+  goes to `src/lib/` or `src/components/`. Enforced by `src/test/architecture.test.ts`; its one listed
+  exception is `CreateProductModal` (stock) → `ProductForm` (products).
+- **`src/components/**` and `src/lib/**` do not import `src/features/**`.** Enforced by `src/test/architecture.test.ts`.
+- **`en.json` and `ru.json` have the same keys** (plural suffixes `_one/_few/_many/_other` ignored).
+  Enforced by `src/i18n/locales.test.ts` (Vitest).
+- **No unused locals or parameters.** Enforced by `tsc` (`noUnusedLocals`, `noUnusedParameters`).
+- **No unused files, exports or dependencies.** Enforced by `knip` (`bun run knip`, part of `check`;
+  config `knip.json`, which ignores the generated client). Un-export or delete what it reports.
 
 ## API Client Generation (Orval)
 
