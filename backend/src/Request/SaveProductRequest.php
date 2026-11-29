@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Request;
 
+use App\Enum\ProductUnit;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -38,8 +39,7 @@ final readonly class SaveProductRequest
         #[Assert\Range(min: 0, max: self::MAX_MIN_STOCK)]
         public int $minStock = 0,
 
-        #[Assert\NotBlank]
-        #[Assert\Length(max: 50)]
+        #[Assert\Choice(callback: [ProductUnit::class, 'values'])]
         public string $unit = 'piece',
 
         public bool $active = true,

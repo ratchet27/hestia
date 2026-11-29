@@ -15,9 +15,11 @@ use App\Tests\Factory\ProductFactory;
 use App\Tests\Factory\UserFactory;
 use App\Tests\Functional\Trait\ApiTestTrait;
 use App\Entity\ShoppingListItem;
+use App\Enum\ProductUnit;
 use App\Enum\ShoppingListSource;
 use App\Tests\Factory\ShoppingListItemFactory;
 use App\Tests\Factory\StockEntryFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Uid\Uuid;
@@ -319,31 +321,83 @@ class ProductControllerTest extends WebTestCase
         static::assertFalse($data['data']['active']);
     }
 
-    /**
-     * Kills mutant #1: Removes setUnit() in createProduct.
-     * Verifies unit is set when creating a product.
-     */
-    public function testCreateProductWithUnitPersistsToDatabase(): void
+    /** @return iterable<string, array{ProductUnit}> */
+    public static function units(): iterable
     {
-        $category = $this->createCategory();
-        $location = $this->createLocation();
+        foreach (ProductUnit::cases() as $unit) {
+            yield $unit->value => [$unit];
+        }
+    }
 
+    /** Every unit code is accepted, stored, and read back unchanged. */
+    #[DataProvider('units')]
+    public function testEveryUnitRoundTrips(ProductUnit $unit): void
+    {
         $response = $this->apiPost('/products', [
-            'name' => 'Unit Test Product',
-            'category_id' => $category->getId(),
-            'default_location_id' => $location->getId(),
-            'unit' => 'liters'
+            'name' => 'Unit ' . $unit->value,
+            'category_id' => $this->createCategory()->getId(),
+            'default_location_id' => $this->createLocation()->getId(),
+            'unit' => $unit->value
+        ]);
+        $data = static::assertJsonResponse($response, Response::HTTP_CREATED);
+        static::assertSame($unit->value, $data['data']['unit']);
+
+        $id = Uuid::fromString($data['data']['id']);
+        $this->assertDatabaseHas(Product::class, ['id' => $id, 'unit' => $unit]);
+
+        $shown = static::assertJsonResponse($this->apiGet('/products/' . $id), Response::HTTP_OK);
+        static::assertSame($unit->value, $shown['data']['unit']);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function unknownUnits(): iterable
+    {
+        yield 'free text' => ['liters'];
+        yield 'old Cyrillic code' => ['шт'];
+        yield 'wrong case' => ['KG'];
+        yield 'empty' => [''];
+    }
+
+    #[DataProvider('unknownUnits')]
+    public function testCreateRejectsAnUnknownUnit(string $unit): void
+    {
+        $response = $this->apiPost('/products', [
+            'name' => 'Odd unit',
+            'category_id' => $this->createCategory()->getId(),
+            'default_location_id' => $this->createLocation()->getId(),
+            'unit' => $unit
+        ]);
+        $data = static::assertErrorResponse($response, Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        static::assertSame(['unit'], array_values(array_unique(array_column($data['errors'], 'property'))));
+        $this->assertDatabaseMissing(Product::class, ['name' => 'Odd unit']);
+    }
+
+    #[DataProvider('unknownUnits')]
+    public function testUpdateRejectsAnUnknownUnitAndKeepsTheProduct(string $unit): void
+    {
+        $product = $this->createProduct(['unit' => ProductUnit::KG]);
+
+        $response = $this->apiPut('/products/' . $product->getId(), $this->buildUpdatePayload($product, [
+            'unit' => $unit
+        ]));
+        $data = static::assertErrorResponse($response, Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        static::assertSame(['unit'], array_values(array_unique(array_column($data['errors'], 'property'))));
+        $this->assertDatabaseHas(Product::class, ['id' => $product->getId(), 'unit' => ProductUnit::KG]);
+    }
+
+    public function testCreateWithoutUnitDefaultsToPiece(): void
+    {
+        $response = $this->apiPost('/products', [
+            'name' => 'No unit',
+            'category_id' => $this->createCategory()->getId(),
+            'default_location_id' => $this->createLocation()->getId()
         ]);
         $data = static::assertJsonResponse($response, Response::HTTP_CREATED);
 
-        // Verify unit in response
-        static::assertSame('liters', $data['data']['unit']);
-
-        // Verify persisted to database
-        $this->assertDatabaseHas(Product::class, [
-            'id' => Uuid::fromString($data['data']['id']),
-            'unit' => 'liters'
-        ]);
+        static::assertSame('piece', $data['data']['unit']);
+        $this->assertDatabaseHas(Product::class, ['name' => 'No unit', 'unit' => ProductUnit::PIECE]);
     }
 
     public function testCreateProductValidationErrorMissingName(): void
@@ -540,7 +594,7 @@ class ProductControllerTest extends WebTestCase
             'default_location_id' => (string) $product->getDefaultLocation()->getId(),
             'default_expiry_days' => $product->getDefaultExpiryDays(),
             'min_stock' => $product->getMinStock(),
-            'unit' => $product->getUnit(),
+            'unit' => $product->getUnit()->value,
             'active' => $product->isActive()
         ], $overrides);
     }
@@ -725,7 +779,7 @@ class ProductControllerTest extends WebTestCase
      */
     public function testUpdateProductPersistsUnitToDatabase(): void
     {
-        $product = $this->createProduct(['unit' => 'piece']);
+        $product = $this->createProduct(['unit' => ProductUnit::PIECE]);
 
         $response = $this->apiPut('/products/' . $product->getId(), $this->buildUpdatePayload($product, [
             'unit' => 'kg'
@@ -738,14 +792,14 @@ class ProductControllerTest extends WebTestCase
         // Verify persisted to database
         $this->assertDatabaseHas(Product::class, [
             'id' => $product->getId(),
-            'unit' => 'kg'
+            'unit' => ProductUnit::KG
         ]);
     }
 
     /** PUT replaces the whole product: an omitted unit is the default, not "unchanged". */
     public function testUpdateWithoutUnitResetsItToTheDefault(): void
     {
-        $product = $this->createProduct(['unit' => 'kg']);
+        $product = $this->createProduct(['unit' => ProductUnit::KG]);
         $payload = $this->buildUpdatePayload($product);
         unset($payload['unit']);
 

@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Response\Product;
 
 use App\Entity\Product;
+use App\Enum\ProductUnit;
 use App\Response\Barcode\BarcodeResponse;
 use App\Response\Category\CategoryResponse;
 use App\Response\Location\LocationResponse;
@@ -22,7 +23,7 @@ final readonly class ProductResponse
     public function __construct(
         public Uuid $id,
         public string $name,
-        public string $unit,
+        public ProductUnit $unit,
         public CategoryResponse $category,
         public LocationResponse $defaultLocation,
         public ?int $defaultExpiryDays,
