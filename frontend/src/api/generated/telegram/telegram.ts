@@ -89,7 +89,7 @@ export const getPostApiTelegramTestUrl = () => {
 }
 
 /**
- * Sends a real test message synchronously to the configured chat.
+ * Sends a real test message synchronously to the configured chat. When Telegram is not configured nothing is sent and the result is `ok: false`, `error: not_configured`.
  * @summary Send Telegram test
  */
 export const postApiTelegramTest = async ( options?: Parameters<typeof apiFetch>[1]): Promise<postApiTelegramTestResponse> => {
