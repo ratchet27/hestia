@@ -61,11 +61,21 @@
                         }
                     },
                     "401": {
-                        "description": "Invalid credentials",
+                        "description": "Invalid credentials (INVALID_CREDENTIALS)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many failed attempts; locked out (TOO_MANY_LOGIN_ATTEMPTS)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -86,11 +96,11 @@
                         "description": "Logged out"
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -126,11 +136,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -217,11 +227,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -296,21 +306,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -386,11 +396,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -429,21 +439,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -494,11 +504,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -552,21 +562,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -663,21 +673,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -747,21 +757,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -812,11 +822,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -860,21 +870,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -951,11 +961,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1020,21 +1030,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1094,21 +1104,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1165,21 +1175,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1230,11 +1240,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1288,21 +1298,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1399,21 +1409,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1483,21 +1493,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1578,11 +1588,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1656,21 +1666,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1737,11 +1747,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1826,21 +1836,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1910,21 +1920,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -1985,11 +1995,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -2032,8 +2042,8 @@
                             }
                         }
                     },
-                    "404": {
-                        "description": "An ingredient product does not exist (PRODUCT_NOT_FOUND)",
+                    "422": {
+                        "description": "Validation failed (VALIDATION_ERROR), or an ingredient product does not exist (INVALID_PRODUCT_REFERENCE)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2043,27 +2053,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Malformed or empty JSON body (BAD_REQUEST)",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2072,8 +2062,18 @@
                             }
                         }
                     },
-                    "422": {
-                        "description": "Validation failed (VALIDATION_ERROR)",
+                    "403": {
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed or empty JSON body (BAD_REQUEST)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2134,11 +2134,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -2193,37 +2193,7 @@
                         }
                     },
                     "404": {
-                        "description": "Recipe or an ingredient product not found (RECIPE_NOT_FOUND, PRODUCT_NOT_FOUND)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Not authenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Malformed or empty JSON body (BAD_REQUEST)",
+                        "description": "Recipe not found (RECIPE_NOT_FOUND)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2233,7 +2203,37 @@
                         }
                     },
                     "422": {
-                        "description": "Validation failed (VALIDATION_ERROR)",
+                        "description": "Validation failed (VALIDATION_ERROR), or an ingredient product does not exist (INVALID_PRODUCT_REFERENCE)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated (UNAUTHENTICATED)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed or empty JSON body (BAD_REQUEST)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2277,21 +2277,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -2358,21 +2358,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -2429,21 +2429,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -2494,11 +2494,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -2541,8 +2541,8 @@
                             }
                         }
                     },
-                    "404": {
-                        "description": "Product not found (PRODUCT_NOT_FOUND)",
+                    "422": {
+                        "description": "Validation failed (VALIDATION_ERROR), or the product does not exist (INVALID_PRODUCT_REFERENCE)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2552,27 +2552,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Malformed or empty JSON body (BAD_REQUEST)",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2581,8 +2561,18 @@
                             }
                         }
                     },
-                    "422": {
-                        "description": "Validation failed (VALIDATION_ERROR)",
+                    "403": {
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed or empty JSON body (BAD_REQUEST)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2643,11 +2633,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -2687,21 +2677,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -2766,21 +2756,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -2836,21 +2826,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -2911,11 +2901,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -2986,11 +2976,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3057,11 +3047,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3101,21 +3091,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3190,21 +3180,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3277,11 +3267,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3336,18 +3326,8 @@
                             }
                         }
                     },
-                    "400": {
-                        "description": "Malformed or empty JSON body (BAD_REQUEST), or the product is archived (PRODUCT_NOT_ACTIVE)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Product not found (PRODUCT_NOT_FOUND)",
+                    "409": {
+                        "description": "The product is archived (PRODUCT_NOT_ACTIVE)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3357,7 +3337,7 @@
                         }
                     },
                     "422": {
-                        "description": "Validation failed (VALIDATION_ERROR), or the location does not exist (INVALID_LOCATION_REFERENCE)",
+                        "description": "Validation failed (VALIDATION_ERROR), or the product or location does not exist (INVALID_PRODUCT_REFERENCE, INVALID_LOCATION_REFERENCE)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3367,21 +3347,31 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed or empty JSON body (BAD_REQUEST)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3426,16 +3416,6 @@
                             }
                         }
                     },
-                    "404": {
-                        "description": "Product not found (PRODUCT_NOT_FOUND)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
                     "409": {
                         "description": "Not enough stock at the location (INSUFFICIENT_STOCK)",
                         "content": {
@@ -3447,7 +3427,7 @@
                         }
                     },
                     "422": {
-                        "description": "Validation failed (VALIDATION_ERROR), or the location does not exist (INVALID_LOCATION_REFERENCE)",
+                        "description": "Validation failed (VALIDATION_ERROR), or the product or location does not exist (INVALID_PRODUCT_REFERENCE, INVALID_LOCATION_REFERENCE)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3457,21 +3437,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3542,11 +3522,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3600,21 +3580,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3691,11 +3671,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3760,21 +3740,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3834,21 +3814,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3905,21 +3885,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3955,11 +3935,11 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3995,21 +3975,21 @@
                         }
                     },
                     "401": {
-                        "description": "Not authenticated",
+                        "description": "Not authenticated (UNAUTHENTICATED)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -4068,17 +4048,6 @@
                 },
                 "type": "object",
                 "additionalProperties": true
-            },
-            "SecurityError": {
-                "required": [
-                    "message"
-                ],
-                "properties": {
-                    "message": {
-                        "type": "string"
-                    }
-                },
-                "type": "object"
             },
             "CreateBarcodeRequest": {
                 "required": [
@@ -4205,21 +4174,11 @@
                         "default": true
                     },
                     "barcodes": {
-                        "nullable": true,
-                        "oneOf": [
-                            {
-                                "type": "array",
-                                "items": {
-                                    "type": "string"
-                                }
-                            },
-                            {
-                                "type": "object",
-                                "additionalProperties": {
-                                    "type": "string"
-                                }
-                            }
-                        ]
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -4263,21 +4222,11 @@
                         "default": true
                     },
                     "barcodes": {
-                        "nullable": true,
-                        "oneOf": [
-                            {
-                                "type": "array",
-                                "items": {
-                                    "type": "string"
-                                }
-                            },
-                            {
-                                "type": "object",
-                                "additionalProperties": {
-                                    "type": "string"
-                                }
-                            }
-                        ]
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -4323,20 +4272,10 @@
                         "maxLength": 255
                     },
                     "ingredients": {
-                        "oneOf": [
-                            {
-                                "type": "array",
-                                "items": {
-                                    "$ref": "#/components/schemas/RecipeIngredientPayload"
-                                }
-                            },
-                            {
-                                "type": "object",
-                                "additionalProperties": {
-                                    "$ref": "#/components/schemas/RecipeIngredientPayload"
-                                }
-                            }
-                        ],
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RecipeIngredientPayload"
+                        },
                         "default": [],
                         "minItems": 1
                     },
@@ -4657,20 +4596,10 @@
                         "nullable": true
                     },
                     "barcodes": {
-                        "oneOf": [
-                            {
-                                "type": "array",
-                                "items": {
-                                    "$ref": "#/components/schemas/BarcodeResponse"
-                                }
-                            },
-                            {
-                                "type": "object",
-                                "additionalProperties": {
-                                    "$ref": "#/components/schemas/BarcodeResponse"
-                                }
-                            }
-                        ],
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BarcodeResponse"
+                        },
                         "default": []
                     }
                 },

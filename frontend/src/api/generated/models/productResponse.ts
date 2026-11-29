@@ -5,9 +5,9 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
+import type { BarcodeResponse } from './barcodeResponse.ts';
 import type { CategoryResponse } from './categoryResponse.ts';
 import type { LocationResponse } from './locationResponse.ts';
-import type { ProductResponseBarcodes } from './productResponseBarcodes.ts';
 
 export interface ProductResponse {
   id: string;
@@ -22,5 +22,5 @@ export interface ProductResponse {
   created_at: string;
   /** @nullable */
   updated_at?: string | null;
-  barcodes?: ProductResponseBarcodes;
+  barcodes?: BarcodeResponse[];
 }

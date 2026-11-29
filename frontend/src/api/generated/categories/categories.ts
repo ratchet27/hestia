@@ -10,8 +10,7 @@ import type {
   GetApiCategoriesList200,
   PostApiCategoriesCreate201,
   PutApiCategoriesUpdate200,
-  SaveCategoryRequest,
-  SecurityError
+  SaveCategoryRequest
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -22,7 +21,7 @@ export type getApiCategoriesListResponse200 = {
 }
 
 export type getApiCategoriesListResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -70,12 +69,12 @@ export type postApiCategoriesCreateResponse400 = {
 }
 
 export type postApiCategoriesCreateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiCategoriesCreateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -133,12 +132,12 @@ export type putApiCategoriesUpdateResponse400 = {
 }
 
 export type putApiCategoriesUpdateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type putApiCategoriesUpdateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -197,12 +196,12 @@ export type deleteApiCategoriesDeleteResponse204 = {
 }
 
 export type deleteApiCategoriesDeleteResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type deleteApiCategoriesDeleteResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 

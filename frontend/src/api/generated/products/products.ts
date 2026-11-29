@@ -14,7 +14,6 @@ import type {
   GetApiProductsShow200,
   PostApiProductsCreate201,
   PutApiProductsUpdate200,
-  SecurityError,
   UpdateProductRequest
 } from '../models';
 
@@ -26,7 +25,7 @@ export type getApiProductsListResponse200 = {
 }
 
 export type getApiProductsListResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -86,12 +85,12 @@ export type postApiProductsCreateResponse400 = {
 }
 
 export type postApiProductsCreateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiProductsCreateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -144,7 +143,7 @@ export type getApiProductsShowResponse200 = {
 }
 
 export type getApiProductsShowResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -197,12 +196,12 @@ export type putApiProductsUpdateResponse400 = {
 }
 
 export type putApiProductsUpdateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type putApiProductsUpdateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -261,12 +260,12 @@ export type deleteApiProductsDeleteResponse204 = {
 }
 
 export type deleteApiProductsDeleteResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type deleteApiProductsDeleteResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 

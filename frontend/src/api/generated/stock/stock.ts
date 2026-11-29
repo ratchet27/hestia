@@ -19,7 +19,6 @@ import type {
   PatchApiStocksEntriesUpdate200,
   PostApiStocksAdd201,
   PostApiStocksConsume200,
-  SecurityError,
   UpdateStockEntryRequest
 } from '../models';
 
@@ -31,7 +30,7 @@ export type getApiStocksSummaryResponse200 = {
 }
 
 export type getApiStocksSummaryResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -81,7 +80,7 @@ export type getApiStocksEntriesListResponse200 = {
 }
 
 export type getApiStocksEntriesListResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -136,7 +135,7 @@ export type getApiStocksEntriesShowResponse200 = {
 }
 
 export type getApiStocksEntriesShowResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -184,12 +183,12 @@ export type deleteApiStocksEntriesDeleteResponse204 = {
 }
 
 export type deleteApiStocksEntriesDeleteResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type deleteApiStocksEntriesDeleteResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -242,12 +241,12 @@ export type patchApiStocksEntriesUpdateResponse400 = {
 }
 
 export type patchApiStocksEntriesUpdateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type patchApiStocksEntriesUpdateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -301,7 +300,7 @@ export type getApiStocksExpiringResponse200 = {
 }
 
 export type getApiStocksExpiringResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -361,18 +360,18 @@ export type postApiStocksAddResponse400 = {
 }
 
 export type postApiStocksAddResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiStocksAddResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
-export type postApiStocksAddResponse404 = {
+export type postApiStocksAddResponse409 = {
   data: ApiProblem
-  status: 404
+  status: 409
 }
 
 export type postApiStocksAddResponse422 = {
@@ -383,7 +382,7 @@ export type postApiStocksAddResponse422 = {
 export type postApiStocksAddResponseSuccess = (postApiStocksAddResponse201) & {
   headers: Headers;
 };
-export type postApiStocksAddResponseError = (postApiStocksAddResponse400 | postApiStocksAddResponse401 | postApiStocksAddResponse403 | postApiStocksAddResponse404 | postApiStocksAddResponse422) & {
+export type postApiStocksAddResponseError = (postApiStocksAddResponse400 | postApiStocksAddResponse401 | postApiStocksAddResponse403 | postApiStocksAddResponse409 | postApiStocksAddResponse422) & {
   headers: Headers;
 };
 
@@ -424,18 +423,13 @@ export type postApiStocksConsumeResponse400 = {
 }
 
 export type postApiStocksConsumeResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiStocksConsumeResponse403 = {
-  data: SecurityError
-  status: 403
-}
-
-export type postApiStocksConsumeResponse404 = {
   data: ApiProblem
-  status: 404
+  status: 403
 }
 
 export type postApiStocksConsumeResponse409 = {
@@ -451,7 +445,7 @@ export type postApiStocksConsumeResponse422 = {
 export type postApiStocksConsumeResponseSuccess = (postApiStocksConsumeResponse200) & {
   headers: Headers;
 };
-export type postApiStocksConsumeResponseError = (postApiStocksConsumeResponse400 | postApiStocksConsumeResponse401 | postApiStocksConsumeResponse403 | postApiStocksConsumeResponse404 | postApiStocksConsumeResponse409 | postApiStocksConsumeResponse422) & {
+export type postApiStocksConsumeResponseError = (postApiStocksConsumeResponse400 | postApiStocksConsumeResponse401 | postApiStocksConsumeResponse403 | postApiStocksConsumeResponse409 | postApiStocksConsumeResponse422) & {
   headers: Headers;
 };
 

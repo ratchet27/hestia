@@ -6,9 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  ApiProblem,
   GetApiTelegramStatus200,
-  PostApiTelegramTest200,
-  SecurityError
+  PostApiTelegramTest200
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -19,7 +19,7 @@ export type getApiTelegramStatusResponse200 = {
 }
 
 export type getApiTelegramStatusResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -62,12 +62,12 @@ export type postApiTelegramTestResponse200 = {
 }
 
 export type postApiTelegramTestResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiTelegramTestResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 

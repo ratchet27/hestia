@@ -10,8 +10,7 @@ import type {
   CreateBarcodeRequest,
   GetApiBarcodesLookup200,
   GetApiProductsBarcodesList200,
-  PostApiProductsBarcodesCreate201,
-  SecurityError
+  PostApiProductsBarcodesCreate201
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -22,7 +21,7 @@ export type getApiProductsBarcodesListResponse200 = {
 }
 
 export type getApiProductsBarcodesListResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -75,12 +74,12 @@ export type postApiProductsBarcodesCreateResponse400 = {
 }
 
 export type postApiProductsBarcodesCreateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiProductsBarcodesCreateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -139,7 +138,7 @@ export type getApiBarcodesLookupResponse200 = {
 }
 
 export type getApiBarcodesLookupResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -187,12 +186,12 @@ export type deleteApiBarcodesDeleteResponse204 = {
 }
 
 export type deleteApiBarcodesDeleteResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type deleteApiBarcodesDeleteResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 

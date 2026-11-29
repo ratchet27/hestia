@@ -13,8 +13,7 @@ import type {
   PatchApiTasksDone200,
   PostApiTasksCreate201,
   PutApiTasksUpdate200,
-  SaveTaskRequest,
-  SecurityError
+  SaveTaskRequest
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -25,7 +24,7 @@ export type getApiTasksListResponse200 = {
 }
 
 export type getApiTasksListResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -85,12 +84,12 @@ export type postApiTasksCreateResponse400 = {
 }
 
 export type postApiTasksCreateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type postApiTasksCreateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -138,7 +137,7 @@ export type getApiTasksShowResponse200 = {
 }
 
 export type getApiTasksShowResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
@@ -191,12 +190,12 @@ export type putApiTasksUpdateResponse400 = {
 }
 
 export type putApiTasksUpdateResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type putApiTasksUpdateResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -250,12 +249,12 @@ export type deleteApiTasksDeleteResponse204 = {
 }
 
 export type deleteApiTasksDeleteResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type deleteApiTasksDeleteResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
@@ -303,12 +302,12 @@ export type patchApiTasksDoneResponse200 = {
 }
 
 export type patchApiTasksDoneResponse401 = {
-  data: SecurityError
+  data: ApiProblem
   status: 401
 }
 
 export type patchApiTasksDoneResponse403 = {
-  data: SecurityError
+  data: ApiProblem
   status: 403
 }
 
