@@ -11,6 +11,14 @@ import {
   useUpdateRecipe,
 } from "../../api/queries/recipes";
 import { Modal } from "../../components/Modal";
+import { Button } from "../../components/ui/Button";
+import {
+  Checkbox,
+  Input,
+  Select,
+  Textarea,
+} from "../../components/ui/controls";
+import { Field } from "../../components/ui/Field";
 import { toIngredientPayloads } from "./ingredients";
 
 interface IngredientRow {
@@ -136,37 +144,27 @@ export function RecipeForm({
       size="lg"
     >
       <form onSubmit={onSubmit} className="space-y-4">
-        <div>
-          <label
-            htmlFor="recipe-name"
-            className="block text-sm font-medium text-stone-600 mb-1"
-          >
-            {t("recipes.name")}
-          </label>
-          <input
-            id="recipe-name"
-            {...register("name", { required: true })}
-            className="w-full border border-stone-300 rounded-lg px-3 py-2"
-          />
-          {formState.errors.name && (
-            <p className="text-red-600 text-sm mt-1">
-              {t("recipes.nameRequired")}
-            </p>
-          )}
-        </div>
+        <Field
+          id="recipe-name"
+          label={t("recipes.name")}
+          error={formState.errors.name ? t("recipes.nameRequired") : undefined}
+        >
+          <Input {...register("name", { required: true })} />
+        </Field>
 
         <div>
-          <span className="block text-sm font-medium text-stone-600 mb-1">
+          <span className="block text-sm font-medium text-ink-soft mb-1">
             {t("recipes.ingredients")}
           </span>
           <div className="space-y-2">
             {fields.map((field, index) => (
               <div key={field.id} className="flex items-center gap-2">
-                <select
+                <Select
+                  size="sm"
                   {...register(`ingredients.${index}.product_id`, {
                     required: true,
                   })}
-                  className="flex-1 border border-stone-300 rounded-lg px-2 py-1"
+                  className="flex-1"
                 >
                   <option value="">—</option>
                   {products.map((p) => (
@@ -174,35 +172,29 @@ export function RecipeForm({
                       {p.name}
                     </option>
                   ))}
-                </select>
-                <input
+                </Select>
+                <Input
+                  size="sm"
                   type="number"
                   min={1}
                   {...register(`ingredients.${index}.required_count`, {
                     valueAsNumber: true,
                     min: 1,
                   })}
-                  className="w-16 border border-stone-300 rounded-lg px-2 py-1"
+                  className="w-16"
                 />
-                <label className="flex items-center gap-1 text-sm text-stone-600">
-                  <input
-                    type="checkbox"
-                    {...register(`ingredients.${index}.consume_on_cook`)}
-                  />
-                  {t("recipes.consumeOnCook")}
-                </label>
-                <button
-                  type="button"
-                  onClick={() => remove(index)}
-                  className="text-red-600 px-2"
-                >
+                <Checkbox
+                  label={t("recipes.consumeOnCook")}
+                  {...register(`ingredients.${index}.consume_on_cook`)}
+                />
+                <Button variant="ghost" onClick={() => remove(index)}>
                   ✕
-                </button>
+                </Button>
               </div>
             ))}
           </div>
-          <button
-            type="button"
+          <Button
+            variant="link"
             onClick={() =>
               append({
                 product_id: "",
@@ -210,71 +202,47 @@ export function RecipeForm({
                 consume_on_cook: true,
               })
             }
-            className="mt-2 text-sm text-stone-700 underline"
+            className="mt-2"
           >
             {t("recipes.addIngredient")}
-          </button>
+          </Button>
           {formState.errors.ingredients?.message && (
-            <p className="text-red-600 text-sm mt-1">
+            <p className="mt-1 text-sm text-danger-strong">
               {formState.errors.ingredients.message}
             </p>
           )}
         </div>
 
-        <div>
-          <label
-            htmlFor="recipe-instructions"
-            className="block text-sm font-medium text-stone-600 mb-1"
-          >
-            {t("recipes.instructions")}
-          </label>
-          <textarea
-            id="recipe-instructions"
-            {...register("instructions")}
-            rows={3}
-            className="w-full border border-stone-300 rounded-lg px-3 py-2"
-          />
-        </div>
+        <Field id="recipe-instructions" label={t("recipes.instructions")}>
+          <Textarea {...register("instructions")} rows={3} />
+        </Field>
 
-        <div>
-          <label
-            htmlFor="recipe-source"
-            className="block text-sm font-medium text-stone-600 mb-1"
-          >
-            {t("recipes.sourceUrl")}
-          </label>
-          <input
-            id="recipe-source"
+        <Field
+          id="recipe-source"
+          label={t("recipes.sourceUrl")}
+          error={formState.errors.source_url?.message}
+        >
+          <Input
             {...register("source_url", {
               validate: (value) =>
                 !value ||
                 /^https?:\/\/.+/.test(value) ||
                 t("recipes.invalidUrl"),
             })}
-            className="w-full border border-stone-300 rounded-lg px-3 py-2"
           />
-          {formState.errors.source_url && (
-            <p className="text-red-600 text-sm mt-1">
-              {formState.errors.source_url.message}
-            </p>
-          )}
-        </div>
+        </Field>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 border border-stone-300 rounded-lg"
-          >
+          <Button variant="secondary" onClick={onClose}>
             {t("common.cancel")}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="dark"
             type="submit"
             disabled={create.isPending || update.isPending}
-            className="px-4 py-2 bg-stone-800 text-white rounded-lg disabled:opacity-50"
           >
             {t("common.save")}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

@@ -9,6 +9,9 @@ import type {
   SaveProductRequest,
 } from "../../api/generated/models";
 import { FormActions } from "../../components/FormActions";
+import { Button } from "../../components/ui/Button";
+import { Checkbox, Input, Select } from "../../components/ui/controls";
+import { Field } from "../../components/ui/Field";
 
 interface ProductFormProps {
   product?: ProductResponse;
@@ -147,112 +150,77 @@ export function ProductForm({
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
-      <div>
-        <label
-          htmlFor="product-name"
-          className="block text-sm font-medium text-stone-700 mb-1"
-        >
-          {t("products.form.name")}
-        </label>
-        <input
-          id="product-name"
+      <Field
+        id="product-name"
+        label={t("products.form.name")}
+        error={errors.name?.message}
+      >
+        <Input
           type="text"
           placeholder={t("products.form.namePlaceholder")}
           {...register("name", { required: t("products.form.nameRequired") })}
-          className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
         />
-        {errors.name && (
-          <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
-        )}
-      </div>
+      </Field>
 
-      <div>
-        <label
-          htmlFor="product-unit"
-          className="block text-sm font-medium text-stone-700 mb-1"
-        >
-          {t("products.form.unit")}
-        </label>
-        <select
-          id="product-unit"
+      <Field
+        id="product-unit"
+        label={t("products.form.unit")}
+        error={errors.unit?.message}
+      >
+        <Select
           {...register("unit", { required: t("products.form.unitRequired") })}
-          className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
         >
           {UNIT_CODES.map((code) => (
             <option key={code} value={code}>
               {t(`products.form.units.${code}`)}
             </option>
           ))}
-        </select>
-        {errors.unit && (
-          <p className="mt-1 text-sm text-red-600">{errors.unit.message}</p>
-        )}
-      </div>
+        </Select>
+      </Field>
 
-      <div>
-        <label
-          htmlFor="product-category"
-          className="block text-sm font-medium text-stone-700 mb-1"
-        >
-          {t("products.form.category")}
-        </label>
-        <select
-          id="product-category"
+      <Field
+        id="product-category"
+        label={t("products.form.category")}
+        error={errors.category_id?.message}
+      >
+        <Select
           {...register("category_id", {
             required: t("products.form.categoryRequired"),
           })}
-          className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
         >
           {categories.map((cat) => (
             <option key={cat.id} value={cat.id}>
               {cat.name}
             </option>
           ))}
-        </select>
-        {errors.category_id && (
-          <p className="mt-1 text-sm text-red-600">
-            {errors.category_id.message}
-          </p>
-        )}
-      </div>
+        </Select>
+      </Field>
 
-      <div>
-        <label
-          htmlFor="product-location"
-          className="block text-sm font-medium text-stone-700 mb-1"
-        >
-          {t("products.form.location")}
-        </label>
-        <select
-          id="product-location"
+      <Field
+        id="product-location"
+        label={t("products.form.location")}
+        error={errors.default_location_id?.message}
+      >
+        <Select
           {...register("default_location_id", {
             required: t("products.form.locationRequired"),
           })}
-          className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
         >
           {locations.map((loc) => (
             <option key={loc.id} value={loc.id}>
               {loc.name}
             </option>
           ))}
-        </select>
-        {errors.default_location_id && (
-          <p className="mt-1 text-sm text-red-600">
-            {errors.default_location_id.message}
-          </p>
-        )}
-      </div>
+        </Select>
+      </Field>
 
       <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label
-            htmlFor="product-expiry"
-            className="block text-sm font-medium text-stone-700 mb-1"
-          >
-            {t("products.form.expiryDays")}
-          </label>
-          <input
-            id="product-expiry"
+        <Field
+          id="product-expiry"
+          label={t("products.form.expiryDays")}
+          error={errors.default_expiry_days?.message}
+        >
+          <Input
             type="number"
             placeholder={t("products.form.optional")}
             {...register("default_expiry_days", {
@@ -262,23 +230,14 @@ export function ProductForm({
                 message: t("products.form.expiryMax", { max: EXPIRY_DAYS_MAX }),
               },
             })}
-            className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
-          {errors.default_expiry_days && (
-            <p className="mt-1 text-sm text-red-600">
-              {errors.default_expiry_days.message}
-            </p>
-          )}
-        </div>
-        <div>
-          <label
-            htmlFor="product-min-stock"
-            className="block text-sm font-medium text-stone-700 mb-1"
-          >
-            {t("products.form.minStock")}
-          </label>
-          <input
-            id="product-min-stock"
+        </Field>
+        <Field
+          id="product-min-stock"
+          label={t("products.form.minStock")}
+          error={errors.min_stock?.message}
+        >
+          <Input
             type="number"
             {...register("min_stock", {
               min: { value: 0, message: t("products.form.minStockNegative") },
@@ -287,27 +246,15 @@ export function ProductForm({
                 message: t("products.form.minStockMax", { max: MIN_STOCK_MAX }),
               },
             })}
-            className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
-          {errors.min_stock && (
-            <p className="mt-1 text-sm text-red-600">
-              {errors.min_stock.message}
-            </p>
-          )}
-        </div>
+        </Field>
       </div>
 
-      <div className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          id="active"
-          {...register("active")}
-          className="w-4 h-4 text-amber-500 border-stone-300 rounded focus:ring-amber-500"
-        />
-        <label htmlFor="active" className="text-sm font-medium text-stone-700">
-          {t("products.form.active")}
-        </label>
-      </div>
+      <Checkbox
+        id="active"
+        label={t("products.form.active")}
+        {...register("active")}
+      />
 
       {/* Barcodes section */}
       <div className="border-t border-stone-200 pt-4">
@@ -325,23 +272,22 @@ export function ProductForm({
             {barcodes.map((code) => (
               <div
                 key={code}
-                className="flex items-center justify-between bg-stone-50 px-3 py-2 rounded-lg"
+                className="flex items-center justify-between bg-surface-muted px-3 py-2 rounded-lg"
               >
                 <span className="font-mono text-sm">{code}</span>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
                   onClick={() =>
                     setBarcodes(barcodes.filter((b) => b !== code))
                   }
-                  className="text-stone-400 hover:text-red-500"
                 >
                   &times;
-                </button>
+                </Button>
               </div>
             ))}
 
             <div className="flex gap-2">
-              <input
+              <Input
                 type="text"
                 value={newBarcode}
                 onChange={(e) => setNewBarcode(e.target.value)}
@@ -352,15 +298,11 @@ export function ProductForm({
                   }
                 }}
                 placeholder={t("barcodes.placeholder")}
-                className="flex-1 px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                className="flex-1"
               />
-              <button
-                type="button"
-                onClick={handleAddBarcode}
-                className="px-4 py-2 bg-stone-100 rounded-lg hover:bg-stone-200 text-sm"
-              >
+              <Button variant="secondary" onClick={handleAddBarcode}>
                 {t("barcodes.add")}
-              </button>
+              </Button>
             </div>
           </div>
         )}

@@ -13,6 +13,7 @@ import {
   useExpiringStock,
   useStockEntries,
 } from "../../api/queries/stocks";
+import { SearchInput } from "../../components/ui/controls";
 import {
   type AddStockFormData,
   AddStockModal,
@@ -142,13 +143,11 @@ export function StockPage(): ReactElement {
           <h2 className="text-stone-800 font-semibold">
             {t("stock.allStock")}
           </h2>
-          <div className="relative">
-            <input
-              type="text"
+          <div className="w-60">
+            <SearchInput
               placeholder={t("stock.searchPlaceholder")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-60 px-3.5 py-2 border border-stone-300 rounded-md text-sm bg-stone-50 shadow-sm focus:outline-none focus:border-amber-500 focus:bg-white"
             />
           </div>
         </div>

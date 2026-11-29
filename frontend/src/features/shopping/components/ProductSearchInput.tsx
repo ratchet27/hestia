@@ -8,6 +8,8 @@ import {
 import { useTranslation } from "react-i18next";
 import type { ProductResponse } from "@/api/generated/models";
 import { useProducts } from "@/api/queries";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/controls";
 
 interface ProductSearchInputProps {
   onAddProduct: (productId: string) => void;
@@ -115,7 +117,7 @@ export function ProductSearchInput({
   return (
     <div className="relative">
       <div className="flex gap-3">
-        <input
+        <Input
           ref={inputRef}
           type="text"
           placeholder={t("shopping.searchPlaceholder")}
@@ -129,16 +131,11 @@ export function ProductSearchInput({
           }}
           onKeyDown={handleKeyDown}
           disabled={isAdding}
-          className="flex-1 px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50"
+          className="flex-1"
         />
-        <button
-          type="button"
-          onClick={handleAddCustom}
-          disabled={!search.trim() || isAdding}
-          className="px-6 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
+        <Button onClick={handleAddCustom} disabled={!search.trim() || isAdding}>
           {t("shopping.add")}
-        </button>
+        </Button>
       </div>
 
       {isOpen && totalOptions > 0 && (

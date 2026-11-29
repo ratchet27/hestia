@@ -52,6 +52,11 @@ Linting strictness: **5/10** (balanced)
 - **`src/components/**` and `src/lib/**` do not import `src/features/**`.** Enforced by `src/test/architecture.test.ts`.
 - **`en.json` and `ru.json` have the same keys** (plural suffixes `_one/_few/_many/_other` ignored).
   Enforced by `src/i18n/locales.test.ts` (Vitest).
+- **Forms and buttons use the UI primitives**: no raw `<select>`, `<textarea>` or `<input>`, no raw
+  `<button>` outside the `ALLOWED_RAW_BUTTONS` list (tabs, toggles, rows, card-shaped buttons), and
+  no hand-written label/error classes (`block text-sm font-medium text-stone-…`, `text-sm text-red-…`)
+  outside `src/components/ui/`. Enforced by `src/test/architecture.test.ts`; an allow-list entry
+  fails once its file has no raw control left.
 - **No unused locals or parameters.** Enforced by `tsc` (`noUnusedLocals`, `noUnusedParameters`).
 - **No unused files, exports or dependencies.** Enforced by `knip` (`bun run knip`, part of `check`;
   config `knip.json`, which ignores the generated client). Un-export or delete what it reports.
@@ -65,8 +70,11 @@ Forms and buttons are built from these, not from hand-written Tailwind strings:
 | Labelled form field (label, error, hint) | `<Field label error? hint? id?>` wrapping one control |
 | Text/number/date input | `<Input {...register("x")} />` |
 | Dropdown | `<Select>` with `<option>` children |
+| Compact control (inline rename, ingredient rows) | `<Input size="sm">` / `<Select size="sm">`; replaces the native `size` attribute |
 | Multi-line text | `<Textarea>` |
-| Any button | `<Button variant? size?>`: `primary` (default), `secondary`, `dark`, `success`, `danger`, `danger-outline`, `link`; sizes `md` (default), `sm`. Defaults to `type="button"`; pass `type="submit"` explicitly |
+| Checkbox with its label beside it | `<Checkbox label {...register("x")} />` (own id; not wrapped in `Field`) |
+| Search box with a magnifier | `<SearchInput>`; `className` goes on the wrapper, so give a fixed width by wrapping it |
+| Any button | `<Button variant? size?>`: `primary` (default), `secondary`, `dark`, `success`, `danger`, `danger-outline`, `link`, `ghost` (boxless grey icon/✕ remove, red on hover); sizes `md` (default), `sm` (ignored by `link`/`ghost`). Defaults to `type="button"`; pass `type="submit"` explicitly |
 | White bordered panel | `<Card className="p-5">` |
 | Cancel/submit(/delete) row of a form | `FormActions` (already uses `Button`) |
 
@@ -78,8 +86,9 @@ Forms and buttons are built from these, not from hand-written Tailwind strings:
   `surface`, `surface-muted`, `line`, `line-subtle`, `ink`, `ink-soft`, `ink-muted`, `danger*`,
   `success*` (e.g. `bg-brand`, `text-ink-muted`). Prefer them over raw palette shades in new code.
 - Raw `<input>/<select>/<textarea>/<button>` with hand-written control classes belong only in
-  `src/components/ui/`. Exceptions are elements that are not a form control or button style:
-  checkboxes, row/tab/toggle buttons and card-shaped buttons.
+  `src/components/ui/`. The one exception is a button that is not a button style (row, tab,
+  toggle, card-shaped, dropdown option), which is listed with a reason in `ALLOWED_RAW_BUTTONS`
+  in `src/test/architecture.test.ts`; the dark login form is the only listed raw-input file.
 
 ## API Client Generation (Orval)
 

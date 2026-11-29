@@ -23,6 +23,37 @@ const ALLOWED_CROSS_FEATURE: ReadonlyArray<{ from: string; to: string }> = [
   },
 ];
 
+// Files that may keep a raw `<button>`. Everything else uses `Button` from
+// src/components/ui. An entry fails the test once its file has no raw button
+// left, so migrating a file also removes its line here.
+const FOLLOW_UP = "migrated in a follow-up";
+const ALLOWED_RAW_BUTTONS: Readonly<Record<string, string>> = {
+  "components/LanguageSwitcher.tsx": "segmented toggle (aria-pressed)",
+  "components/UserProfile.tsx": "text button on the dark sidebar",
+  "features/products/ProductForm.tsx": "section disclosure toggle",
+  "features/products/ProductsPage.tsx": "card-shaped product tiles",
+  "features/settings/ManagedList.tsx": "list row: click the name to rename",
+  "features/shopping/components/ProductSearchInput.tsx": "dropdown option rows",
+  "features/shopping/components/ShoppingListItem.tsx":
+    "round tick box that marks an item bought",
+  "features/stock/components/AttentionCard.tsx":
+    "compact pastel done/throw actions, no matching Button variant",
+  "features/stock/components/AttentionSection.tsx": "show-all/collapse toggle",
+  "features/stock/components/LocationTabs.tsx": "tabs",
+  "features/stock/components/StockRow.tsx":
+    "square consume tick in a table row",
+  "features/dashboard/DashboardPage.tsx": FOLLOW_UP,
+  "features/tasks/TasksPage.tsx": FOLLOW_UP,
+  "features/tasks/components/ChoreCard.tsx": FOLLOW_UP,
+  "features/tasks/components/TaskCard.tsx": FOLLOW_UP,
+};
+
+// Files that may keep raw `<input>` and the hand-written label/error classes:
+// the login form sits on a dark surface, which Field/Input do not style.
+const ALLOWED_RAW_INPUTS: Readonly<Record<string, string>> = {
+  "features/auth/LoginPage.tsx": "dark-surface login form",
+};
+
 interface Import {
   file: string; // src-relative, e.g. "features/stock/StockPage.tsx"
   target: string; // src-relative resolved specifier, no extension added
@@ -107,5 +138,69 @@ describe("import boundaries", () => {
       .map(({ file, target }) => `${file} -> ${target}`);
 
     expect(violations).toEqual([]);
+  });
+});
+
+// UI primitives: forms and buttons are built from src/components/ui, so a
+// restyle is one edit and Field's id/aria wiring cannot be forgotten.
+const uiSources = sourceFiles(SRC)
+  .map((full) => ({
+    file: path.relative(SRC, full).split(path.sep).join("/"),
+    code: readFileSync(full, "utf8"),
+  }))
+  .filter(
+    ({ file }) =>
+      file.endsWith(".tsx") &&
+      !file.endsWith(".test.tsx") &&
+      !file.startsWith("components/ui/"),
+  );
+
+const filesMatching = (
+  pattern: RegExp,
+  skip: (file: string) => boolean = () => false,
+): string[] =>
+  uiSources
+    .filter(({ file, code }) => !skip(file) && pattern.test(code))
+    .map(({ file }) => file);
+
+describe("UI primitives", () => {
+  it("finds the sources to check", () => {
+    expect(uiSources.length).toBeGreaterThan(25);
+  });
+
+  it("uses Select and Textarea instead of raw <select>/<textarea>", () => {
+    expect(filesMatching(/<(select|textarea)\b/)).toEqual([]);
+  });
+
+  it("uses Input, SearchInput or Checkbox instead of raw <input>", () => {
+    expect(filesMatching(/<input\b/, (f) => f in ALLOWED_RAW_INPUTS)).toEqual(
+      [],
+    );
+  });
+
+  it("uses Button instead of raw <button>, except where listed", () => {
+    expect(filesMatching(/<button\b/, (f) => f in ALLOWED_RAW_BUTTONS)).toEqual(
+      [],
+    );
+  });
+
+  it("lists only files that still have a raw <button> or <input>", () => {
+    const withButton = filesMatching(/<button\b/);
+    const withInput = filesMatching(/<input\b/);
+    expect(
+      Object.keys(ALLOWED_RAW_BUTTONS).filter((f) => !withButton.includes(f)),
+    ).toEqual([]);
+    expect(
+      Object.keys(ALLOWED_RAW_INPUTS).filter((f) => !withInput.includes(f)),
+    ).toEqual([]);
+  });
+
+  it("gets label and error text from Field, not hand-written classes", () => {
+    expect(
+      filesMatching(
+        /block text-sm font-medium text-stone-|text-sm text-red-|text-red-\d+ text-sm/,
+        (f) => f in ALLOWED_RAW_INPUTS,
+      ),
+    ).toEqual([]);
   });
 });

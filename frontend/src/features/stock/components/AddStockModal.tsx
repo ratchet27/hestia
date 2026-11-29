@@ -7,6 +7,8 @@ import type {
 } from "../../../api/generated/models";
 import { FormActions } from "../../../components/FormActions";
 import { Modal } from "../../../components/Modal";
+import { Input, Select } from "../../../components/ui/controls";
+import { Field } from "../../../components/ui/Field";
 
 interface AddStockFormData {
   productId: string;
@@ -63,19 +65,15 @@ export function AddStockModal({
   return (
     <Modal title={t("addStock.title")} onClose={onClose}>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-        <div>
-          <label
-            htmlFor="add-product"
-            className="block text-sm font-medium text-stone-700 mb-1"
-          >
-            {t("addStock.product")}
-          </label>
-          <select
-            id="add-product"
+        <Field
+          id="add-product"
+          label={t("addStock.product")}
+          error={errors.productId?.message}
+        >
+          <Select
             {...register("productId", {
               required: t("addStock.productRequired"),
             })}
-            className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           >
             <option value="">{t("addStock.selectProduct")}</option>
             {products.map((p) => (
@@ -83,27 +81,18 @@ export function AddStockModal({
                 {p.name}
               </option>
             ))}
-          </select>
-          {errors.productId && (
-            <p role="alert" className="text-red-500 text-sm mt-1">
-              {errors.productId.message}
-            </p>
-          )}
-        </div>
+          </Select>
+        </Field>
 
-        <div>
-          <label
-            htmlFor="add-location"
-            className="block text-sm font-medium text-stone-700 mb-1"
-          >
-            {t("addStock.location")}
-          </label>
-          <select
-            id="add-location"
+        <Field
+          id="add-location"
+          label={t("addStock.location")}
+          error={errors.locationId?.message}
+        >
+          <Select
             {...register("locationId", {
               required: t("addStock.locationRequired"),
             })}
-            className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           >
             <option value="">{t("addStock.selectLocation")}</option>
             {locations.map((l) => (
@@ -111,24 +100,16 @@ export function AddStockModal({
                 {l.name}
               </option>
             ))}
-          </select>
-          {errors.locationId && (
-            <p className="text-red-500 text-sm mt-1">
-              {errors.locationId.message}
-            </p>
-          )}
-        </div>
+          </Select>
+        </Field>
 
         <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label
-              htmlFor="add-quantity"
-              className="block text-sm font-medium text-stone-700 mb-1"
-            >
-              {t("addStock.quantity")}
-            </label>
-            <input
-              id="add-quantity"
+          <Field
+            id="add-quantity"
+            label={t("addStock.quantity")}
+            error={errors.quantity?.message}
+          >
+            <Input
               type="number"
               min="1"
               max={ADD_STOCK_QUANTITY_MAX}
@@ -141,28 +122,11 @@ export function AddStockModal({
                 },
                 valueAsNumber: true,
               })}
-              className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
-            {errors.quantity && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.quantity.message}
-              </p>
-            )}
-          </div>
-          <div>
-            <label
-              htmlFor="add-expiry"
-              className="block text-sm font-medium text-stone-700 mb-1"
-            >
-              {t("addStock.bestBefore")}
-            </label>
-            <input
-              id="add-expiry"
-              type="date"
-              {...register("bestBefore")}
-              className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-            />
-          </div>
+          </Field>
+          <Field id="add-expiry" label={t("addStock.bestBefore")}>
+            <Input type="date" {...register("bestBefore")} />
+          </Field>
         </div>
 
         <FormActions

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Icons } from "../../../components/Icons";
+import { Button } from "../../../components/ui/Button";
 
 interface StockPageHeaderProps {
   expiredCount: number;
@@ -29,28 +30,20 @@ export function StockPageHeader({
   return (
     <header className="flex justify-between items-start mb-8">
       <div>
-        <h1 className="text-[28px] font-semibold text-stone-800 mb-1">
+        <h1 className="text-[28px] font-semibold text-ink mb-1">
           {t("stock.title")}
         </h1>
-        <p className="text-lg text-stone-500">{getSubtitle()}</p>
+        <p className="text-lg text-ink-muted">{getSubtitle()}</p>
       </div>
       <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={onScanClick}
-          className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors text-sm font-medium"
-        >
+        <Button onClick={onScanClick}>
           <Icons.Scan />
           {t("stock.scan")}
-        </button>
-        <button
-          type="button"
-          onClick={onAddClick}
-          className="flex items-center gap-2 px-5 py-2.5 bg-stone-800 text-white rounded-lg hover:bg-stone-700 transition-colors text-sm font-medium"
-        >
+        </Button>
+        <Button variant="dark" onClick={onAddClick}>
           <Icons.Plus />
           {t("common.add")}
-        </button>
+        </Button>
       </div>
     </header>
   );

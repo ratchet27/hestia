@@ -6,6 +6,9 @@ import {
   useRecipes,
 } from "../../api/queries/recipes";
 import { Icons } from "../../components/Icons";
+import { PageHeader } from "../../components/PageHeader";
+import { Button } from "../../components/ui/Button";
+import { Card } from "../../components/ui/Card";
 import { RecipeForm } from "./RecipeForm";
 
 export function RecipesPage(): ReactElement {
@@ -18,22 +21,16 @@ export function RecipesPage(): ReactElement {
 
   return (
     <div className="p-8">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-3xl font-bold text-stone-800">
-            {t("recipes.title")}
-          </h2>
-          <p className="text-stone-500 mt-1">{t("recipes.subtitle")}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setCreating(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-stone-800 text-white rounded-lg hover:bg-stone-700 transition-colors"
-        >
-          <Icons.Plus />
-          {t("recipes.newRecipe")}
-        </button>
-      </div>
+      <PageHeader
+        title={t("recipes.title")}
+        subtitle={t("recipes.subtitle")}
+        actions={
+          <Button variant="dark" onClick={() => setCreating(true)}>
+            <Icons.Plus />
+            {t("recipes.newRecipe")}
+          </Button>
+        }
+      />
 
       {isLoading && <p className="text-stone-500">{t("common.loading")}</p>}
 
@@ -44,10 +41,7 @@ export function RecipesPage(): ReactElement {
           ).length;
 
           return (
-            <div
-              key={recipe.id}
-              className="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden"
-            >
+            <Card key={recipe.id} className="overflow-hidden">
               <div className="p-4 border-b border-stone-100 flex justify-between items-center">
                 <h3 className="font-semibold text-stone-800 text-lg">
                   {recipe.name}
@@ -91,38 +85,35 @@ export function RecipesPage(): ReactElement {
                 </div>
               </div>
               <div className="p-4 bg-stone-50 border-t border-stone-100 flex gap-2">
-                <button
-                  type="button"
+                <Button
                   disabled={
                     !recipe.cookable ||
                     (cook.isPending && cook.variables === recipe.id)
                   }
                   onClick={() => cook.mutate(recipe.id)}
-                  className="flex-1 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1"
                 >
                   {t("recipes.cook")}
-                </button>
+                </Button>
                 {!recipe.cookable && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
                     disabled={
                       addMissing.isPending && addMissing.variables === recipe.id
                     }
                     onClick={() => addMissing.mutate(recipe.id)}
-                    className="px-4 py-2 border border-stone-300 rounded-lg hover:bg-white transition-colors"
                   >
                     {t("recipes.addToShoppingList")}
-                  </button>
+                  </Button>
                 )}
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
                   onClick={() => setEditingId(recipe.id)}
-                  className="px-4 py-2 border border-stone-300 rounded-lg hover:bg-white transition-colors"
                 >
                   {t("common.edit")}
-                </button>
+                </Button>
               </div>
-            </div>
+            </Card>
           );
         })}
       </div>

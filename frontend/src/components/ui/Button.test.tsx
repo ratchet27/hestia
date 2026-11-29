@@ -58,4 +58,15 @@ describe("Button", () => {
       "flex-1",
     );
   });
+
+  it("renders ghost without a box so it suits an icon-only remove button", () => {
+    render(
+      <Button variant="ghost" size="sm" aria-label="Remove">
+        &times;
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Remove" });
+    expect(button).toHaveClass("text-ink-muted", "hover:text-danger");
+    expect(button).not.toHaveClass("px-3", "rounded-lg");
+  });
 });
