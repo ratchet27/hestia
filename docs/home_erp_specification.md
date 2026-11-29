@@ -256,7 +256,10 @@ Features:
   the shopping list. Blocks with the missing-product list if any ingredient is
   short.
 - **add missing to shopping list** — adds each ingredient's shortfall as a
-  shopping-list item with `source = recipe` (skips products already listed)
+  shopping-list item with `source = recipe`. A product already on the list keeps
+  its single item: the amount is raised to the shortfall if it was smaller, and
+  an auto-added item that had to grow becomes `source = recipe`, so it is no
+  longer adjusted or removed automatically (see decisions log §3.10)
 
 Backend-integrated end to end, with a dedicated Recipes page in the SPA.
 
