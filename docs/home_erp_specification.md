@@ -143,7 +143,11 @@ The API is:
 - default location (required)
 - default expiry days (optional)
 - min stock (default 0)
-- unit (default `piece`)
+- unit: one of a fixed set owned by the backend (`App\Enum\ProductUnit`): `piece`
+  (default), `kg`, `g`, `l`, `ml`, `pack`. The API stores and sends the code; the
+  SPA translates it (short form "шт"/"pcs" in lists, a long label in the form). An
+  unknown code is a 422. Since every stock entry is one unit, the unit only labels
+  the count; nothing converts between units.
 - active flag
 
 ### Barcodes
