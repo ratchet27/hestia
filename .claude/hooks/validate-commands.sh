@@ -34,7 +34,7 @@ fi
 # =============================================================================
 if [[ "$command" =~ "docker".*"mago" ]] || [[ "$command" =~ "docker compose exec".*"mago" ]]; then
 	echo "BLOCKED: mago runs locally, not inside Docker." >&2
-	echo "Use: cd backend && mago format && mago lint" >&2
+	echo "Use: cd backend && make lint" >&2
 	exit 2
 fi
 

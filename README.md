@@ -50,7 +50,7 @@ The reasoning is written down as it happened:
   refused with the missing items named when there is not enough
 
 **Tasks & chores**
-- One-off tasks and cron-based recurring chores, with overdue/active/completed views
+- One-off tasks and recurring chores (fixed interval, weekly or monthly), with overdue/active/completed views
 
 **Notifications**
 - Daily expiry summary to Telegram, scheduled in the household's timezone
@@ -137,7 +137,7 @@ The Vite dev server proxies `/api` to the backend so the browser sees a single
 origin and the session cookie stays first-party. API docs are at
 `https://localhost/api/doc` (dev only; the route is not registered in prod).
 
-In production there is no separate frontend server: the Docker image build runs
+In the production image there is no separate frontend server: the Docker image build runs
 `bun run build` and bakes the SPA into `/app/public`, and Caddy serves it with an
 SPA fallback next to the API. See [docs/deployment.md](docs/deployment.md).
 
@@ -163,8 +163,8 @@ cd frontend && bun run check
 
 | | |
 | --- | --- |
-| Backend tests | 325 test methods — unit and functional |
-| Frontend tests | 162 tests across 27 files, API mocked with MSW |
+| Backend tests | 348 test methods — unit and functional |
+| Frontend tests | 181 tests across 31 files, API mocked with MSW |
 | Static analysis | PHPStan level 6 over `src/`, `bin/` and `tests/` |
 | Mutation score | Infection with a floor of 90% MSI on services and rich entities |
 
@@ -211,7 +211,7 @@ variables, and what is deliberately not automated yet.
 
 ## Status
 
-Running in production for one household and actively used. Known gaps are
+Built to be self-hosted for one household; not deployed in production anywhere yet. Known gaps are
 tracked as [open issues](https://github.com/ratchet27/hestia/issues) — the
 honest list includes a missing responsive layout and a shopping list that
 deletes items without an undo.
