@@ -5,10 +5,8 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
+import type { TaskListStatus } from './taskListStatus.ts';
 
 export type GetApiTasksListParams = {
-/**
- * Filter by status: active, completed, all
- */
-status?: string;
+status?: TaskListStatus;
 };

@@ -8,6 +8,7 @@
 import type {
   ApiProblem,
   CreateProductRequest,
+  DeleteApiProductsDeleteParams,
   GetApiProductsList200,
   GetApiProductsListParams,
   GetApiProductsShow200,
@@ -279,30 +280,44 @@ export type deleteApiProductsDeleteResponse409 = {
   status: 409
 }
 
+export type deleteApiProductsDeleteResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type deleteApiProductsDeleteResponseSuccess = (deleteApiProductsDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiProductsDeleteResponseError = (deleteApiProductsDeleteResponse401 | deleteApiProductsDeleteResponse403 | deleteApiProductsDeleteResponse404 | deleteApiProductsDeleteResponse409) & {
+export type deleteApiProductsDeleteResponseError = (deleteApiProductsDeleteResponse401 | deleteApiProductsDeleteResponse403 | deleteApiProductsDeleteResponse404 | deleteApiProductsDeleteResponse409 | deleteApiProductsDeleteResponse422) & {
   headers: Headers;
 };
 
 export type deleteApiProductsDeleteResponse = (deleteApiProductsDeleteResponseSuccess | deleteApiProductsDeleteResponseError)
 
-export const getDeleteApiProductsDeleteUrl = (uuid: string,) => {
+export const getDeleteApiProductsDeleteUrl = (uuid: string,
+    params?: DeleteApiProductsDeleteParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/internal/v1/products/${uuid}`
+  return stringifiedParams.length > 0 ? `/api/internal/v1/products/${uuid}?${stringifiedParams}` : `/api/internal/v1/products/${uuid}`
 }
 
 /**
  * Soft-deletes a product. Use ?hard=true for permanent deletion.
  * @summary Delete product
  */
-export const deleteApiProductsDelete = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteApiProductsDeleteResponse> => {
+export const deleteApiProductsDelete = async (uuid: string,
+    params?: DeleteApiProductsDeleteParams, options?: Parameters<typeof apiFetch>[1]): Promise<deleteApiProductsDeleteResponse> => {
 
-  return apiFetch<deleteApiProductsDeleteResponse>(getDeleteApiProductsDeleteUrl(uuid),
+  return apiFetch<deleteApiProductsDeleteResponse>(getDeleteApiProductsDeleteUrl(uuid,params),
   {
     ...options,
     method: 'DELETE'

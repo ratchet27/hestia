@@ -8,37 +8,37 @@
 import type {
   AddShoppingItemRequest,
   ApiProblem,
-  GetApiInternalV1ShoppingListIndex200,
-  GetApiInternalV1ShoppingListShow200,
-  PatchApiInternalV1ShoppingListUpdate200,
-  PostApiInternalV1ShoppingListClear200,
-  PostApiInternalV1ShoppingListCreate201,
+  GetApiShoppingListList200,
+  GetApiShoppingListShow200,
+  PatchApiShoppingListUpdate200,
+  PostApiShoppingListClearCompleted200,
+  PostApiShoppingListCreate201,
   SecurityError,
   UpdateShoppingItemRequest
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
 
-export type getApiInternalV1ShoppingListIndexResponse200 = {
-  data: GetApiInternalV1ShoppingListIndex200
+export type getApiShoppingListListResponse200 = {
+  data: GetApiShoppingListList200
   status: 200
 }
 
-export type getApiInternalV1ShoppingListIndexResponse401 = {
+export type getApiShoppingListListResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type getApiInternalV1ShoppingListIndexResponseSuccess = (getApiInternalV1ShoppingListIndexResponse200) & {
+export type getApiShoppingListListResponseSuccess = (getApiShoppingListListResponse200) & {
   headers: Headers;
 };
-export type getApiInternalV1ShoppingListIndexResponseError = (getApiInternalV1ShoppingListIndexResponse401) & {
+export type getApiShoppingListListResponseError = (getApiShoppingListListResponse401) & {
   headers: Headers;
 };
 
-export type getApiInternalV1ShoppingListIndexResponse = (getApiInternalV1ShoppingListIndexResponseSuccess | getApiInternalV1ShoppingListIndexResponseError)
+export type getApiShoppingListListResponse = (getApiShoppingListListResponseSuccess | getApiShoppingListListResponseError)
 
-export const getGetApiInternalV1ShoppingListIndexUrl = () => {
+export const getGetApiShoppingListListUrl = () => {
 
 
 
@@ -50,9 +50,9 @@ export const getGetApiInternalV1ShoppingListIndexUrl = () => {
  * Returns all shopping list items, ordered by done status then creation date.
  * @summary Get shopping list
  */
-export const getApiInternalV1ShoppingListIndex = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getApiInternalV1ShoppingListIndexResponse> => {
+export const getApiShoppingListList = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getApiShoppingListListResponse> => {
 
-  return apiFetch<getApiInternalV1ShoppingListIndexResponse>(getGetApiInternalV1ShoppingListIndexUrl(),
+  return apiFetch<getApiShoppingListListResponse>(getGetApiShoppingListListUrl(),
   {
     ...options,
     method: 'GET'
@@ -62,46 +62,46 @@ export const getApiInternalV1ShoppingListIndex = async ( options?: Parameters<ty
 );}
 
 
-export type postApiInternalV1ShoppingListCreateResponse201 = {
-  data: PostApiInternalV1ShoppingListCreate201
+export type postApiShoppingListCreateResponse201 = {
+  data: PostApiShoppingListCreate201
   status: 201
 }
 
-export type postApiInternalV1ShoppingListCreateResponse400 = {
+export type postApiShoppingListCreateResponse400 = {
   data: ApiProblem
   status: 400
 }
 
-export type postApiInternalV1ShoppingListCreateResponse401 = {
+export type postApiShoppingListCreateResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type postApiInternalV1ShoppingListCreateResponse403 = {
+export type postApiShoppingListCreateResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type postApiInternalV1ShoppingListCreateResponse404 = {
+export type postApiShoppingListCreateResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type postApiInternalV1ShoppingListCreateResponse422 = {
+export type postApiShoppingListCreateResponse422 = {
   data: ApiProblem
   status: 422
 }
 
-export type postApiInternalV1ShoppingListCreateResponseSuccess = (postApiInternalV1ShoppingListCreateResponse201) & {
+export type postApiShoppingListCreateResponseSuccess = (postApiShoppingListCreateResponse201) & {
   headers: Headers;
 };
-export type postApiInternalV1ShoppingListCreateResponseError = (postApiInternalV1ShoppingListCreateResponse400 | postApiInternalV1ShoppingListCreateResponse401 | postApiInternalV1ShoppingListCreateResponse403 | postApiInternalV1ShoppingListCreateResponse404 | postApiInternalV1ShoppingListCreateResponse422) & {
+export type postApiShoppingListCreateResponseError = (postApiShoppingListCreateResponse400 | postApiShoppingListCreateResponse401 | postApiShoppingListCreateResponse403 | postApiShoppingListCreateResponse404 | postApiShoppingListCreateResponse422) & {
   headers: Headers;
 };
 
-export type postApiInternalV1ShoppingListCreateResponse = (postApiInternalV1ShoppingListCreateResponseSuccess | postApiInternalV1ShoppingListCreateResponseError)
+export type postApiShoppingListCreateResponse = (postApiShoppingListCreateResponseSuccess | postApiShoppingListCreateResponseError)
 
-export const getPostApiInternalV1ShoppingListCreateUrl = () => {
+export const getPostApiShoppingListCreateUrl = () => {
 
 
 
@@ -113,9 +113,9 @@ export const getPostApiInternalV1ShoppingListCreateUrl = () => {
  * Adds an item to the shopping list. If product already exists, merges with existing item (max amount, converts to manual).
  * @summary Add item to shopping list
  */
-export const postApiInternalV1ShoppingListCreate = async (addShoppingItemRequest: AddShoppingItemRequest, options?: Parameters<typeof apiFetch>[1]): Promise<postApiInternalV1ShoppingListCreateResponse> => {
+export const postApiShoppingListCreate = async (addShoppingItemRequest: AddShoppingItemRequest, options?: Parameters<typeof apiFetch>[1]): Promise<postApiShoppingListCreateResponse> => {
 
-  return apiFetch<postApiInternalV1ShoppingListCreateResponse>(getPostApiInternalV1ShoppingListCreateUrl(),
+  return apiFetch<postApiShoppingListCreateResponse>(getPostApiShoppingListCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -125,31 +125,31 @@ export const postApiInternalV1ShoppingListCreate = async (addShoppingItemRequest
 );}
 
 
-export type getApiInternalV1ShoppingListShowResponse200 = {
-  data: GetApiInternalV1ShoppingListShow200
+export type getApiShoppingListShowResponse200 = {
+  data: GetApiShoppingListShow200
   status: 200
 }
 
-export type getApiInternalV1ShoppingListShowResponse401 = {
+export type getApiShoppingListShowResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type getApiInternalV1ShoppingListShowResponse404 = {
+export type getApiShoppingListShowResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type getApiInternalV1ShoppingListShowResponseSuccess = (getApiInternalV1ShoppingListShowResponse200) & {
+export type getApiShoppingListShowResponseSuccess = (getApiShoppingListShowResponse200) & {
   headers: Headers;
 };
-export type getApiInternalV1ShoppingListShowResponseError = (getApiInternalV1ShoppingListShowResponse401 | getApiInternalV1ShoppingListShowResponse404) & {
+export type getApiShoppingListShowResponseError = (getApiShoppingListShowResponse401 | getApiShoppingListShowResponse404) & {
   headers: Headers;
 };
 
-export type getApiInternalV1ShoppingListShowResponse = (getApiInternalV1ShoppingListShowResponseSuccess | getApiInternalV1ShoppingListShowResponseError)
+export type getApiShoppingListShowResponse = (getApiShoppingListShowResponseSuccess | getApiShoppingListShowResponseError)
 
-export const getGetApiInternalV1ShoppingListShowUrl = (uuid: string,) => {
+export const getGetApiShoppingListShowUrl = (uuid: string,) => {
 
 
 
@@ -161,9 +161,9 @@ export const getGetApiInternalV1ShoppingListShowUrl = (uuid: string,) => {
  * Returns a single shopping list item.
  * @summary Get shopping list item
  */
-export const getApiInternalV1ShoppingListShow = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<getApiInternalV1ShoppingListShowResponse> => {
+export const getApiShoppingListShow = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<getApiShoppingListShowResponse> => {
 
-  return apiFetch<getApiInternalV1ShoppingListShowResponse>(getGetApiInternalV1ShoppingListShowUrl(uuid),
+  return apiFetch<getApiShoppingListShowResponse>(getGetApiShoppingListShowUrl(uuid),
   {
     ...options,
     method: 'GET'
@@ -173,36 +173,36 @@ export const getApiInternalV1ShoppingListShow = async (uuid: string, options?: P
 );}
 
 
-export type deleteApiInternalV1ShoppingListDeleteResponse204 = {
+export type deleteApiShoppingListDeleteResponse204 = {
   data: void
   status: 204
 }
 
-export type deleteApiInternalV1ShoppingListDeleteResponse401 = {
+export type deleteApiShoppingListDeleteResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type deleteApiInternalV1ShoppingListDeleteResponse403 = {
+export type deleteApiShoppingListDeleteResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type deleteApiInternalV1ShoppingListDeleteResponse404 = {
+export type deleteApiShoppingListDeleteResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type deleteApiInternalV1ShoppingListDeleteResponseSuccess = (deleteApiInternalV1ShoppingListDeleteResponse204) & {
+export type deleteApiShoppingListDeleteResponseSuccess = (deleteApiShoppingListDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiInternalV1ShoppingListDeleteResponseError = (deleteApiInternalV1ShoppingListDeleteResponse401 | deleteApiInternalV1ShoppingListDeleteResponse403 | deleteApiInternalV1ShoppingListDeleteResponse404) & {
+export type deleteApiShoppingListDeleteResponseError = (deleteApiShoppingListDeleteResponse401 | deleteApiShoppingListDeleteResponse403 | deleteApiShoppingListDeleteResponse404) & {
   headers: Headers;
 };
 
-export type deleteApiInternalV1ShoppingListDeleteResponse = (deleteApiInternalV1ShoppingListDeleteResponseSuccess | deleteApiInternalV1ShoppingListDeleteResponseError)
+export type deleteApiShoppingListDeleteResponse = (deleteApiShoppingListDeleteResponseSuccess | deleteApiShoppingListDeleteResponseError)
 
-export const getDeleteApiInternalV1ShoppingListDeleteUrl = (uuid: string,) => {
+export const getDeleteApiShoppingListDeleteUrl = (uuid: string,) => {
 
 
 
@@ -214,9 +214,9 @@ export const getDeleteApiInternalV1ShoppingListDeleteUrl = (uuid: string,) => {
  * Removes an item from the shopping list.
  * @summary Delete shopping list item
  */
-export const deleteApiInternalV1ShoppingListDelete = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteApiInternalV1ShoppingListDeleteResponse> => {
+export const deleteApiShoppingListDelete = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteApiShoppingListDeleteResponse> => {
 
-  return apiFetch<deleteApiInternalV1ShoppingListDeleteResponse>(getDeleteApiInternalV1ShoppingListDeleteUrl(uuid),
+  return apiFetch<deleteApiShoppingListDeleteResponse>(getDeleteApiShoppingListDeleteUrl(uuid),
   {
     ...options,
     method: 'DELETE'
@@ -226,46 +226,46 @@ export const deleteApiInternalV1ShoppingListDelete = async (uuid: string, option
 );}
 
 
-export type patchApiInternalV1ShoppingListUpdateResponse200 = {
-  data: PatchApiInternalV1ShoppingListUpdate200
+export type patchApiShoppingListUpdateResponse200 = {
+  data: PatchApiShoppingListUpdate200
   status: 200
 }
 
-export type patchApiInternalV1ShoppingListUpdateResponse400 = {
+export type patchApiShoppingListUpdateResponse400 = {
   data: ApiProblem
   status: 400
 }
 
-export type patchApiInternalV1ShoppingListUpdateResponse401 = {
+export type patchApiShoppingListUpdateResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type patchApiInternalV1ShoppingListUpdateResponse403 = {
+export type patchApiShoppingListUpdateResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type patchApiInternalV1ShoppingListUpdateResponse404 = {
+export type patchApiShoppingListUpdateResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type patchApiInternalV1ShoppingListUpdateResponse422 = {
+export type patchApiShoppingListUpdateResponse422 = {
   data: ApiProblem
   status: 422
 }
 
-export type patchApiInternalV1ShoppingListUpdateResponseSuccess = (patchApiInternalV1ShoppingListUpdateResponse200) & {
+export type patchApiShoppingListUpdateResponseSuccess = (patchApiShoppingListUpdateResponse200) & {
   headers: Headers;
 };
-export type patchApiInternalV1ShoppingListUpdateResponseError = (patchApiInternalV1ShoppingListUpdateResponse400 | patchApiInternalV1ShoppingListUpdateResponse401 | patchApiInternalV1ShoppingListUpdateResponse403 | patchApiInternalV1ShoppingListUpdateResponse404 | patchApiInternalV1ShoppingListUpdateResponse422) & {
+export type patchApiShoppingListUpdateResponseError = (patchApiShoppingListUpdateResponse400 | patchApiShoppingListUpdateResponse401 | patchApiShoppingListUpdateResponse403 | patchApiShoppingListUpdateResponse404 | patchApiShoppingListUpdateResponse422) & {
   headers: Headers;
 };
 
-export type patchApiInternalV1ShoppingListUpdateResponse = (patchApiInternalV1ShoppingListUpdateResponseSuccess | patchApiInternalV1ShoppingListUpdateResponseError)
+export type patchApiShoppingListUpdateResponse = (patchApiShoppingListUpdateResponseSuccess | patchApiShoppingListUpdateResponseError)
 
-export const getPatchApiInternalV1ShoppingListUpdateUrl = (uuid: string,) => {
+export const getPatchApiShoppingListUpdateUrl = (uuid: string,) => {
 
 
 
@@ -277,10 +277,10 @@ export const getPatchApiInternalV1ShoppingListUpdateUrl = (uuid: string,) => {
  * Updates an item amount, note, or done status.
  * @summary Update shopping list item
  */
-export const patchApiInternalV1ShoppingListUpdate = async (uuid: string,
-    updateShoppingItemRequest: UpdateShoppingItemRequest, options?: Parameters<typeof apiFetch>[1]): Promise<patchApiInternalV1ShoppingListUpdateResponse> => {
+export const patchApiShoppingListUpdate = async (uuid: string,
+    updateShoppingItemRequest: UpdateShoppingItemRequest, options?: Parameters<typeof apiFetch>[1]): Promise<patchApiShoppingListUpdateResponse> => {
 
-  return apiFetch<patchApiInternalV1ShoppingListUpdateResponse>(getPatchApiInternalV1ShoppingListUpdateUrl(uuid),
+  return apiFetch<patchApiShoppingListUpdateResponse>(getPatchApiShoppingListUpdateUrl(uuid),
   {
     ...options,
     method: 'PATCH',
@@ -290,31 +290,31 @@ export const patchApiInternalV1ShoppingListUpdate = async (uuid: string,
 );}
 
 
-export type postApiInternalV1ShoppingListClearResponse200 = {
-  data: PostApiInternalV1ShoppingListClear200
+export type postApiShoppingListClearCompletedResponse200 = {
+  data: PostApiShoppingListClearCompleted200
   status: 200
 }
 
-export type postApiInternalV1ShoppingListClearResponse401 = {
+export type postApiShoppingListClearCompletedResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type postApiInternalV1ShoppingListClearResponse403 = {
+export type postApiShoppingListClearCompletedResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type postApiInternalV1ShoppingListClearResponseSuccess = (postApiInternalV1ShoppingListClearResponse200) & {
+export type postApiShoppingListClearCompletedResponseSuccess = (postApiShoppingListClearCompletedResponse200) & {
   headers: Headers;
 };
-export type postApiInternalV1ShoppingListClearResponseError = (postApiInternalV1ShoppingListClearResponse401 | postApiInternalV1ShoppingListClearResponse403) & {
+export type postApiShoppingListClearCompletedResponseError = (postApiShoppingListClearCompletedResponse401 | postApiShoppingListClearCompletedResponse403) & {
   headers: Headers;
 };
 
-export type postApiInternalV1ShoppingListClearResponse = (postApiInternalV1ShoppingListClearResponseSuccess | postApiInternalV1ShoppingListClearResponseError)
+export type postApiShoppingListClearCompletedResponse = (postApiShoppingListClearCompletedResponseSuccess | postApiShoppingListClearCompletedResponseError)
 
-export const getPostApiInternalV1ShoppingListClearUrl = () => {
+export const getPostApiShoppingListClearCompletedUrl = () => {
 
 
 
@@ -326,9 +326,9 @@ export const getPostApiInternalV1ShoppingListClearUrl = () => {
  * Removes all items marked as done from the shopping list.
  * @summary Clear completed items
  */
-export const postApiInternalV1ShoppingListClear = async ( options?: Parameters<typeof apiFetch>[1]): Promise<postApiInternalV1ShoppingListClearResponse> => {
+export const postApiShoppingListClearCompleted = async ( options?: Parameters<typeof apiFetch>[1]): Promise<postApiShoppingListClearCompletedResponse> => {
 
-  return apiFetch<postApiInternalV1ShoppingListClearResponse>(getPostApiInternalV1ShoppingListClearUrl(),
+  return apiFetch<postApiShoppingListClearCompletedResponse>(getPostApiShoppingListClearCompletedUrl(),
   {
     ...options,
     method: 'POST'

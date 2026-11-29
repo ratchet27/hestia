@@ -116,7 +116,7 @@ export function createTaskResponse(
   return {
     id: crypto.randomUUID(),
     name: "Записаться к врачу",
-    due_date: "2026-02-15T00:00:00+00:00",
+    due_date: "2026-02-15",
     priority: "medium",
     done: false,
     done_at: null,

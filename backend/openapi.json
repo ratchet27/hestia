@@ -595,77 +595,13 @@
             }
         },
         "/api/internal/v1/categories/{uuid}": {
-            "delete": {
-                "tags": [
-                    "Categories"
-                ],
-                "summary": "Delete category",
-                "description": "Deletes a category only when no products reference it.",
-                "operationId": "delete_api_categories_delete",
-                "parameters": [
-                    {
-                        "name": "uuid",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "Category deleted"
-                    },
-                    "404": {
-                        "description": "Category not found (CATEGORY_NOT_FOUND)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "Category is in use (CATEGORY_IN_USE)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Not authenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "patch": {
+            "put": {
                 "tags": [
                     "Categories"
                 ],
                 "summary": "Rename category",
                 "description": "Renames a product category.",
-                "operationId": "patch_api_categories_update",
+                "operationId": "put_api_categories_update",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -762,6 +698,70 @@
                             "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Delete category",
+                "description": "Deletes a category only when no products reference it.",
+                "operationId": "delete_api_categories_delete",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Category deleted"
+                    },
+                    "404": {
+                        "description": "Category not found (CATEGORY_NOT_FOUND)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Category is in use (CATEGORY_IN_USE)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SecurityError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SecurityError"
                                 }
                             }
                         }
@@ -1331,77 +1331,13 @@
             }
         },
         "/api/internal/v1/locations/{uuid}": {
-            "delete": {
-                "tags": [
-                    "Locations"
-                ],
-                "summary": "Delete location",
-                "description": "Deletes a location only when nothing references it.",
-                "operationId": "delete_api_locations_delete",
-                "parameters": [
-                    {
-                        "name": "uuid",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "Location deleted"
-                    },
-                    "404": {
-                        "description": "Location not found (LOCATION_NOT_FOUND)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "Location is in use (LOCATION_IN_USE)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Not authenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SecurityError"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "patch": {
+            "put": {
                 "tags": [
                     "Locations"
                 ],
                 "summary": "Rename location",
                 "description": "Renames a storage location.",
-                "operationId": "patch_api_locations_update",
+                "operationId": "put_api_locations_update",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -1498,6 +1434,70 @@
                             "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Locations"
+                ],
+                "summary": "Delete location",
+                "description": "Deletes a location only when nothing references it.",
+                "operationId": "delete_api_locations_delete",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Location deleted"
+                    },
+                    "404": {
+                        "description": "Location not found (LOCATION_NOT_FOUND)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Location is in use (LOCATION_IN_USE)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SecurityError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Missing or invalid CSRF token (the X-CSRF-Token header must echo the XSRF-TOKEN cookie)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SecurityError"
                                 }
                             }
                         }
@@ -1873,6 +1873,16 @@
                             "type": "string",
                             "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
                         }
+                    },
+                    {
+                        "name": "hard",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "title": "Delete permanently instead of archiving.",
+                            "type": "boolean",
+                            "default": false
+                        }
                     }
                 ],
                 "responses": {
@@ -1918,6 +1928,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "Validation failed (VALIDATION_ERROR)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1929,7 +1949,7 @@
                 ],
                 "summary": "List recipes",
                 "description": "Returns all recipes ordered by name.",
-                "operationId": "get_api_internal_v1_recipes_index",
+                "operationId": "get_api_recipes_list",
                 "responses": {
                     "200": {
                         "description": "List of recipes",
@@ -1982,7 +2002,7 @@
                 ],
                 "summary": "Create recipe",
                 "description": "Creates a new recipe.",
-                "operationId": "post_api_internal_v1_recipes_create",
+                "operationId": "post_api_recipes_create",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2072,7 +2092,7 @@
                 ],
                 "summary": "Get recipe",
                 "description": "Returns a single recipe by its UUID.",
-                "operationId": "get_api_internal_v1_recipes_show",
+                "operationId": "get_api_recipes_show",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -2131,7 +2151,7 @@
                 ],
                 "summary": "Update recipe",
                 "description": "Updates an existing recipe.",
-                "operationId": "put_api_internal_v1_recipes_update",
+                "operationId": "put_api_recipes_update",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -2230,7 +2250,7 @@
                 ],
                 "summary": "Delete recipe",
                 "description": "Deletes a recipe.",
-                "operationId": "delete_api_internal_v1_recipes_delete",
+                "operationId": "delete_api_recipes_delete",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -2286,7 +2306,7 @@
                 ],
                 "summary": "Cook recipe",
                 "description": "Cooks the recipe, consuming ingredients marked consume_on_cook.",
-                "operationId": "post_api_internal_v1_recipes_cook",
+                "operationId": "post_api_recipes_cook",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -2367,7 +2387,7 @@
                 ],
                 "summary": "Add missing ingredients to shopping list",
                 "description": "Adds missing ingredients (shortfall) to the shopping list with RECIPE source.",
-                "operationId": "post_api_internal_v1_recipes_add_missing",
+                "operationId": "post_api_recipes_add_missing_to_shopping_list",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -2438,7 +2458,7 @@
                 ],
                 "summary": "Get shopping list",
                 "description": "Returns all shopping list items, ordered by done status then creation date.",
-                "operationId": "get_api_internal_v1_shopping_list_index",
+                "operationId": "get_api_shopping_list_list",
                 "responses": {
                     "200": {
                         "description": "Shopping list items",
@@ -2491,7 +2511,7 @@
                 ],
                 "summary": "Add item to shopping list",
                 "description": "Adds an item to the shopping list. If product already exists, merges with existing item (max amount, converts to manual).",
-                "operationId": "post_api_internal_v1_shopping_list_create",
+                "operationId": "post_api_shopping_list_create",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2581,7 +2601,7 @@
                 ],
                 "summary": "Get shopping list item",
                 "description": "Returns a single shopping list item.",
-                "operationId": "get_api_internal_v1_shopping_list_show",
+                "operationId": "get_api_shopping_list_show",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -2640,7 +2660,7 @@
                 ],
                 "summary": "Delete shopping list item",
                 "description": "Removes an item from the shopping list.",
-                "operationId": "delete_api_internal_v1_shopping_list_delete",
+                "operationId": "delete_api_shopping_list_delete",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -2694,7 +2714,7 @@
                 ],
                 "summary": "Update shopping list item",
                 "description": "Updates an item amount, note, or done status.",
-                "operationId": "patch_api_internal_v1_shopping_list_update",
+                "operationId": "patch_api_shopping_list_update",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -2795,7 +2815,7 @@
                 ],
                 "summary": "Clear completed items",
                 "description": "Removes all items marked as done from the shopping list.",
-                "operationId": "post_api_internal_v1_shopping_list_clear",
+                "operationId": "post_api_shopping_list_clear_completed",
                 "responses": {
                     "200": {
                         "description": "Items cleared",
@@ -2845,7 +2865,7 @@
                 ],
                 "summary": "Get stock summary",
                 "description": "Returns stock summary aggregated by product with location breakdown.",
-                "operationId": "get_api_internal_v1_stocks_summary",
+                "operationId": "get_api_stocks_summary",
                 "parameters": [
                     {
                         "name": "low_stock",
@@ -2910,7 +2930,7 @@
                 ],
                 "summary": "List stock entries",
                 "description": "Returns individual stock entries with optional filtering.",
-                "operationId": "get_api_internal_v1_stocks_entries_list",
+                "operationId": "get_api_stocks_entries_list",
                 "parameters": [
                     {
                         "name": "location",
@@ -2995,7 +3015,7 @@
                 ],
                 "summary": "Get stock entry",
                 "description": "Returns a single stock entry by ID.",
-                "operationId": "get_api_internal_v1_stocks_entries_show",
+                "operationId": "get_api_stocks_entries_show",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -3054,7 +3074,7 @@
                 ],
                 "summary": "Delete stock entry",
                 "description": "Removes a single stock entry.",
-                "operationId": "delete_api_internal_v1_stocks_entries_delete",
+                "operationId": "delete_api_stocks_entries_delete",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -3108,7 +3128,7 @@
                 ],
                 "summary": "Update stock entry",
                 "description": "Updates entry location and/or best_before.",
-                "operationId": "patch_api_internal_v1_stocks_entries_update",
+                "operationId": "patch_api_stocks_entries_update",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -3209,7 +3229,7 @@
                 ],
                 "summary": "Get expiring entries",
                 "description": "Returns entries expiring within N days, including already expired. Ordered by urgency.",
-                "operationId": "get_api_internal_v1_stocks_expiring",
+                "operationId": "get_api_stocks_expiring",
                 "parameters": [
                     {
                         "name": "days",
@@ -3286,7 +3306,7 @@
                 ],
                 "summary": "Add stock",
                 "description": "Creates N stock entries (one per unit).",
-                "operationId": "post_api_internal_v1_stocks_add",
+                "operationId": "post_api_stocks_add",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -3376,7 +3396,7 @@
                 ],
                 "summary": "Consume stock",
                 "description": "Deletes N entries in FIFO order from specified location.",
-                "operationId": "post_api_internal_v1_stocks_consume",
+                "operationId": "post_api_stocks_consume",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -3481,10 +3501,9 @@
                     {
                         "name": "status",
                         "in": "query",
-                        "description": "Filter by status: active, completed, all",
+                        "required": false,
                         "schema": {
-                            "type": "string",
-                            "default": "active"
+                            "$ref": "#/components/schemas/TaskListStatus"
                         }
                     }
                 ],
@@ -3528,6 +3547,16 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/SecurityError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (VALIDATION_ERROR)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
                                 }
                             }
                         }
@@ -3834,7 +3863,7 @@
                 ],
                 "summary": "Toggle task done",
                 "description": "Toggles task done status.",
-                "operationId": "patch_api_tasks_toggle_done",
+                "operationId": "patch_api_tasks_done",
                 "parameters": [
                     {
                         "name": "uuid",
@@ -4253,6 +4282,16 @@
                 },
                 "type": "object"
             },
+            "ProductDeleteQuery": {
+                "properties": {
+                    "hard": {
+                        "title": "Delete permanently instead of archiving.",
+                        "type": "boolean",
+                        "default": false
+                    }
+                },
+                "type": "object"
+            },
             "RecipeIngredientPayload": {
                 "required": [
                     "product_id"
@@ -4437,6 +4476,22 @@
                     "best_before": {
                         "type": "string",
                         "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "TaskListStatus": {
+                "type": "string",
+                "enum": [
+                    "active",
+                    "completed",
+                    "all"
+                ]
+            },
+            "TaskListQuery": {
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/TaskListStatus"
                     }
                 },
                 "type": "object"
@@ -4965,6 +5020,7 @@
                     },
                     "best_before": {
                         "type": "string",
+                        "format": "date",
                         "nullable": true
                     },
                     "created_at": {
@@ -4998,7 +5054,8 @@
                         "$ref": "#/components/schemas/LocationResponse"
                     },
                     "best_before": {
-                        "type": "string"
+                        "type": "string",
+                        "format": "date"
                     },
                     "days_until_expiry": {
                         "type": "integer"
@@ -5017,6 +5074,7 @@
                     },
                     "best_before": {
                         "type": "string",
+                        "format": "date",
                         "nullable": true
                     }
                 },
@@ -5089,7 +5147,7 @@
                     },
                     "due_date": {
                         "type": "string",
-                        "format": "date-time",
+                        "format": "date",
                         "nullable": true
                     },
                     "priority": {

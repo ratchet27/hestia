@@ -5,7 +5,7 @@ declare(strict_types = 1);
 namespace App\Tests\Functional;
 
 use App\Exception\ApiProblem;
-use Nelmio\ApiDocBundle\ApiDocGenerator;
+use App\Tests\Functional\Trait\GeneratedSpecTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -15,11 +15,10 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 final class OpenApiSpecTest extends KernelTestCase
 {
+    use GeneratedSpecTrait;
+
     /** Public in security.yaml `access_control` and unable to fail authentication. */
     private const array WITHOUT_401 = ['GET /api/internal/v1/auth/csrf'];
-
-    /** @var array<string, mixed>|null */
-    private static ?array $spec = null;
 
     /**
      * @return iterable<string, array{string, array<int|string, array<string, mixed>>}>
@@ -135,23 +134,5 @@ final class OpenApiSpecTest extends KernelTestCase
             static fn(int|string $status): bool => intdiv((int) $status, 100) === intdiv($from, 100),
             ARRAY_FILTER_USE_KEY
         );
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private static function spec(): array
-    {
-        if (self::$spec === null) {
-            self::bootKernel();
-            /** @var ApiDocGenerator $generator */
-            $generator = static::getContainer()->get('nelmio_api_doc.generator.default');
-            /** @var array<string, mixed> $spec */
-            $spec = json_decode($generator->generate()->toJson(), true, flags: JSON_THROW_ON_ERROR);
-            self::$spec = $spec;
-            self::ensureKernelShutdown();
-        }
-
-        return self::$spec;
     }
 }

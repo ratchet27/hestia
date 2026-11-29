@@ -38,7 +38,7 @@ final class StockController extends AbstractController
     ) {
     }
 
-    #[Route('/stocks', name: 'api_internal_v1_stocks_summary', methods: ['GET'])]
+    #[Route('/stocks', name: 'api_stocks_summary', methods: ['GET'])]
     #[OA\Get(
         summary: 'Get stock summary',
         description: 'Returns stock summary aggregated by product with location breakdown.'
@@ -53,7 +53,7 @@ final class StockController extends AbstractController
         return $this->json(ListResponse::body($data));
     }
 
-    #[Route('/stocks/entries', name: 'api_internal_v1_stocks_entries_list', methods: ['GET'])]
+    #[Route('/stocks/entries', name: 'api_stocks_entries_list', methods: ['GET'])]
     #[OA\Get(summary: 'List stock entries', description: 'Returns individual stock entries with optional filtering.')]
     #[OA\Parameter(
         name: 'location',
@@ -82,7 +82,7 @@ final class StockController extends AbstractController
 
     #[Route(
         '/stocks/entries/{uuid}',
-        name: 'api_internal_v1_stocks_entries_show',
+        name: 'api_stocks_entries_show',
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['GET']
     )]
@@ -96,7 +96,7 @@ final class StockController extends AbstractController
         return $this->json(DataResponse::body($entry));
     }
 
-    #[Route('/stocks/expiring', name: 'api_internal_v1_stocks_expiring', methods: ['GET'])]
+    #[Route('/stocks/expiring', name: 'api_stocks_expiring', methods: ['GET'])]
     #[OA\Get(
         summary: 'Get expiring entries',
         description: 'Returns entries expiring within N days, including already expired. Ordered by urgency.'
@@ -111,7 +111,7 @@ final class StockController extends AbstractController
         return $this->json(ListResponse::body($data));
     }
 
-    #[Route('/stocks/add', name: 'api_internal_v1_stocks_add', methods: ['POST'])]
+    #[Route('/stocks/add', name: 'api_stocks_add', methods: ['POST'])]
     #[OA\Post(summary: 'Add stock', description: 'Creates N stock entries (one per unit).')]
     #[OA\RequestBody(required: true, content: new Model(type: AddStockRequest::class))]
     #[DataResponse(AddStockResultResponse::class, 'Entries created', Response::HTTP_CREATED)]
@@ -131,7 +131,7 @@ final class StockController extends AbstractController
         return $this->json(DataResponse::body(AddStockResultResponse::fromEntities($entries)), Response::HTTP_CREATED);
     }
 
-    #[Route('/stocks/consume', name: 'api_internal_v1_stocks_consume', methods: ['POST'])]
+    #[Route('/stocks/consume', name: 'api_stocks_consume', methods: ['POST'])]
     #[OA\Post(summary: 'Consume stock', description: 'Deletes N entries in FIFO order from specified location.')]
     #[OA\RequestBody(required: true, content: new Model(type: ConsumeStockRequest::class))]
     #[DataResponse(ConsumeResultResponse::class, 'Consumption result')]
@@ -150,7 +150,7 @@ final class StockController extends AbstractController
 
     #[Route(
         '/stocks/entries/{uuid}',
-        name: 'api_internal_v1_stocks_entries_update',
+        name: 'api_stocks_entries_update',
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['PATCH']
     )]
@@ -171,7 +171,7 @@ final class StockController extends AbstractController
 
     #[Route(
         '/stocks/entries/{uuid}',
-        name: 'api_internal_v1_stocks_entries_delete',
+        name: 'api_stocks_entries_delete',
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['DELETE']
     )]

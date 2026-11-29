@@ -27,7 +27,7 @@ describe("TaskCard", () => {
 
   it("renders due date when present", () => {
     const task = createTaskResponse({
-      due_date: "2026-02-15T00:00:00+00:00",
+      due_date: "2026-02-15",
     });
     render(<TaskCard {...defaultProps} task={task} />);
     expect(screen.getByText(/15/)).toBeInTheDocument();

@@ -10,7 +10,7 @@ import type {
   GetApiTasksList200,
   GetApiTasksListParams,
   GetApiTasksShow200,
-  PatchApiTasksToggleDone200,
+  PatchApiTasksDone200,
   PostApiTasksCreate201,
   PutApiTasksUpdate200,
   SaveTaskRequest,
@@ -29,10 +29,15 @@ export type getApiTasksListResponse401 = {
   status: 401
 }
 
+export type getApiTasksListResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type getApiTasksListResponseSuccess = (getApiTasksListResponse200) & {
   headers: Headers;
 };
-export type getApiTasksListResponseError = (getApiTasksListResponse401) & {
+export type getApiTasksListResponseError = (getApiTasksListResponse401 | getApiTasksListResponse422) & {
   headers: Headers;
 };
 
@@ -292,36 +297,36 @@ export const deleteApiTasksDelete = async (uuid: string, options?: Parameters<ty
 );}
 
 
-export type patchApiTasksToggleDoneResponse200 = {
-  data: PatchApiTasksToggleDone200
+export type patchApiTasksDoneResponse200 = {
+  data: PatchApiTasksDone200
   status: 200
 }
 
-export type patchApiTasksToggleDoneResponse401 = {
+export type patchApiTasksDoneResponse401 = {
   data: SecurityError
   status: 401
 }
 
-export type patchApiTasksToggleDoneResponse403 = {
+export type patchApiTasksDoneResponse403 = {
   data: SecurityError
   status: 403
 }
 
-export type patchApiTasksToggleDoneResponse404 = {
+export type patchApiTasksDoneResponse404 = {
   data: ApiProblem
   status: 404
 }
 
-export type patchApiTasksToggleDoneResponseSuccess = (patchApiTasksToggleDoneResponse200) & {
+export type patchApiTasksDoneResponseSuccess = (patchApiTasksDoneResponse200) & {
   headers: Headers;
 };
-export type patchApiTasksToggleDoneResponseError = (patchApiTasksToggleDoneResponse401 | patchApiTasksToggleDoneResponse403 | patchApiTasksToggleDoneResponse404) & {
+export type patchApiTasksDoneResponseError = (patchApiTasksDoneResponse401 | patchApiTasksDoneResponse403 | patchApiTasksDoneResponse404) & {
   headers: Headers;
 };
 
-export type patchApiTasksToggleDoneResponse = (patchApiTasksToggleDoneResponseSuccess | patchApiTasksToggleDoneResponseError)
+export type patchApiTasksDoneResponse = (patchApiTasksDoneResponseSuccess | patchApiTasksDoneResponseError)
 
-export const getPatchApiTasksToggleDoneUrl = (uuid: string,) => {
+export const getPatchApiTasksDoneUrl = (uuid: string,) => {
 
 
 
@@ -333,9 +338,9 @@ export const getPatchApiTasksToggleDoneUrl = (uuid: string,) => {
  * Toggles task done status.
  * @summary Toggle task done
  */
-export const patchApiTasksToggleDone = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<patchApiTasksToggleDoneResponse> => {
+export const patchApiTasksDone = async (uuid: string, options?: Parameters<typeof apiFetch>[1]): Promise<patchApiTasksDoneResponse> => {
 
-  return apiFetch<patchApiTasksToggleDoneResponse>(getPatchApiTasksToggleDoneUrl(uuid),
+  return apiFetch<patchApiTasksDoneResponse>(getPatchApiTasksDoneUrl(uuid),
   {
     ...options,
     method: 'PATCH'

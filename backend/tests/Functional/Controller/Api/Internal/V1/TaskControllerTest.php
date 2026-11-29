@@ -57,6 +57,26 @@ class TaskControllerTest extends WebTestCase
         static::assertListResponse($data, 1);
     }
 
+    public function testListReturnsAllTasks(): void
+    {
+        TaskFactory::createMany(2, ['done' => false]);
+        TaskFactory::createOne(['done' => true]);
+
+        $response = $this->apiGet('/tasks', ['status' => 'all']);
+        $data = static::assertJsonResponse($response, Response::HTTP_OK);
+
+        static::assertListResponse($data, 3);
+    }
+
+    public function testListRejectsAnUnknownStatus(): void
+    {
+        $response = $this->apiGet('/tasks', ['status' => 'archived']);
+        $data = static::assertErrorResponse($response, Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        static::assertSame('VALIDATION_ERROR', $data['type']);
+        static::assertSame('status', $data['errors'][0]['property']);
+    }
+
     public function testShowReturnsTask(): void
     {
         $task = TaskFactory::createOne(['name' => 'Test Task']);
@@ -89,6 +109,7 @@ class TaskControllerTest extends WebTestCase
         static::assertArrayHasKey('data', $data);
         static::assertSame('Buy milk', $data['data']['name']);
         static::assertSame('high', $data['data']['priority']);
+        static::assertSame('2026-02-10', $data['data']['due_date']);
         static::assertFalse($data['data']['done']);
 
         $this->assertDatabaseHas(Task::class, ['name' => 'Buy milk']);
@@ -118,6 +139,7 @@ class TaskControllerTest extends WebTestCase
 
         static::assertSame('Updated', $data['data']['name']);
         static::assertSame('high', $data['data']['priority']);
+        static::assertSame('2026-03-01', $data['data']['due_date']);
     }
 
     public function testDeleteTask(): void

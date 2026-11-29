@@ -8,15 +8,15 @@ use App\OpenApi\DataResponse;
 use App\OpenApi\ListResponse;
 use App\OpenApi\ProblemResponse;
 use App\Request\SaveTaskRequest;
+use App\Request\TaskListQuery;
 use App\Response\Task\TaskResponse;
 use App\Service\TaskService;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Uid\Uuid;
@@ -25,26 +25,18 @@ use Symfony\Component\Uid\Uuid;
 final class TaskController extends AbstractController
 {
     public function __construct(
-        private readonly TaskService $taskService,
-        private readonly ObjectMapperInterface $mapper
+        private readonly TaskService $taskService
     ) {
     }
 
     #[Route('/tasks', name: 'api_tasks_list', methods: ['GET'])]
     #[OA\Get(description: 'Returns a list of tasks.', summary: 'List tasks')]
-    #[OA\Parameter(
-        name: 'status',
-        description: 'Filter by status: active, completed, all',
-        in: 'query',
-        schema: new OA\Schema(type: 'string', default: 'active')
-    )]
     #[ListResponse(TaskResponse::class, 'List of tasks')]
-    public function list(Request $request): JsonResponse
-    {
-        $status = $request->query->getString('status', 'active');
-        $tasks = $this->taskService->listTasks($status);
-
-        $data = array_map(fn($task) => $this->mapper->map($task, TaskResponse::class), $tasks);
+    public function list(
+        #[MapQueryString]
+        TaskListQuery $query = new TaskListQuery()
+    ): JsonResponse {
+        $data = array_map(TaskResponse::fromEntity(...), $this->taskService->listTasks($query->status));
 
         return $this->json(ListResponse::body($data));
     }
@@ -57,7 +49,7 @@ final class TaskController extends AbstractController
     {
         $task = $this->taskService->getTask($uuid);
 
-        return $this->json(DataResponse::body($this->mapper->map($task, TaskResponse::class)));
+        return $this->json(DataResponse::body(TaskResponse::fromEntity($task)));
     }
 
     #[Route('/tasks', name: 'api_tasks_create', methods: ['POST'])]
@@ -69,7 +61,7 @@ final class TaskController extends AbstractController
     ): JsonResponse {
         $task = $this->taskService->createTask($request);
 
-        return $this->json(DataResponse::body($this->mapper->map($task, TaskResponse::class)), Response::HTTP_CREATED);
+        return $this->json(DataResponse::body(TaskResponse::fromEntity($task)), Response::HTTP_CREATED);
     }
 
     #[Route(
@@ -88,7 +80,7 @@ final class TaskController extends AbstractController
     ): JsonResponse {
         $task = $this->taskService->updateTask($uuid, $request);
 
-        return $this->json(DataResponse::body($this->mapper->map($task, TaskResponse::class)));
+        return $this->json(DataResponse::body(TaskResponse::fromEntity($task)));
     }
 
     #[Route(
@@ -109,7 +101,7 @@ final class TaskController extends AbstractController
 
     #[Route(
         '/tasks/{uuid}/done',
-        name: 'api_tasks_toggle_done',
+        name: 'api_tasks_done',
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['PATCH']
     )]
@@ -120,6 +112,6 @@ final class TaskController extends AbstractController
     {
         $task = $this->taskService->toggleTaskDone($uuid);
 
-        return $this->json(DataResponse::body($this->mapper->map($task, TaskResponse::class)));
+        return $this->json(DataResponse::body(TaskResponse::fromEntity($task)));
     }
 }

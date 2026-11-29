@@ -237,7 +237,7 @@ describe("derived-data cache invalidation through real hooks", () => {
 
   it("useRenameCategory also invalidates products", async () => {
     server.use(
-      http.patch("*/api/internal/v1/categories/:id", () =>
+      http.put("*/api/internal/v1/categories/:id", () =>
         HttpResponse.json({ data: { id: "c1", name: "Dairy" } }),
       ),
     );
@@ -251,7 +251,7 @@ describe("derived-data cache invalidation through real hooks", () => {
 
   it("useRenameLocation also invalidates products and stocks", async () => {
     server.use(
-      http.patch("*/api/internal/v1/locations/:id", () =>
+      http.put("*/api/internal/v1/locations/:id", () =>
         HttpResponse.json({ data: { id: "l1", name: "Pantry" } }),
       ),
     );

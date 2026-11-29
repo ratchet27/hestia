@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Service;
 
 use App\Entity\Task;
+use App\Enum\TaskListStatus;
 use App\Enum\TaskPriority;
 use App\Exception\Task\TaskNotFoundException;
 use App\Repository\TaskRepository;
@@ -21,10 +22,9 @@ class TaskService
     }
 
     /**
-     * @param string $status 'active'|'completed'|'all'
      * @return Task[]
      */
-    public function listTasks(string $status = 'active'): array
+    public function listTasks(TaskListStatus $status = TaskListStatus::ACTIVE): array
     {
         return $this->taskRepository->findByStatus($status);
     }

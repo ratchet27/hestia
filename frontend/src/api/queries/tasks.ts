@@ -1,14 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { SaveTaskRequest } from "../generated/models";
+import type { SaveTaskRequest, TaskListStatus } from "../generated/models";
 import {
   deleteApiTasksDelete,
   getApiTasksList,
-  patchApiTasksToggleDone,
+  patchApiTasksDone,
   postApiTasksCreate,
   putApiTasksUpdate,
 } from "../generated/tasks/tasks";
 import { invalidateAfter } from "./invalidation";
-import { queryKeys, type TaskListStatus } from "./keys";
+import { queryKeys } from "./keys";
 import { unwrap } from "./unwrap";
 
 export function useTasks(status: TaskListStatus = "active") {
@@ -55,7 +55,7 @@ export function useDeleteTask() {
 export function useToggleTaskDone() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => unwrap(await patchApiTasksToggleDone(id)),
+    mutationFn: async (id: string) => unwrap(await patchApiTasksDone(id)),
     onSuccess: () => {
       invalidateAfter(queryClient, "tasks");
     },

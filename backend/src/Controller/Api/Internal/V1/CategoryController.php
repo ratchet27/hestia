@@ -54,9 +54,9 @@ final class CategoryController extends AbstractController
         '/categories/{uuid}',
         name: 'api_categories_update',
         requirements: ['uuid' => Requirement::UUID_V7],
-        methods: ['PATCH']
+        methods: ['PUT']
     )]
-    #[OA\Patch(summary: 'Rename category', description: 'Renames a product category.')]
+    #[OA\Put(summary: 'Rename category', description: 'Renames a product category.')]
     #[OA\RequestBody(required: true, content: new Model(type: SaveCategoryRequest::class))]
     #[DataResponse(CategoryListItemResponse::class, 'Category updated')]
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Category not found (CATEGORY_NOT_FOUND)')]

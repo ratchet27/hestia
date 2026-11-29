@@ -1,3 +1,5 @@
+import type { TaskListStatus } from "../generated/models";
+
 export interface ProductFilters {
   includeArchived?: boolean;
 }
@@ -62,5 +64,3 @@ export const queryKeys = {
     status: ["telegram", "status"] as const,
   },
 } as const;
-
-export type TaskListStatus = "active" | "completed" | "all";

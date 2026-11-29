@@ -107,7 +107,7 @@ class CategoryControllerTest extends WebTestCase
     {
         $category = CategoryFactory::createOne(['name' => 'Снеки']);
 
-        $response = $this->apiPatch('/categories/' . $category->getId(), ['name' => 'Закуски']);
+        $response = $this->apiPut('/categories/' . $category->getId(), ['name' => 'Закуски']);
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
         static::assertSame('Закуски', $data['data']['name']);
         $this->assertDatabaseHas(Category::class, ['name' => 'Закуски']);
@@ -115,7 +115,7 @@ class CategoryControllerTest extends WebTestCase
 
     public function testRenameMissingCategoryIsNotFound(): void
     {
-        $response = $this->apiPatch('/categories/' . Uuid::v7(), ['name' => 'Закуски']);
+        $response = $this->apiPut('/categories/' . Uuid::v7(), ['name' => 'Закуски']);
         $data = static::assertErrorResponse($response, Response::HTTP_NOT_FOUND);
         static::assertSame('CATEGORY_NOT_FOUND', $data['type']);
     }
@@ -125,7 +125,7 @@ class CategoryControllerTest extends WebTestCase
         CategoryFactory::createOne(['name' => 'Снеки']);
         $other = CategoryFactory::createOne(['name' => 'Напитки2']);
 
-        $response = $this->apiPatch('/categories/' . $other->getId(), ['name' => 'Снеки']);
+        $response = $this->apiPut('/categories/' . $other->getId(), ['name' => 'Снеки']);
         $data = static::assertErrorResponse($response, Response::HTTP_CONFLICT);
         static::assertSame('CATEGORY_NAME_TAKEN', $data['type']);
     }

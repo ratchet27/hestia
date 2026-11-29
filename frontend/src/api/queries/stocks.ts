@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AddStockRequest, ConsumeStockRequest } from "../generated/models";
 import {
-  getApiInternalV1StocksEntriesList,
-  getApiInternalV1StocksExpiring,
-  postApiInternalV1StocksAdd,
-  postApiInternalV1StocksConsume,
+  getApiStocksEntriesList,
+  getApiStocksExpiring,
+  postApiStocksAdd,
+  postApiStocksConsume,
 } from "../generated/stock/stock";
 import { invalidateAfter } from "./invalidation";
 import { queryKeys, type StockFilters } from "./keys";
@@ -15,7 +15,7 @@ export function useStockEntries(filters?: StockFilters) {
     queryKey: queryKeys.stocks.entries(filters),
     queryFn: async () => {
       return unwrap(
-        await getApiInternalV1StocksEntriesList({
+        await getApiStocksEntriesList({
           location: filters?.locationId,
           product: filters?.productId,
         }),
@@ -28,7 +28,7 @@ export function useExpiringStock(days: number = 7) {
   return useQuery({
     queryKey: queryKeys.stocks.expiring(days),
     queryFn: async () => {
-      return unwrap(await getApiInternalV1StocksExpiring({ days }));
+      return unwrap(await getApiStocksExpiring({ days }));
     },
   });
 }
@@ -38,7 +38,7 @@ export function useAddStock() {
 
   return useMutation({
     mutationFn: async (data: AddStockRequest) => {
-      return unwrap(await postApiInternalV1StocksAdd(data));
+      return unwrap(await postApiStocksAdd(data));
     },
     onSuccess: () => {
       invalidateAfter(queryClient, "stocks");
@@ -51,7 +51,7 @@ export function useConsumeStock() {
 
   return useMutation({
     mutationFn: async (data: ConsumeStockRequest) => {
-      return unwrap(await postApiInternalV1StocksConsume(data));
+      return unwrap(await postApiStocksConsume(data));
     },
     onSuccess: () => {
       invalidateAfter(queryClient, "stocks");

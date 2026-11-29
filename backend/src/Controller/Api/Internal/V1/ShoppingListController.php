@@ -30,13 +30,13 @@ final class ShoppingListController extends AbstractController
     ) {
     }
 
-    #[Route('/shopping-list', name: 'api_internal_v1_shopping_list_index', methods: ['GET'])]
+    #[Route('/shopping-list', name: 'api_shopping_list_list', methods: ['GET'])]
     #[OA\Get(
         summary: 'Get shopping list',
         description: 'Returns all shopping list items, ordered by done status then creation date.'
     )]
     #[ListResponse(ShoppingItemResponse::class, 'Shopping list items')]
-    public function index(): JsonResponse
+    public function list(): JsonResponse
     {
         $items = $this->shoppingListService->getAll();
         $data = array_map(ShoppingItemResponse::fromEntity(...), $items);
@@ -44,7 +44,7 @@ final class ShoppingListController extends AbstractController
         return $this->json(ListResponse::body($data));
     }
 
-    #[Route('/shopping-list', name: 'api_internal_v1_shopping_list_create', methods: ['POST'])]
+    #[Route('/shopping-list', name: 'api_shopping_list_create', methods: ['POST'])]
     #[OA\Post(
         summary: 'Add item to shopping list',
         description: 'Adds an item to the shopping list. If product already exists, merges with existing item (max amount, converts to manual).'
@@ -61,7 +61,7 @@ final class ShoppingListController extends AbstractController
 
     #[Route(
         '/shopping-list/{uuid}',
-        name: 'api_internal_v1_shopping_list_show',
+        name: 'api_shopping_list_show',
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['GET']
     )]
@@ -77,7 +77,7 @@ final class ShoppingListController extends AbstractController
 
     #[Route(
         '/shopping-list/{uuid}',
-        name: 'api_internal_v1_shopping_list_update',
+        name: 'api_shopping_list_update',
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['PATCH']
     )]
@@ -94,7 +94,7 @@ final class ShoppingListController extends AbstractController
 
     #[Route(
         '/shopping-list/{uuid}',
-        name: 'api_internal_v1_shopping_list_delete',
+        name: 'api_shopping_list_delete',
         requirements: ['uuid' => Requirement::UUID_V7],
         methods: ['DELETE']
     )]
@@ -108,7 +108,7 @@ final class ShoppingListController extends AbstractController
         return $this->json(null, Response::HTTP_NO_CONTENT);
     }
 
-    #[Route('/shopping-list/clear-completed', name: 'api_internal_v1_shopping_list_clear', methods: ['POST'])]
+    #[Route('/shopping-list/clear-completed', name: 'api_shopping_list_clear_completed', methods: ['POST'])]
     #[OA\Post(
         summary: 'Clear completed items',
         description: 'Removes all items marked as done from the shopping list.'
