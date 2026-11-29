@@ -22,7 +22,6 @@ class BarcodeRepository extends ServiceEntityRepository
 
     public function findByCode(string $code): ?Barcode
     {
-        // @mago-ignore analysis:mixed-return-statement
         return $this
             ->createQueryBuilder('b')
             ->leftJoin('b.product', 'p')

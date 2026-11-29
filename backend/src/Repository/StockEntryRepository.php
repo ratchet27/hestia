@@ -35,7 +35,6 @@ class StockEntryRepository extends ServiceEntityRepository
      */
     public function findForFifoConsumption(Uuid $productId, ?Uuid $locationId, int $limit): array
     {
-        // @mago-ignore analysis:mixed-return-statement
         return $this
             ->scopedToProduct($productId, $locationId)
             ->orderBy('CASE WHEN e.bestBefore IS NULL THEN 1 ELSE 0 END', 'ASC')
@@ -77,7 +76,6 @@ class StockEntryRepository extends ServiceEntityRepository
      */
     public function findByLocation(Uuid $locationId): array
     {
-        // @mago-ignore analysis:mixed-return-statement
         return $this
             ->createQueryBuilderWithRelations()
             ->where('e.location = :locationId')
@@ -95,7 +93,6 @@ class StockEntryRepository extends ServiceEntityRepository
      */
     public function findByProduct(Uuid $productId): array
     {
-        // @mago-ignore analysis:mixed-return-statement
         return $this
             ->createQueryBuilderWithRelations()
             ->where('e.product = :productId')
@@ -113,7 +110,6 @@ class StockEntryRepository extends ServiceEntityRepository
      */
     public function findExpiring(\DateTimeImmutable $cutoff): array
     {
-        // @mago-ignore analysis:mixed-return-statement
         return $this
             ->createQueryBuilderWithRelations()
             ->where('e.bestBefore IS NOT NULL')
@@ -132,7 +128,6 @@ class StockEntryRepository extends ServiceEntityRepository
      */
     public function findAllWithRelations(): array
     {
-        // @mago-ignore analysis:mixed-return-statement
         return $this
             ->createQueryBuilderWithRelations()
             ->orderBy('e.bestBefore', 'ASC')
@@ -206,7 +201,6 @@ class StockEntryRepository extends ServiceEntityRepository
      */
     public function getLocationBreakdownForAll(): array
     {
-        // @mago-ignore analysis:mixed-return-statement
         return $this
             ->createQueryBuilder('e')
             ->select(

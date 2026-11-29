@@ -37,7 +37,6 @@ class TaskRepository extends ServiceEntityRepository
             TaskListStatus::ALL => $qb
         };
 
-        // @mago-ignore analysis:mixed-return-statement
         return $qb->orderBy('t.createdAt', 'DESC')->getQuery()->getResult();
     }
 }

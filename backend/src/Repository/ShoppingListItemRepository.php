@@ -26,7 +26,6 @@ class ShoppingListItemRepository extends ServiceEntityRepository
      */
     public function findByProduct(Product $product): ?ShoppingListItem
     {
-        // @mago-ignore analysis:mixed-return-statement
         return $this
             ->createQueryBuilder('i')
             ->where('i.product = :product')
@@ -80,7 +79,6 @@ class ShoppingListItemRepository extends ServiceEntityRepository
      */
     public function findAutoItemByProduct(Product $product): ?ShoppingListItem
     {
-        // @mago-ignore analysis:mixed-return-statement
         return $this
             ->createQueryBuilder('i')
             ->where('i.product = :product')
@@ -99,7 +97,6 @@ class ShoppingListItemRepository extends ServiceEntityRepository
     public function findAllOrdered(): array
     {
         // The response reads the product name per row; fetch-join it.
-        // @mago-ignore analysis:mixed-return-statement
         return $this
             ->createQueryBuilder('i')
             ->leftJoin('i.product', 'p')

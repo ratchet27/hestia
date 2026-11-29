@@ -21,7 +21,6 @@ class CategoryRepository extends ServiceEntityRepository
     /** @return Category[] */
     public function findAllOrderedByName(): array
     {
-        // @mago-ignore analysis:mixed-return-statement
         return $this->createQueryBuilder('c')->orderBy('c.name', 'ASC')->getQuery()->getResult();
     }
 }

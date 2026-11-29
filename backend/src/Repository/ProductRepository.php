@@ -53,7 +53,6 @@ class ProductRepository extends ServiceEntityRepository
             $qb->andWhere('p.active = :active')->setParameter('active', $filters['active']);
         }
 
-        // @mago-ignore analysis:mixed-return-statement
         return $qb->getQuery()->getResult();
     }
 
@@ -155,7 +154,6 @@ class ProductRepository extends ServiceEntityRepository
 
     public function findOneWithBarcodes(Uuid $id): ?Product
     {
-        // @mago-ignore analysis:mixed-return-statement
         return $this
             ->createQueryBuilder('p')
             ->leftJoin('p.barcodes', 'b')
