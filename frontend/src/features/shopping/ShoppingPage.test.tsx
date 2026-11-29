@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createShoppingItem, wrapResponse } from "@/test/mocks/data";
 import { server } from "@/test/mocks/server";
 import { render, screen, waitFor } from "@/test/utils";
-import { ShoppingPage } from "../ShoppingPage";
+import { ShoppingPage } from "./ShoppingPage";
 
 describe("ShoppingPage", () => {
   it("displays loading state initially", () => {

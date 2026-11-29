@@ -29,6 +29,17 @@ describe("LanguageSwitcher", () => {
   beforeEach(resetLanguage);
   afterEach(resetLanguage);
 
+  it("keeps <html lang> in sync with the language", async () => {
+    const { user } = renderSwitcher();
+    expect(document.documentElement.lang).toBe("ru");
+
+    await user.click(screen.getByRole("button", { name: "English" }));
+    await waitFor(() => expect(document.documentElement.lang).toBe("en"));
+
+    await user.click(screen.getByRole("button", { name: "Русский" }));
+    await waitFor(() => expect(document.documentElement.lang).toBe("ru"));
+  });
+
   it("renders both languages with the active one pressed", () => {
     renderSwitcher();
 
