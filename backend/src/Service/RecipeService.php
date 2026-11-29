@@ -6,38 +6,29 @@ namespace App\Service;
 
 use App\Entity\Recipe;
 use App\Entity\RecipeIngredient;
-use App\Entity\ShoppingListItem;
-use App\Enum\ShoppingListSource;
 use App\Exception\Reference\InvalidProductReferenceException;
 use App\Exception\Recipe\RecipeNotCookableException;
 use App\Exception\Recipe\RecipeNotFoundException;
-use App\Message\StockChangedMessage;
 use App\Repository\ProductRepository;
 use App\Repository\RecipeRepository;
-use App\Repository\ShoppingListItemRepository;
 use App\Repository\StockEntryRepository;
 use App\Request\SaveRecipeRequest;
 use App\Response\Recipe\AddMissingResultResponse;
 use App\Response\Recipe\RecipeIngredientResponse;
 use App\Response\Recipe\RecipeResponse;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
 
-// @mago-ignore lint:kan-defect
 readonly class RecipeService
 {
-    // Reads stock counts via StockEntryRepository (fulfillment) and consumes via StockEntryService (cook);
-    // both are genuinely needed. MessageBusInterface dispatches reconciliation post-commit in cook.
     // @mago-ignore lint:excessive-parameter-list
     public function __construct(
         private EntityManagerInterface $entityManager,
         private RecipeRepository $recipeRepository,
         private ProductRepository $productRepository,
         private StockEntryRepository $stockEntryRepository,
-        private ShoppingListItemRepository $shoppingListItemRepository,
         private StockEntryService $stockEntryService,
-        private MessageBusInterface $messageBus
+        private ShoppingListService $shoppingListService
     ) {
     }
 
@@ -89,12 +80,22 @@ readonly class RecipeService
     public function cook(Uuid $id): RecipeResponse
     {
         $recipe = $this->getRecipe($id);
+        $stock = $this->stockForRecipes([$recipe]);
 
+        // This check reads outside the consume transaction, and that is fine: for
+        // every consumed ingredient the locked consume recounts and throws
+        // INSUFFICIENT_STOCK if a concurrent request took the units meanwhile.
+        // Ingredients that are not consumed are only checked here; losing one to a
+        // race does not corrupt stock, so it does not need a lock.
         $missing = [];
+        $toConsume = [];
         foreach ($recipe->getIngredients() as $ingredient) {
-            $inStock = $this->stockEntryRepository->countByProduct($ingredient->getProduct()->getId());
-            if ($inStock < $ingredient->getRequiredCount()) {
+            if (self::shortfall($ingredient, $stock) > 0) {
                 $missing[] = $ingredient->getProduct()->getName();
+            }
+
+            if ($ingredient->isConsumeOnCook()) {
+                $toConsume[$ingredient->getProduct()->getId()->toRfc4122()] = $ingredient->getRequiredCount();
             }
         }
 
@@ -102,25 +103,7 @@ readonly class RecipeService
             throw new RecipeNotCookableException($id, $missing);
         }
 
-        /** @var array<string, Uuid> $consumedProductIds */
-        $consumedProductIds = [];
-        $this->entityManager->wrapInTransaction(function () use ($recipe, &$consumedProductIds): void {
-            foreach ($recipe->getIngredients() as $ingredient) {
-                if (!$ingredient->isConsumeOnCook()) {
-                    continue;
-                }
-
-                $productId = $ingredient->getProduct()->getId();
-                $this->stockEntryService->consumeAcrossLocations($productId, $ingredient->getRequiredCount());
-                $consumedProductIds[(string) $productId] = $productId; // dedupe by string key
-            }
-        });
-
-        // Reconcile shopping list AFTER the cook transaction has committed,
-        // so the handler sees durable stock counts (not an in-flight transaction).
-        foreach ($consumedProductIds as $productId) {
-            $this->messageBus->dispatch(new StockChangedMessage($productId));
-        }
+        $this->stockEntryService->consumeAcrossLocations($toConsume);
 
         return $this->respond($recipe);
     }
@@ -128,29 +111,18 @@ readonly class RecipeService
     public function addMissingToShoppingList(Uuid $id): AddMissingResultResponse
     {
         $recipe = $this->getRecipe($id);
+        $stock = $this->stockForRecipes([$recipe]);
         $added = 0;
 
         foreach ($recipe->getIngredients() as $ingredient) {
-            $product = $ingredient->getProduct();
-            $inStock = $this->stockEntryRepository->countByProduct($product->getId());
-            $shortfall = max(0, $ingredient->getRequiredCount() - $inStock);
-            if ($shortfall === 0) {
-                continue;
+            $shortfall = self::shortfall($ingredient, $stock);
+            if (
+                $shortfall > 0
+                && $this->shoppingListService->addRecipeShortfall($ingredient->getProduct(), $shortfall)
+            ) {
+                $added++;
             }
-
-            if ($this->shoppingListItemRepository->findByProduct($product) !== null) {
-                continue;
-            }
-
-            $item = new ShoppingListItem();
-            $item->setProduct($product);
-            $item->setAmount($shortfall);
-            $item->setSource(ShoppingListSource::RECIPE);
-            $this->entityManager->persist($item);
-            $added++;
         }
-
-        $this->entityManager->flush();
 
         return new AddMissingResultResponse(added: $added);
     }
@@ -208,6 +180,20 @@ readonly class RecipeService
         return $this->stockEntryRepository->countByProducts($productIds);
     }
 
+    /**
+     * Units of the ingredient's product the household lacks for this recipe; 0 means
+     * it has enough. The one "has enough" rule behind cook, add-missing and the response.
+     *
+     * @param array<string, int> $stockByProduct from stockForRecipes()
+     */
+    private static function shortfall(RecipeIngredient $ingredient, array $stockByProduct): int
+    {
+        return max(
+            0,
+            $ingredient->getRequiredCount() - $stockByProduct[$ingredient->getProduct()->getId()->toRfc4122()]
+        );
+    }
+
     /** @param array<string, int> $stockByProduct entry counts keyed by RFC 4122 product id, every ingredient present */
     private function toResponse(Recipe $recipe, array $stockByProduct): RecipeResponse
     {
@@ -217,7 +203,8 @@ readonly class RecipeService
         foreach ($recipe->getIngredients() as $ingredient) {
             $product = $ingredient->getProduct();
             $inStock = $stockByProduct[$product->getId()->toRfc4122()];
-            $hasEnough = $inStock >= $ingredient->getRequiredCount();
+            $shortfall = self::shortfall($ingredient, $stockByProduct);
+            $hasEnough = $shortfall === 0;
             if (!$hasEnough) {
                 $cookable = false;
             }
@@ -230,7 +217,7 @@ readonly class RecipeService
                 consume_on_cook: $ingredient->isConsumeOnCook(),
                 in_stock: $inStock,
                 has_enough: $hasEnough,
-                shortfall: max(0, $ingredient->getRequiredCount() - $inStock),
+                shortfall: $shortfall,
                 product_inactive: !$product->isActive()
             );
         }

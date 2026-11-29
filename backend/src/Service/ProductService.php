@@ -6,7 +6,6 @@ namespace App\Service;
 
 use App\Entity\Barcode;
 use App\Entity\Product;
-use App\Entity\RecipeIngredient;
 use App\Exception\Barcode\BarcodeAlreadyExistsException;
 use App\Exception\Reference\InvalidCategoryReferenceException;
 use App\Exception\Reference\InvalidLocationReferenceException;
@@ -17,6 +16,7 @@ use App\Repository\BarcodeRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\LocationRepository;
 use App\Repository\ProductRepository;
+use App\Repository\RecipeRepository;
 use App\Repository\StockEntryRepository;
 use App\Request\CreateProductRequest;
 use App\Request\UpdateProductRequest;
@@ -38,6 +38,7 @@ class ProductService
         private readonly LocationRepository $locationRepository,
         private readonly BarcodeRepository $barcodeRepository,
         private readonly StockEntryRepository $stockEntryRepository,
+        private readonly RecipeRepository $recipeRepository,
         private readonly MessageBusInterface $messageBus,
         private readonly ValidatorInterface $validator
     ) {
@@ -99,6 +100,10 @@ class ProductService
         }
 
         $this->em->flush();
+
+        // A new product with min_stock and no stock is already short: reconcile now,
+        // not on its first stock change.
+        $this->messageBus->dispatch(new StockChangedMessage($product->getId()));
 
         return $product;
     }
@@ -168,8 +173,7 @@ class ProductService
     {
         $product = $this->getProduct($id);
 
-        $usedByRecipe = $this->em->getRepository(RecipeIngredient::class)->count(['product' => $product]) > 0;
-        if ($usedByRecipe) {
+        if ($this->recipeRepository->countUsingProduct($product) > 0) {
             throw new ProductInUseException($id, 'a recipe');
         }
 

@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Service;
 
 use App\Entity\StockEntry;
+use App\Entity\StockLevel;
 use App\Exception\Reference\InvalidLocationReferenceException;
 use App\Exception\Product\ProductNotActiveException;
 use App\Exception\Reference\InvalidProductReferenceException;
@@ -15,6 +16,7 @@ use App\Repository\ProductRepository;
 use App\Repository\StockEntryRepository;
 use App\Request\AddStockRequest;
 use App\Request\ConsumeStockRequest;
+use App\Request\StockSummaryQuery;
 use App\Request\UpdateStockEntryRequest;
 use App\Response\Stock\ConsumeResultResponse;
 use App\Response\Stock\ExpiringEntryResponse;
@@ -95,7 +97,7 @@ class StockEntryService
     }
 
     /**
-     * Consume stock entries (deletes N entries in FIFO order).
+     * Consume stock entries at one location (deletes N entries in FIFO order).
      */
     public function consumeStock(ConsumeStockRequest $request): ConsumeResultResponse
     {
@@ -112,39 +114,14 @@ class StockEntryService
             throw new InvalidLocationReferenceException($locationId);
         }
 
-        // Count, select FOR UPDATE and delete happen in one transaction: two
-        // concurrent consumers of the last unit cannot both succeed. If the locked
-        // select returns fewer rows than counted (a racer got there first), the
-        // requester is told the stock was insufficient instead of over-consuming.
-        $deletedIds = $this->entityManager->wrapInTransaction(function () use (
+        $deletedIds = $this->entityManager->wrapInTransaction(fn(): array => $this->consumeFifo(
             $productId,
             $locationId,
-            $request
-        ): array {
-            $available = $this->stockEntryRepository->countByProductAndLocation($productId, $locationId);
-            if ($available < $request->quantity) {
-                throw new InsufficientStockException($request->quantity, $available);
-            }
+            $request->quantity
+        ));
 
-            $entries = $this->stockEntryRepository->findForFifoConsumption($productId, $locationId, $request->quantity);
-            if (count($entries) < $request->quantity) {
-                throw new InsufficientStockException($request->quantity, count($entries));
-            }
+        $remaining = $this->stockEntryRepository->countByProduct($productId, $locationId);
 
-            $deletedIds = [];
-            foreach ($entries as $entry) {
-                $deletedIds[] = $entry->getId();
-                $this->entityManager->remove($entry);
-            }
-
-            $this->entityManager->flush();
-
-            return $deletedIds;
-        });
-
-        $remaining = $this->stockEntryRepository->countByProductAndLocation($productId, $locationId);
-
-        // Dispatch stock change event
         $this->messageBus->dispatch(new StockChangedMessage($productId));
 
         return new ConsumeResultResponse(
@@ -155,38 +132,65 @@ class StockEntryService
     }
 
     /**
-     * Consume N entries of a product across all locations (FIFO, earliest expiry first).
+     * Consume several products, each across all locations in FIFO order, all in
+     * one transaction: either every product is consumed or none is. Then the
+     * shopping list is reconciled once per product, AFTER the commit, so the
+     * handler reads durable stock counts rather than an in-flight transaction.
      *
-     * NOTE: Unlike the other consume/add methods, this method does NOT dispatch a
-     * StockChangedMessage itself. The caller is responsible for triggering reconciliation
-     * AFTER its transaction commits, because this method is used inside a caller-managed
-     * transaction (RecipeService::cook).
-     *
-     * @return int Number of entries consumed
+     * @param array<string, int> $quantitiesByProduct units to consume, keyed by RFC 4122 product id
      */
-    public function consumeAcrossLocations(Uuid $productId, int $quantity): int
+    public function consumeAcrossLocations(array $quantitiesByProduct): void
     {
-        // Own transaction so the FOR UPDATE select is valid for direct callers; when
-        // called from RecipeService::cook this simply nests inside its transaction.
-        return $this->entityManager->wrapInTransaction(function () use ($productId, $quantity): int {
-            $previousQty = $this->stockEntryRepository->countByProduct($productId);
-            if ($previousQty < $quantity) {
-                throw new InsufficientStockException($quantity, $previousQty);
+        $this->entityManager->wrapInTransaction(function () use ($quantitiesByProduct): void {
+            foreach ($quantitiesByProduct as $productId => $quantity) {
+                $this->consumeFifo(Uuid::fromString($productId), null, $quantity);
             }
-
-            $entries = $this->stockEntryRepository->findForFifoConsumptionAcrossLocations($productId, $quantity);
-            if (count($entries) < $quantity) {
-                throw new InsufficientStockException($quantity, count($entries));
-            }
-
-            foreach ($entries as $entry) {
-                $this->entityManager->remove($entry);
-            }
-
-            $this->entityManager->flush();
-
-            return count($entries);
         });
+
+        foreach (array_keys($quantitiesByProduct) as $productId) {
+            $this->messageBus->dispatch(new StockChangedMessage(Uuid::fromString($productId)));
+        }
+    }
+
+    /**
+     * The one FIFO consume: at a location when given, otherwise across all of them.
+     * Must run inside a transaction; it dispatches nothing (its callers do, after commit).
+     *
+     * Count, select FOR UPDATE and delete happen in the caller's transaction: two
+     * concurrent consumers of the last unit cannot both succeed. If the locked
+     * select returns fewer rows than counted (a racer got there first), the
+     * requester is told the stock was insufficient instead of over-consuming.
+     *
+     * @return list<Uuid> ids of the deleted entries
+     */
+    private function consumeFifo(Uuid $productId, ?Uuid $locationId, int $quantity): array
+    {
+        $available = $this->stockEntryRepository->countByProduct($productId, $locationId);
+        if ($available < $quantity) {
+            throw self::insufficient($quantity, $available, $locationId);
+        }
+
+        $entries = $this->stockEntryRepository->findForFifoConsumption($productId, $locationId, $quantity);
+        if (count($entries) < $quantity) {
+            throw self::insufficient($quantity, count($entries), $locationId);
+        }
+
+        $deletedIds = [];
+        foreach ($entries as $entry) {
+            $deletedIds[] = $entry->getId();
+            $this->entityManager->remove($entry);
+        }
+
+        $this->entityManager->flush();
+
+        return $deletedIds;
+    }
+
+    private static function insufficient(int $requested, int $available, ?Uuid $locationId): InsufficientStockException
+    {
+        return $locationId !== null
+            ? InsufficientStockException::atLocation($requested, $available)
+            : InsufficientStockException::acrossLocations($requested, $available);
     }
 
     /**
@@ -237,24 +241,18 @@ class StockEntryService
     }
 
     /**
-     * Get stock summary (aggregated by product).
+     * Stock level of every active product (including those with no stock), by name,
+     * optionally only the low ones. Two queries regardless of product count: the
+     * levels, and one grouped location breakdown for all of them.
      *
-     * @return ProductSummaryResponse[]
+     * @return list<ProductSummaryResponse>
      */
-    // @mago-ignore lint:no-boolean-flag-parameter
-    // @infection-ignore-all: Equivalent mutant - controller always passes explicit value from query param
-    public function getStockSummary(bool $lowStockOnly = false): array
+    public function getStockSummary(StockSummaryQuery $query): array
     {
-        $summaryData = $lowStockOnly
-            ? $this->stockEntryRepository->getStockSummaryLowStock()
-            : $this->stockEntryRepository->getStockSummary();
-
-        // Three queries regardless of product count: the summary rows, the
-        // products they name, and one grouped location breakdown for all of them.
-        $products = $this->productRepository->findByIdsIndexed(array_map(
-            static fn(array $row): Uuid => Uuid::fromString($row['product_id']),
-            $summaryData
-        ));
+        $levels = $this->productRepository->findActiveStockLevels();
+        if ($query->lowStock) {
+            $levels = array_values(array_filter($levels, static fn(StockLevel $level): bool => $level->isLow()));
+        }
 
         $locationsByProduct = [];
         foreach ($this->stockEntryRepository->getLocationBreakdownForAll() as $loc) {
@@ -265,24 +263,17 @@ class StockEntryService
             );
         }
 
-        $result = [];
-        foreach ($summaryData as $row) {
-            $product = $products[$row['product_id']] ?? null;
-            if ($product === null) {
-                continue;
-            }
-
-            $result[] = new ProductSummaryResponse(
-                product: ProductBriefResponse::fromEntity($product),
-                total_quantity: (int) $row['total_quantity'],
-                earliest_expiry: $row['earliest_expiry'] instanceof \DateTimeInterface
-                    ? $row['earliest_expiry']->format('Y-m-d')
-                    : null,
-                locations: $locationsByProduct[$row['product_id']] ?? []
-            );
-        }
-
-        return $result;
+        return array_map(
+            static fn(StockLevel $level): ProductSummaryResponse => new ProductSummaryResponse(
+                product: ProductBriefResponse::fromEntity($level->product),
+                total_quantity: $level->onHand,
+                min_stock: $level->product->getMinStock(),
+                deficit: $level->deficit(),
+                earliest_expiry: $level->earliestExpiry?->format('Y-m-d'),
+                locations: $locationsByProduct[$level->product->getId()->toRfc4122()] ?? []
+            ),
+            $levels
+        );
     }
 
     /**

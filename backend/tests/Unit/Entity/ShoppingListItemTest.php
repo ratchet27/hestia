@@ -59,6 +59,39 @@ final class ShoppingListItemTest extends TestCase
         static::assertSame(ShoppingListSource::MANUAL, $item->getSource());
     }
 
+    public function testCoverRecipeShortfallRaisesAutoAndTakesItOver(): void
+    {
+        $item = new ShoppingListItem()
+            ->setAmount(2)
+            ->setSource(ShoppingListSource::AUTO);
+
+        static::assertTrue($item->coverRecipeShortfall(5));
+        static::assertSame(5, $item->getAmount());
+        static::assertSame(ShoppingListSource::RECIPE, $item->getSource());
+    }
+
+    public function testCoverRecipeShortfallLeavesAnItemThatAlreadyCoversIt(): void
+    {
+        $item = new ShoppingListItem()
+            ->setAmount(3)
+            ->setSource(ShoppingListSource::AUTO);
+
+        static::assertFalse($item->coverRecipeShortfall(3));
+        static::assertSame(3, $item->getAmount());
+        static::assertSame(ShoppingListSource::AUTO, $item->getSource());
+    }
+
+    public function testCoverRecipeShortfallKeepsManualSource(): void
+    {
+        $item = new ShoppingListItem()
+            ->setAmount(1)
+            ->setSource(ShoppingListSource::MANUAL);
+
+        static::assertTrue($item->coverRecipeShortfall(4));
+        static::assertSame(4, $item->getAmount());
+        static::assertSame(ShoppingListSource::MANUAL, $item->getSource());
+    }
+
     public function testClaimManualFromAuto(): void
     {
         $item = new ShoppingListItem()->setSource(ShoppingListSource::AUTO);

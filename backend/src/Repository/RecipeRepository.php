@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Repository;
 
+use App\Entity\Product;
 use App\Entity\Recipe;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -35,5 +36,20 @@ class RecipeRepository extends ServiceEntityRepository
             ->orderBy('r.name', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * Number of recipes with an ingredient of this product.
+     */
+    public function countUsingProduct(Product $product): int
+    {
+        return (int) $this
+            ->createQueryBuilder('r')
+            ->select('COUNT(DISTINCT r.id)')
+            ->join('r.ingredients', 'i')
+            ->where('i.product = :product')
+            ->setParameter('product', $product)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 }

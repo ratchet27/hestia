@@ -80,7 +80,6 @@ Route names become operationIds and therefore the generated frontend function na
 - **Query strings:** always a `#[MapQueryString]` DTO in `src/Request/*Query.php` with a default
   value, never `$request->query->get…()`. A closed set of values is a backed enum
   (`TaskListStatus`), so an unknown value is a 422 and the spec/client get the enum.
-  (One exception remains: `StockController::summary`'s `low_stock`, slated for removal.)
 
 `ApiConventionsTest` checks the route-name scheme against the HTTP method and that no PATCH
 body has a required field.
@@ -264,6 +263,17 @@ private method building the DTO plus computed stock fields; case 3 in spirit).
   `MessageRoutingTest`). Routing a message makes it wait for the `messenger` worker.
 - The `messenger` service runs `messenger:consume async scheduler_main`; the scheduled summary
   is handled inside the worker, the manual `app:telegram:send-summary` goes through `async`.
+
+### Stock and shopping-list rules (one implementation each)
+
+- "Below minimum stock" is `App\Entity\StockLevel::deficit()`/`isLow()`, read by
+  `ProductRepository::findStockLevel()`/`findActiveStockLevels()`. Reconciliation and `GET /stocks`
+  use it; don't recompute it in SQL, another service or the frontend.
+- `ShoppingListService` is the only writer of `ShoppingListItem` (one item per product, merged in
+  its `listProduct()`); `tests/Unit/Architecture/ShoppingListItemWriterTest` fails on any other `new ShoppingListItem`.
+- FIFO consumption is `StockEntryService::consumeFifo()` (private). Callers outside it consume through
+  `consumeStock()` (one location) or `consumeAcrossLocations()` (several products, one transaction,
+  `StockChangedMessage` per product after commit); neither leaves dispatching to the caller.
 
 ### Configuration (environment variables)
 

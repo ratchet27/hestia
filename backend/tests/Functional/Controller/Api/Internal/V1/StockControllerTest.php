@@ -125,6 +125,93 @@ class StockControllerTest extends WebTestCase
         static::assertSame('Low Stock Product', $data['data'][0]['product']['name']);
     }
 
+    /**
+     * "Low" is measured from the product, not from its entries: a product with no
+     * stock entry at all is the most urgent low-stock case and must be reported.
+     */
+    public function testLowStockIncludesProductWithNoStockEntries(): void
+    {
+        $this->createProduct(['name' => 'Milk', 'minStock' => 2]);
+
+        $data = static::assertJsonResponse($this->apiGet('/stocks', ['low_stock' => 'true']), Response::HTTP_OK);
+
+        static::assertListResponse($data, 1);
+        static::assertSame('Milk', $data['data'][0]['product']['name']);
+        static::assertSame(0, $data['data'][0]['total_quantity']);
+        static::assertSame(2, $data['data'][0]['min_stock']);
+        static::assertSame(2, $data['data'][0]['deficit']);
+        static::assertSame([], $data['data'][0]['locations']);
+    }
+
+    public function testLowStockExcludesArchivedProducts(): void
+    {
+        $location = $this->createLocation();
+        $archived = $this->createProduct(['name' => 'Archived', 'minStock' => 5, 'active' => false]);
+        $this->createEntry(['product' => $archived, 'location' => $location]);
+
+        $data = static::assertJsonResponse($this->apiGet('/stocks', ['low_stock' => 'true']), Response::HTTP_OK);
+
+        static::assertListResponse($data, 0);
+    }
+
+    public function testSummaryReportsMinStockAndDeficitForEveryActiveProduct(): void
+    {
+        $location = $this->createLocation(['name' => 'Kitchen']);
+        $low = $this->createProduct(['name' => 'A low', 'minStock' => 3]);
+        $ok = $this->createProduct(['name' => 'B ok', 'minStock' => 1]);
+        $this->createProduct(['name' => 'C archived', 'minStock' => 0, 'active' => false]);
+        $this->createEntry(['product' => $low, 'location' => $location, 'bestBefore' => null]);
+        $this->createEntry([
+            'product' => $ok,
+            'location' => $location,
+            'bestBefore' => new \DateTimeImmutable('2026-09-01')
+        ]);
+        $this->createEntry([
+            'product' => $ok,
+            'location' => $location,
+            'bestBefore' => new \DateTimeImmutable('2026-08-15')
+        ]);
+
+        $data = static::assertJsonResponse($this->apiGet('/stocks'), Response::HTTP_OK);
+
+        static::assertListResponse($data, 2);
+        static::assertSame(
+            ['A low', 'B ok'],
+            array_map(static fn(array $row): string => $row['product']['name'], $data['data'])
+        );
+        static::assertSame([1, 3, 2], [
+            $data['data'][0]['total_quantity'],
+            $data['data'][0]['min_stock'],
+            $data['data'][0]['deficit']
+        ]);
+        static::assertSame([2, 1, 0], [
+            $data['data'][1]['total_quantity'],
+            $data['data'][1]['min_stock'],
+            $data['data'][1]['deficit']
+        ]);
+        static::assertNull($data['data'][0]['earliest_expiry']);
+        static::assertSame('2026-08-15', $data['data'][1]['earliest_expiry']);
+        static::assertSame(
+            [['name' => 'Kitchen', 'quantity' => 2]],
+            array_map(static fn(array $loc): array => [
+                'name' => $loc['name'],
+                'quantity' => $loc['quantity']
+            ], $data['data'][1]['locations'])
+        );
+    }
+
+    public function testLowStockIsBelowMinimumNotAtIt(): void
+    {
+        $location = $this->createLocation();
+        $atMin = $this->createProduct(['name' => 'At min', 'minStock' => 1]);
+        $this->createEntry(['product' => $atMin, 'location' => $location]);
+        $this->createProduct(['name' => 'No min', 'minStock' => 0]);
+
+        $data = static::assertJsonResponse($this->apiGet('/stocks', ['low_stock' => 'true']), Response::HTTP_OK);
+
+        static::assertListResponse($data, 0);
+    }
+
     // ========== List Entries Tests ==========
 
     public function testListEntriesReturnsAll(): void
