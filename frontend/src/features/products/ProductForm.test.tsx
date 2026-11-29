@@ -97,6 +97,28 @@ describe("ProductForm", () => {
     expect(screen.queryByText("1234567890")).not.toBeInTheDocument();
   });
 
+  it("sends an empty barcode list when the last barcode is removed", async () => {
+    const onSubmit = vi.fn();
+
+    const { user } = render(
+      <ProductForm
+        {...defaultProps}
+        onSubmit={onSubmit}
+        initialBarcode="1234567890"
+      />,
+    );
+
+    await user.type(screen.getByLabelText(/Название/i), "Молоко");
+    await user.click(screen.getByRole("button", { name: "×" }));
+    await user.click(screen.getByRole("button", { name: /Создать/i }));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ barcodes: [] }),
+      );
+    });
+  });
+
   it("submits form with all data", async () => {
     const onSubmit = vi.fn();
 

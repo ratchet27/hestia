@@ -133,7 +133,10 @@ export function ProductForm({
         : undefined,
       min_stock: parseInt(values.min_stock, 10) || 0,
       active: values.active,
-      barcodes: barcodes.length > 0 ? barcodes : undefined,
+      // Always the full list: the backend reads a missing `barcodes` as "keep the
+      // current ones", so omitting an empty list would make the last barcode
+      // impossible to remove.
+      barcodes,
     };
     try {
       await onSubmit(payload);
