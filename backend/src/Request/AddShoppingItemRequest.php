@@ -11,10 +11,10 @@ final readonly class AddShoppingItemRequest
 {
     public function __construct(
         #[Assert\Uuid]
-        public ?string $product_id = null,
+        public ?string $productId = null,
 
         #[Assert\Length(max: 255)]
-        public ?string $custom_name = null,
+        public ?string $customName = null,
 
         #[Assert\Positive]
         public int $amount = 1,
@@ -31,13 +31,10 @@ final readonly class AddShoppingItemRequest
     #[Assert\Callback]
     public function validateHasName(ExecutionContextInterface $context): void
     {
-        if ($this->product_id !== null || trim((string) $this->custom_name) !== '') {
+        if ($this->productId !== null || trim((string) $this->customName) !== '') {
             return;
         }
 
-        $context
-            ->buildViolation('Either product_id or custom_name is required.')
-            ->atPath('custom_name')
-            ->addViolation();
+        $context->buildViolation('Either product_id or custom_name is required.')->atPath('customName')->addViolation();
     }
 }

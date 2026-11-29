@@ -225,6 +225,18 @@ carrying one. Rules:
   map to a fixed code and let the logger keep the detail.
 - Exception classes are `final`.
 
+### DTO property names
+
+`App\Request` and `App\Response` properties are **camelCase** in PHP (`$defaultExpiryDays`,
+`$includeArchived`); the wire is snake_case (`default_expiry_days`). The serializer's
+`camel_case_to_snake_case` name converter (`framework.serializer.name_converter`) translates
+both ways: request payloads (`#[MapRequestPayload]`), query strings (`#[MapQueryString]`),
+responses, the OpenAPI spec (nelmio) and the `property` of validation errors
+(`ApiExceptionListener` uses the same converter service). `#[Map(source: Entity::class)]`
+DTOs need camelCase anyway to match the entity's properties. Never write a snake_case
+property, `#[SerializedName]`, or a hand-rolled case conversion;
+`tests/Unit/Architecture/DtoPropertyNamingTest` fails on any public property with `_`.
+
 ### Response mapping
 
 Turn entities into response DTOs using exactly one of these, by case:

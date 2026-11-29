@@ -16,8 +16,8 @@ final readonly class ExpiringEntryResponse
         public ProductBriefResponse $product,
         public LocationResponse $location,
         #[OA\Property(format: 'date')]
-        public string $best_before,
-        public int $days_until_expiry
+        public string $bestBefore,
+        public int $daysUntilExpiry
     ) {
     }
 
@@ -30,8 +30,8 @@ final readonly class ExpiringEntryResponse
             id: $entry->getId(),
             product: ProductBriefResponse::fromEntity($entry->getProduct()),
             location: new LocationResponse(id: $entry->getLocation()->getId(), name: $entry->getLocation()->getName()),
-            best_before: $bestBefore->format('Y-m-d'),
-            days_until_expiry: $daysUntilExpiry
+            bestBefore: $bestBefore->format('Y-m-d'),
+            daysUntilExpiry: $daysUntilExpiry
         );
     }
 }

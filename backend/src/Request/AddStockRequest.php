@@ -11,11 +11,11 @@ final readonly class AddStockRequest
     public function __construct(
         #[Assert\NotBlank]
         #[Assert\Uuid]
-        public string $product_id,
+        public string $productId,
 
         #[Assert\NotBlank]
         #[Assert\Uuid]
-        public string $location_id,
+        public string $locationId,
 
         #[Assert\Positive]
         // Cap per-request units (W5, #59): stock is one row per unit, so guard against fat-finger mass inserts. Consume is uncapped by design.
@@ -23,7 +23,7 @@ final readonly class AddStockRequest
         public int $quantity = 1,
 
         #[Assert\Date]
-        public ?string $best_before = null
+        public ?string $bestBefore = null
     ) {
     }
 }

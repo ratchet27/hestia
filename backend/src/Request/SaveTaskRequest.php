@@ -15,7 +15,7 @@ final readonly class SaveTaskRequest
         public string $name,
 
         #[Assert\Date]
-        public ?string $due_date = null,
+        public ?string $dueDate = null,
 
         #[Assert\Choice(choices: ['low', 'medium', 'high'])]
         public string $priority = 'medium'

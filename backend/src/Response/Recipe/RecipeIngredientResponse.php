@@ -11,14 +11,14 @@ final readonly class RecipeIngredientResponse
 {
     public function __construct(
         public Uuid $id,
-        public Uuid $product_id,
-        public string $product_name,
-        public int $required_count,
-        public bool $consume_on_cook,
-        public int $in_stock,
-        public bool $has_enough,
+        public Uuid $productId,
+        public string $productName,
+        public int $requiredCount,
+        public bool $consumeOnCook,
+        public int $inStock,
+        public bool $hasEnough,
         public int $shortfall,
-        public bool $product_inactive
+        public bool $productInactive
     ) {
     }
 }

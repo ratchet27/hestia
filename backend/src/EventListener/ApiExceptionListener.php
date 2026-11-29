@@ -7,18 +7,24 @@ namespace App\EventListener;
 use App\Exception\ApiException;
 use App\Exception\ApiProblem;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Serializer\NameConverter\NameConverterInterface;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
 #[AsEventListener(event: KernelEvents::EXCEPTION, priority: 0)]
 final readonly class ApiExceptionListener
 {
     public function __construct(
-        private LoggerInterface $logger
+        private LoggerInterface $logger,
+        // The serializer's own converter (framework.serializer.name_converter), so a
+        // violation is reported under exactly the name the client sent.
+        #[Autowire(service: 'serializer.name_converter.camel_case_to_snake_case')]
+        private NameConverterInterface $nameConverter
     ) {
     }
 
@@ -82,7 +88,7 @@ final readonly class ApiExceptionListener
             $errors[] = [
                 // The violation path names the DTO property (camelCase); the client
                 // sent and displays snake_case fields, so report the wire name.
-                'property' => self::toWireName($violation->getPropertyPath()),
+                'property' => $this->nameConverter->normalize($violation->getPropertyPath()),
                 'violation' => $violation->getMessage()
             ];
         }
@@ -93,11 +99,6 @@ final readonly class ApiExceptionListener
             code: Response::HTTP_UNPROCESSABLE_ENTITY,
             extraData: ['errors' => $errors]
         );
-    }
-
-    private static function toWireName(string $propertyPath): string
-    {
-        return strtolower((string) preg_replace('/(?<=[a-z0-9])([A-Z])/', '_$1', $propertyPath));
     }
 
     private function createHttpProblem(HttpExceptionInterface $exception): ApiProblem

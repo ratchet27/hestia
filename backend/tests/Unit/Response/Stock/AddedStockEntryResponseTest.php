@@ -26,7 +26,7 @@ final class AddedStockEntryResponseTest extends TestCase
         $response = AddedStockEntryResponse::fromEntity($entry);
 
         static::assertSame($entry->getId(), $response->id);
-        static::assertSame('2026-06-10', $response->best_before);
+        static::assertSame('2026-06-10', $response->bestBefore);
     }
 
     public function testFromEntityKeepsNullBestBefore(): void
@@ -41,6 +41,6 @@ final class AddedStockEntryResponseTest extends TestCase
 
         $response = AddedStockEntryResponse::fromEntity($entry);
 
-        static::assertNull($response->best_before);
+        static::assertNull($response->bestBefore);
     }
 }

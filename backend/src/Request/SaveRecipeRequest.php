@@ -34,13 +34,13 @@ final readonly class SaveRecipeRequest
 
         #[Assert\Length(max: 1024)]
         #[Assert\Url]
-        public ?string $source_url = null
+        public ?string $sourceUrl = null
     ) {
     }
 
     /** Unique-key extractor for the ingredients constraint. */
     public static function ingredientProductId(mixed $ingredient): mixed
     {
-        return $ingredient instanceof RecipeIngredientPayload ? $ingredient->product_id : $ingredient;
+        return $ingredient instanceof RecipeIngredientPayload ? $ingredient->productId : $ingredient;
     }
 }

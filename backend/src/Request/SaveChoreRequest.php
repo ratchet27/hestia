@@ -18,11 +18,11 @@ final readonly class SaveChoreRequest
 
         #[Assert\NotBlank]
         #[Assert\Choice(choices: ['interval', 'fixed_weekly', 'fixed_monthly'])]
-        public string $schedule_type,
+        public string $scheduleType,
 
         #[Assert\NotBlank]
         #[Assert\Positive]
-        public int $schedule_value,
+        public int $scheduleValue,
 
         #[Assert\Length(max: 100)]
         public ?string $assignee = null
@@ -32,7 +32,7 @@ final readonly class SaveChoreRequest
     #[Assert\Callback]
     public function validateScheduleValue(ExecutionContextInterface $context): void
     {
-        $type = ScheduleType::tryFrom($this->schedule_type);
+        $type = ScheduleType::tryFrom($this->scheduleType);
 
         // Invalid schedule_type is already reported by Assert\Choice; don't add a
         // second, confusing violation here.
@@ -46,12 +46,12 @@ final readonly class SaveChoreRequest
             ScheduleType::INTERVAL => 365
         };
 
-        if ($this->schedule_value < 1 || $this->schedule_value > $max) {
+        if ($this->scheduleValue < 1 || $this->scheduleValue > $max) {
             $context
                 ->buildViolation('schedule_value must be between 1 and {{ max }} for schedule_type "{{ type }}".')
                 ->setParameter('{{ max }}', (string) $max)
-                ->setParameter('{{ type }}', $this->schedule_type)
-                ->atPath('schedule_value')
+                ->setParameter('{{ type }}', $this->scheduleType)
+                ->atPath('scheduleValue')
                 ->addViolation();
         }
     }

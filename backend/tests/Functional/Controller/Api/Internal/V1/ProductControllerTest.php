@@ -131,6 +131,19 @@ class ProductControllerTest extends WebTestCase
         static::assertListResponse($data, 1);
     }
 
+    /** The snake_case query name binds to the camelCase ProductListQuery::$includeArchived. */
+    public function testListIncludeArchivedBindsFromSnakeCaseQueryName(): void
+    {
+        $this->createProduct(['active' => true]);
+        $this->createProduct(['active' => false]);
+
+        static::assertListResponse(
+            static::assertJsonResponse($this->apiGet('/products', ['include_archived' => 'true']), Response::HTTP_OK),
+            2
+        );
+        static::assertListResponse(static::assertJsonResponse($this->apiGet('/products'), Response::HTTP_OK), 1);
+    }
+
     public function testListCombinedFilters(): void
     {
         $category = $this->createCategory(['name' => 'Beverages']);

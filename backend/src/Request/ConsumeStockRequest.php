@@ -11,11 +11,11 @@ final readonly class ConsumeStockRequest
     public function __construct(
         #[Assert\NotBlank]
         #[Assert\Uuid]
-        public string $product_id,
+        public string $productId,
 
         #[Assert\NotBlank]
         #[Assert\Uuid]
-        public string $location_id,
+        public string $locationId,
 
         #[Assert\Positive]
         public int $quantity = 1

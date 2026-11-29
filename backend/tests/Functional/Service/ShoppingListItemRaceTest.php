@@ -45,7 +45,7 @@ class ShoppingListItemRaceTest extends KernelTestCase
         $this->racingRepository(ShoppingListSource::AUTO, 2);
 
         $item = $this->service()->addItem(new AddShoppingItemRequest(
-            product_id: $product->getId()->toRfc4122(),
+            productId: $product->getId()->toRfc4122(),
             amount: 5,
             note: 'two packs'
         ));
