@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Command;
 
 use App\Entity\User;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -20,6 +21,7 @@ final class CreateUserCommand extends Command
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
+        private readonly UserRepository $userRepository,
         private readonly UserPasswordHasherInterface $hasher
     ) {
         parent::__construct();
@@ -55,7 +57,7 @@ final class CreateUserCommand extends Command
             return Command::FAILURE;
         }
 
-        if ($this->em->getRepository(User::class)->findOneBy(['username' => $username]) !== null) {
+        if ($this->userRepository->findOneBy(['username' => $username]) !== null) {
             $io->error(sprintf('User "%s" already exists.', $username));
 
             return Command::FAILURE;

@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Command;
 
 use App\Entity\User;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -20,6 +21,7 @@ final class SetUserPasswordCommand extends Command
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
+        private readonly UserRepository $userRepository,
         private readonly UserPasswordHasherInterface $hasher
     ) {
         parent::__construct();
@@ -40,7 +42,7 @@ final class SetUserPasswordCommand extends Command
         $io = new SymfonyStyle($input, $output);
 
         $username = (string) $input->getArgument('username');
-        $user = $this->em->getRepository(User::class)->findOneBy(['username' => $username]);
+        $user = $this->userRepository->findOneBy(['username' => $username]);
 
         if (!$user instanceof User) {
             $io->error(sprintf('User "%s" not found.', $username));
