@@ -163,191 +163,6 @@
                 }
             }
         },
-        "/api/internal/v1/products/{uuid}/barcodes": {
-            "get": {
-                "tags": [
-                    "Barcodes"
-                ],
-                "summary": "List product barcodes",
-                "description": "Returns all barcodes associated with a product.",
-                "operationId": "get_api_products_barcodes_list",
-                "parameters": [
-                    {
-                        "name": "uuid",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "List of barcodes for a product",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ],
-                                    "properties": {
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/BarcodeResponse"
-                                            }
-                                        },
-                                        "meta": {
-                                            "required": [
-                                                "total"
-                                            ],
-                                            "properties": {
-                                                "total": {
-                                                    "type": "integer"
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Product not found (PRODUCT_NOT_FOUND)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Not authenticated (UNAUTHENTICATED)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "Barcodes"
-                ],
-                "summary": "Add barcode to product",
-                "description": "Associates a new barcode with a product.",
-                "operationId": "post_api_products_barcodes_create",
-                "parameters": [
-                    {
-                        "name": "uuid",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CreateBarcodeRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "Barcode added to product",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "required": [
-                                        "data"
-                                    ],
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/BarcodeResponse"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Product not found (PRODUCT_NOT_FOUND)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "Barcode already exists (BARCODE_ALREADY_EXISTS)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Not authenticated (UNAUTHENTICATED)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Malformed or empty JSON body (BAD_REQUEST)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation failed (VALIDATION_ERROR)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/internal/v1/barcodes/{code}": {
             "get": {
                 "tags": [
@@ -397,59 +212,6 @@
                     },
                     "401": {
                         "description": "Not authenticated (UNAUTHENTICATED)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "Barcodes"
-                ],
-                "summary": "Delete barcode",
-                "description": "Removes a barcode from the system.",
-                "operationId": "delete_api_barcodes_delete",
-                "parameters": [
-                    {
-                        "name": "code",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "Barcode deleted"
-                    },
-                    "404": {
-                        "description": "Barcode not found (BARCODE_NOT_FOUND)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Not authenticated (UNAUTHENTICATED)",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiProblem"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Missing or invalid CSRF token: the X-CSRF-Token header must echo the XSRF-TOKEN cookie (CSRF_TOKEN_INVALID)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1621,7 +1383,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/CreateProductRequest"
+                                "$ref": "#/components/schemas/SaveProductRequest"
                             }
                         }
                     }
@@ -1646,7 +1408,7 @@
                         }
                     },
                     "409": {
-                        "description": "A barcode belongs to another product (BARCODE_ALREADY_EXISTS)",
+                        "description": "Another product has this name (PRODUCT_NAME_TAKEN), or a barcode belongs to another product (BARCODE_ALREADY_EXISTS)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1781,7 +1543,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/UpdateProductRequest"
+                                "$ref": "#/components/schemas/SaveProductRequest"
                             }
                         }
                     }
@@ -1816,7 +1578,7 @@
                         }
                     },
                     "409": {
-                        "description": "A barcode belongs to another product (BARCODE_ALREADY_EXISTS)",
+                        "description": "Another product has this name (PRODUCT_NAME_TAKEN), or a barcode belongs to another product (BARCODE_ALREADY_EXISTS)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3240,6 +3002,7 @@
                         "schema": {
                             "type": "integer",
                             "default": 7,
+                            "maximum": 3650,
                             "minimum": 0
                         }
                     }
@@ -4061,18 +3824,6 @@
                 "type": "object",
                 "additionalProperties": true
             },
-            "CreateBarcodeRequest": {
-                "required": [
-                    "barcode"
-                ],
-                "properties": {
-                    "barcode": {
-                        "type": "string",
-                        "maxLength": 50
-                    }
-                },
-                "type": "object"
-            },
             "SaveCategoryRequest": {
                 "required": [
                     "name"
@@ -4107,7 +3858,12 @@
                     "schedule_value": {
                         "type": "integer",
                         "minimum": 0,
-                        "exclusiveMinimum": true
+                        "exclusiveMinimum": true,
+                        "x-maximum-by-schedule-type": {
+                            "interval": 365,
+                            "fixed_weekly": 7,
+                            "fixed_monthly": 28
+                        }
                     },
                     "assignee": {
                         "type": "string",
@@ -4147,7 +3903,7 @@
                 },
                 "type": "object"
             },
-            "CreateProductRequest": {
+            "SaveProductRequest": {
                 "required": [
                     "name",
                     "category_id",
@@ -4195,54 +3951,6 @@
                 },
                 "type": "object"
             },
-            "UpdateProductRequest": {
-                "required": [
-                    "name",
-                    "category_id",
-                    "default_location_id"
-                ],
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "maxLength": 255
-                    },
-                    "category_id": {
-                        "type": "string"
-                    },
-                    "default_location_id": {
-                        "type": "string"
-                    },
-                    "default_expiry_days": {
-                        "type": "integer",
-                        "nullable": true,
-                        "maximum": 3650,
-                        "minimum": 1
-                    },
-                    "min_stock": {
-                        "type": "integer",
-                        "default": 0,
-                        "maximum": 100000,
-                        "minimum": 0
-                    },
-                    "unit": {
-                        "type": "string",
-                        "nullable": true,
-                        "maxLength": 50
-                    },
-                    "active": {
-                        "type": "boolean",
-                        "default": true
-                    },
-                    "barcodes": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        },
-                        "nullable": true
-                    }
-                },
-                "type": "object"
-            },
             "ProductDeleteQuery": {
                 "properties": {
                     "hard": {
@@ -4264,6 +3972,7 @@
                     "required_count": {
                         "type": "integer",
                         "default": 1,
+                        "maximum": 10000,
                         "minimum": 0,
                         "exclusiveMinimum": true
                     },
@@ -4316,6 +4025,7 @@
                     "amount": {
                         "type": "integer",
                         "default": 1,
+                        "maximum": 10000,
                         "minimum": 0,
                         "exclusiveMinimum": true
                     },
@@ -4332,6 +4042,7 @@
                     "amount": {
                         "type": "integer",
                         "nullable": true,
+                        "maximum": 10000,
                         "minimum": 0,
                         "exclusiveMinimum": true
                     },
@@ -4375,6 +4086,7 @@
                     "days": {
                         "type": "integer",
                         "default": 7,
+                        "maximum": 3650,
                         "minimum": 0
                     }
                 },
@@ -4421,6 +4133,7 @@
                     "quantity": {
                         "type": "integer",
                         "default": 1,
+                        "maximum": 10000,
                         "minimum": 0,
                         "exclusiveMinimum": true
                     }
@@ -4512,31 +4225,6 @@
                 },
                 "type": "object"
             },
-            "BarcodeResponse": {
-                "required": [
-                    "id",
-                    "barcode",
-                    "product_id",
-                    "created_at"
-                ],
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "barcode": {
-                        "type": "string"
-                    },
-                    "product_id": {
-                        "type": "string"
-                    },
-                    "created_at": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "type": "object"
-            },
             "CategoryResponse": {
                 "required": [
                     "id",
@@ -4565,6 +4253,31 @@
                     },
                     "name": {
                         "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "BarcodeResponse": {
+                "required": [
+                    "id",
+                    "barcode",
+                    "product_id",
+                    "created_at"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "barcode": {
+                        "type": "string"
+                    },
+                    "product_id": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
                     }
                 },
                 "type": "object"

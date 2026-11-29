@@ -6,7 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export interface UpdateProductRequest {
+export interface SaveProductRequest {
   /** @maxLength 255 */
   name: string;
   category_id: string;
@@ -22,11 +22,8 @@ export interface UpdateProductRequest {
      * @maximum 100000
      */
   min_stock?: number;
-  /**
-     * @maxLength 50
-     * @nullable
-     */
-  unit?: string | null;
+  /** @maxLength 50 */
+  unit?: string;
   active?: boolean;
   /** @nullable */
   barcodes?: string[] | null;

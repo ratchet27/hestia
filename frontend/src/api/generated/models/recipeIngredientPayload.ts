@@ -8,7 +8,10 @@
 
 export interface RecipeIngredientPayload {
   product_id: string;
-  /** @exclusiveMinimum 0 */
+  /**
+     * @maximum 10000
+     * @exclusiveMinimum 0
+     */
   required_count?: number;
   consume_on_cook?: boolean;
 }

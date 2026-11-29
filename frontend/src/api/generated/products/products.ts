@@ -7,14 +7,13 @@
  */
 import type {
   ApiProblem,
-  CreateProductRequest,
   DeleteApiProductsDeleteParams,
   GetApiProductsList200,
   GetApiProductsListParams,
   GetApiProductsShow200,
   PostApiProductsCreate201,
   PutApiProductsUpdate200,
-  UpdateProductRequest
+  SaveProductRequest
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -125,14 +124,14 @@ export const getPostApiProductsCreateUrl = () => {
  * Creates a new product in the inventory.
  * @summary Create product
  */
-export const postApiProductsCreate = async (createProductRequest: CreateProductRequest, options?: Parameters<typeof apiFetch>[1]): Promise<postApiProductsCreateResponse> => {
+export const postApiProductsCreate = async (saveProductRequest: SaveProductRequest, options?: Parameters<typeof apiFetch>[1]): Promise<postApiProductsCreateResponse> => {
 
   return apiFetch<postApiProductsCreateResponse>(getPostApiProductsCreateUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(createProductRequest)
+    body: JSON.stringify(saveProductRequest)
   }
 );}
 
@@ -242,14 +241,14 @@ export const getPutApiProductsUpdateUrl = (uuid: string,) => {
  * @summary Update product
  */
 export const putApiProductsUpdate = async (uuid: string,
-    updateProductRequest: UpdateProductRequest, options?: Parameters<typeof apiFetch>[1]): Promise<putApiProductsUpdateResponse> => {
+    saveProductRequest: SaveProductRequest, options?: Parameters<typeof apiFetch>[1]): Promise<putApiProductsUpdateResponse> => {
 
   return apiFetch<putApiProductsUpdateResponse>(getPutApiProductsUpdateUrl(uuid),
   {
     ...options,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(updateProductRequest)
+    body: JSON.stringify(saveProductRequest)
   }
 );}
 

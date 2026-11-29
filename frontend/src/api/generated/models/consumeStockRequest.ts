@@ -9,6 +9,9 @@
 export interface ConsumeStockRequest {
   product_id: string;
   location_id: string;
-  /** @exclusiveMinimum 0 */
+  /**
+     * @maximum 10000
+     * @exclusiveMinimum 0
+     */
   quantity?: number;
 }
