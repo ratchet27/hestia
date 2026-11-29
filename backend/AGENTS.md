@@ -187,7 +187,11 @@ together with `ApiProblem::jsonSerialize()`.
 - Doctrine ORM with attributes
 - Repository pattern for queries
 - UUID primary keys preferred
-- For unique fields: use BOTH `#[UniqueEntity]` (validation) AND `#[ORM\Column(unique: true)]` (database constraint)
+- No validation on entities (`Assert\*`, `#[UniqueEntity]`): input rules live on the Request DTOs only.
+- Unique fields: `#[ORM\Column(unique: true)]` is the only check. Flush through
+  `App\Service\UniqueConstraint::flushOr()` and turn the violation into a 409 `*_NAME_TAKEN` /
+  `BARCODE_ALREADY_EXISTS` (race-safe, no pre-check). It must be the request's last write: a failed
+  flush closes the EntityManager.
 
 ### Errors
 

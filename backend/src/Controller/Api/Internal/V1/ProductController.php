@@ -7,10 +7,9 @@ namespace App\Controller\Api\Internal\V1;
 use App\OpenApi\DataResponse;
 use App\OpenApi\ListResponse;
 use App\OpenApi\ProblemResponse;
-use App\Request\CreateProductRequest;
 use App\Request\ProductDeleteQuery;
 use App\Request\ProductListQuery;
-use App\Request\UpdateProductRequest;
+use App\Request\SaveProductRequest;
 use App\Response\Product\ProductResponse;
 use App\Service\ProductService;
 use OpenApi\Attributes as OA;
@@ -75,14 +74,17 @@ final class ProductController extends AbstractController
     #[Route('/products', name: 'api_products_create', methods: ['POST'])]
     #[OA\Post(description: 'Creates a new product in the inventory.', summary: 'Create product')]
     #[DataResponse(ProductResponse::class, 'Product created', Response::HTTP_CREATED)]
-    #[ProblemResponse(Response::HTTP_CONFLICT, 'A barcode belongs to another product (BARCODE_ALREADY_EXISTS)')]
+    #[ProblemResponse(
+        Response::HTTP_CONFLICT,
+        'Another product has this name (PRODUCT_NAME_TAKEN), or a barcode belongs to another product (BARCODE_ALREADY_EXISTS)'
+    )]
     #[ProblemResponse(
         Response::HTTP_UNPROCESSABLE_ENTITY,
         'Validation failed (VALIDATION_ERROR), or the category or location does not exist (INVALID_CATEGORY_REFERENCE, INVALID_LOCATION_REFERENCE)'
     )]
     public function create(
         #[MapRequestPayload]
-        CreateProductRequest $request
+        SaveProductRequest $request
     ): JsonResponse {
         $product = $this->productService->createProduct($request);
 
@@ -101,7 +103,10 @@ final class ProductController extends AbstractController
     #[OA\Put(description: 'Updates an existing product.', summary: 'Update product')]
     #[DataResponse(ProductResponse::class, 'Product updated')]
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Product not found (PRODUCT_NOT_FOUND)')]
-    #[ProblemResponse(Response::HTTP_CONFLICT, 'A barcode belongs to another product (BARCODE_ALREADY_EXISTS)')]
+    #[ProblemResponse(
+        Response::HTTP_CONFLICT,
+        'Another product has this name (PRODUCT_NAME_TAKEN), or a barcode belongs to another product (BARCODE_ALREADY_EXISTS)'
+    )]
     #[ProblemResponse(
         Response::HTTP_UNPROCESSABLE_ENTITY,
         'Validation failed (VALIDATION_ERROR), or the category or location does not exist (INVALID_CATEGORY_REFERENCE, INVALID_LOCATION_REFERENCE)'
@@ -109,7 +114,7 @@ final class ProductController extends AbstractController
     public function update(
         Uuid $uuid,
         #[MapRequestPayload]
-        UpdateProductRequest $request
+        SaveProductRequest $request
     ): JsonResponse {
         $product = $this->productService->updateProduct($uuid, $request);
 

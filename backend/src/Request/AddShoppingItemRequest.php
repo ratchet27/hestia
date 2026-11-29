@@ -9,6 +9,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 final readonly class AddShoppingItemRequest
 {
+    public const int MAX_AMOUNT = 10_000;
+
     public function __construct(
         #[Assert\Uuid]
         public ?string $productId = null,
@@ -17,6 +19,7 @@ final readonly class AddShoppingItemRequest
         public ?string $customName = null,
 
         #[Assert\Positive]
+        #[Assert\LessThanOrEqual(self::MAX_AMOUNT)]
         public int $amount = 1,
 
         #[Assert\Length(max: 500)]

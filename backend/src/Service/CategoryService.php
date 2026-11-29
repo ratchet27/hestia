@@ -12,7 +12,6 @@ use App\Repository\CategoryRepository;
 use App\Repository\ProductRepository;
 use App\Request\SaveCategoryRequest;
 use App\Response\Category\CategoryListItemResponse;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -61,7 +60,10 @@ readonly class CategoryService
         $category->setName($request->name);
 
         $this->em->persist($category);
-        $this->flushOrNameTaken($request->name);
+        UniqueConstraint::flushOr(
+            $this->em,
+            static fn(): CategoryNameTakenException => new CategoryNameTakenException($request->name)
+        );
 
         return $category;
     }
@@ -72,7 +74,10 @@ readonly class CategoryService
 
         if ($request->name !== $category->getName()) {
             $category->setName($request->name);
-            $this->flushOrNameTaken($request->name);
+            UniqueConstraint::flushOr(
+                $this->em,
+                static fn(): CategoryNameTakenException => new CategoryNameTakenException($request->name)
+            );
         }
 
         return $category;
@@ -94,18 +99,5 @@ readonly class CategoryService
     public function usageCount(Category $category): int
     {
         return $this->productRepository->count(['category' => $category]);
-    }
-
-    /**
-     * The DB unique constraint is the single authority for name uniqueness;
-     * translate its violation (incl. the concurrent-create race) into a clean 409.
-     */
-    private function flushOrNameTaken(string $name): void
-    {
-        try {
-            $this->em->flush();
-        } catch (UniqueConstraintViolationException) {
-            throw new CategoryNameTakenException($name);
-        }
     }
 }

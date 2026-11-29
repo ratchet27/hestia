@@ -10,6 +10,7 @@ final readonly class UpdateShoppingItemRequest
 {
     public function __construct(
         #[Assert\Positive]
+        #[Assert\LessThanOrEqual(AddShoppingItemRequest::MAX_AMOUNT)]
         public ?int $amount = null,
 
         #[Assert\Length(max: 500)]

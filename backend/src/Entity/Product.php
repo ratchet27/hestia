@@ -9,14 +9,11 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Uid\Uuid;
-use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 #[ORM\Table(name: 'products')]
 #[ORM\HasLifecycleCallbacks]
-#[UniqueEntity(fields: ['name'], message: 'Product with this name already exists')]
 // @mago-ignore lint:too-many-properties
 class Product
 {
@@ -25,30 +22,23 @@ class Product
     private Uuid $id;
 
     #[ORM\Column(length: 255, unique: true)]
-    #[Assert\NotBlank]
-    #[Assert\Length(max: 255)]
     private string $name;
 
     #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'products')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Assert\NotNull]
     private Category $category;
 
     #[ORM\ManyToOne(targetEntity: Location::class, inversedBy: 'products')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Assert\NotNull]
     private Location $defaultLocation;
 
     #[ORM\Column(nullable: true)]
-    #[Assert\Positive]
     private ?int $defaultExpiryDays = null;
 
     #[ORM\Column(options: ['default' => 0])]
-    #[Assert\PositiveOrZero]
     private int $minStock = 0;
 
     #[ORM\Column(length: 50, options: ['default' => 'piece'])]
-    #[Assert\Length(max: 50)]
     private string $unit = 'piece';
 
     #[ORM\Column(options: ['default' => true])]

@@ -13,7 +13,6 @@ use App\Repository\ProductRepository;
 use App\Repository\StockEntryRepository;
 use App\Request\SaveLocationRequest;
 use App\Response\Location\LocationListItemResponse;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -65,7 +64,10 @@ readonly class LocationService
         $location->setName($request->name);
 
         $this->em->persist($location);
-        $this->flushOrNameTaken($request->name);
+        UniqueConstraint::flushOr(
+            $this->em,
+            static fn(): LocationNameTakenException => new LocationNameTakenException($request->name)
+        );
 
         return $location;
     }
@@ -76,7 +78,10 @@ readonly class LocationService
 
         if ($request->name !== $location->getName()) {
             $location->setName($request->name);
-            $this->flushOrNameTaken($request->name);
+            UniqueConstraint::flushOr(
+                $this->em,
+                static fn(): LocationNameTakenException => new LocationNameTakenException($request->name)
+            );
         }
 
         return $location;
@@ -101,18 +106,5 @@ readonly class LocationService
             $this->productRepository->count(['defaultLocation' => $location])
             + $this->stockEntryRepository->count(['location' => $location])
         );
-    }
-
-    /**
-     * The DB unique constraint is the single authority for name uniqueness;
-     * translate its violation (incl. the concurrent-create race) into a clean 409.
-     */
-    private function flushOrNameTaken(string $name): void
-    {
-        try {
-            $this->em->flush();
-        } catch (UniqueConstraintViolationException) {
-            throw new LocationNameTakenException($name);
-        }
     }
 }

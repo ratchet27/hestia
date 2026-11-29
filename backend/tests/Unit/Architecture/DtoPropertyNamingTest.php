@@ -29,9 +29,11 @@ final class DtoPropertyNamingTest extends TestCase
         foreach ($files as $file) {
             $class = 'App\\' . str_replace(['/', '.php'], ['\\', ''], substr($file->getPathname(), strlen($src) + 1));
             foreach (new \ReflectionClass($class)->getProperties(\ReflectionProperty::IS_PUBLIC) as $property) {
-                if (str_contains($property->getName(), '_')) {
-                    $offenders[] = $class . '::$' . $property->getName();
+                if (!str_contains($property->getName(), '_')) {
+                    continue;
                 }
+
+                $offenders[] = $class . '::$' . $property->getName();
             }
         }
 

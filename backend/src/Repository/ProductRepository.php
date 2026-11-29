@@ -141,16 +141,16 @@ class ProductRepository extends ServiceEntityRepository
         );
     }
 
-    public function exists(Uuid $id): bool
+    /**
+     * Whether a product other than $exceptId already has this name. Plain DBAL, so it
+     * still works after a failed flush closed the EntityManager.
+     */
+    public function isNameTakenByAnother(string $name, Uuid $exceptId): bool
     {
-        return null !== $this
-            ->createQueryBuilder('p')
-            ->select('1')
-            ->where('p.id = :id')
-            ->setParameter('id', $id)
-            ->setMaxResults(1)
-            ->getQuery()
-            ->getOneOrNullResult();
+        return false !== $this
+            ->getEntityManager()
+            ->getConnection()
+            ->fetchOne('SELECT 1 FROM products WHERE name = ? AND id <> ?', [$name, $exceptId->toRfc4122()]);
     }
 
     public function findOneWithBarcodes(Uuid $id): ?Product

@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Request;
 
 use App\Enum\ScheduleType;
+use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
@@ -22,6 +23,8 @@ final readonly class SaveChoreRequest
 
         #[Assert\NotBlank]
         #[Assert\Positive]
+        // The per-type maximum is checked in validateScheduleValue(), which nelmio cannot read.
+        #[OA\Property(x: ['maximum-by-schedule-type' => ScheduleType::MAX_VALUE])]
         public int $scheduleValue,
 
         #[Assert\Length(max: 100)]
@@ -40,11 +43,7 @@ final readonly class SaveChoreRequest
             return;
         }
 
-        $max = match ($type) {
-            ScheduleType::FIXED_WEEKLY => 7,
-            ScheduleType::FIXED_MONTHLY => 28,
-            ScheduleType::INTERVAL => 365
-        };
+        $max = $type->maxValue();
 
         if ($this->scheduleValue < 1 || $this->scheduleValue > $max) {
             $context

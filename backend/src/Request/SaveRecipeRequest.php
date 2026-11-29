@@ -26,7 +26,7 @@ final readonly class SaveRecipeRequest
             normalizer: [self::class, 'ingredientProductId'],
             message: 'Each product may appear in a recipe only once.'
         )]
-        // Documentation only (see CreateProductRequest::$barcodes); deserialisation follows the docblock.
+        // Documentation only (see SaveProductRequest::$barcodes); deserialisation follows the docblock.
         #[OA\Property(type: 'array', items: new OA\Items(ref: new Model(type: RecipeIngredientPayload::class)))]
         public array $ingredients = [],
 
