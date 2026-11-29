@@ -2,8 +2,8 @@ import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../../api/client";
-import { getApiBarcodesLookup } from "../../../api/generated/barcodes/barcodes";
 import type { ProductResponse } from "../../../api/generated/models";
+import { lookupBarcode } from "../../../api/queries/barcodes";
 import { Modal } from "../../../components/Modal";
 
 interface ScanModalProps {
@@ -32,10 +32,7 @@ export function ScanModal({
 
     setIsLoading(true);
     try {
-      const response = await getApiBarcodesLookup(trimmed);
-      if (response.status === 200 && response.data.data) {
-        onProductFound(response.data.data);
-      }
+      onProductFound(await lookupBarcode(trimmed));
     } catch (error) {
       if (error instanceof ApiError && error.isNotFound) {
         onBarcodeNotFound(trimmed);

@@ -11,7 +11,7 @@ import type {
   TaskResponse,
 } from "@/api/generated/models";
 
-export function createProduct(
+function createProduct(
   overrides: Partial<ProductBriefResponse> = {},
 ): ProductBriefResponse {
   return {

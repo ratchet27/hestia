@@ -318,8 +318,8 @@ Telegram acts as a lightweight awareness layer on top of this UI.
 ## 18. Testing & Quality
 
 - Backend: PHPUnit (unit + functional controller tests, Zenstruck Foundry
-  factories, `ResetDatabase`). Gate: `make lint` (Rector → Mago format/lint/analyze
-  → PHPStan) — see `backend/AGENTS.md`.
+  factories, `ResetDatabase` on the migrated schema). Gate: `make lint` (Rector →
+  Mago format/lint/analyze → PHPStan → Deptrac) — see `backend/AGENTS.md`.
 - Frontend: Vitest + MSW + Testing Library. Gate: `bun run check` + `bun run test:run`
   — see `frontend/AGENTS.md`.
 

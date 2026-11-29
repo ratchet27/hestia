@@ -5,7 +5,7 @@ import type {
   LocationListItemResponse,
 } from "../../api/generated/models";
 
-export type ManagedItem = CategoryListItemResponse | LocationListItemResponse;
+type ManagedItem = CategoryListItemResponse | LocationListItemResponse;
 
 interface ManagedListProps {
   title: string;

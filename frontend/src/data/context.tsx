@@ -1,14 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, type ReactElement, type ReactNode } from "react";
-import {
-  getApiAuthCsrf,
-  getApiAuthMe,
-  postApiAuthLogin,
-  postApiAuthLogout,
-} from "../api/generated/auth/auth";
 import type { UserResponse } from "../api/generated/models";
+import * as authApi from "../api/queries/auth";
 import { queryKeys } from "../api/queries/keys";
-import { unwrap } from "../api/queries/unwrap";
 
 export interface AuthContextValue {
   user: UserResponse | null;
@@ -33,7 +27,7 @@ export function AuthProvider({ children }: AuthProviderProps): ReactElement {
     queryKey: queryKeys.auth.me,
     queryFn: async (): Promise<UserResponse | null> => {
       try {
-        return unwrap(await getApiAuthMe());
+        return await authApi.fetchCurrentUser();
       } catch {
         return null;
       }
@@ -46,18 +40,18 @@ export function AuthProvider({ children }: AuthProviderProps): ReactElement {
     // Primes the XSRF-TOKEN cookie the login POST must echo; a failure here
     // surfaces as a 403 on the login call itself.
     try {
-      await getApiAuthCsrf();
+      await authApi.fetchCsrfCookie();
     } catch {
       // ignore
     }
 
-    const me = unwrap(await postApiAuthLogin({ username, password }));
+    const me = await authApi.login(username, password);
     queryClient.setQueryData(queryKeys.auth.me, me);
   };
 
   const logout = async (): Promise<void> => {
     try {
-      await postApiAuthLogout();
+      await authApi.logout();
     } catch {
       // The cookie is gone either way; the UI treats the user as signed out.
     }
