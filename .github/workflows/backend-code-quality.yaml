@@ -43,7 +43,7 @@ jobs:
         with:
           version: 1.46.0
 
-      # Mirrors `make lint` order: rector -> mago -> phpstan.
+      # Mirrors `make lint` order: rector -> mago -> phpstan -> deptrac.
       # CI runs each tool in check mode; locally `make lint` auto-fixes.
       - name: Run Rector
         run: vendor/bin/rector process --dry-run --no-progress-bar
@@ -60,3 +60,6 @@ jobs:
             --error-format=github \
             --no-progress \
             --memory-limit=512M
+
+      - name: Run Deptrac
+        run: vendor/bin/deptrac analyse --no-progress --formatter=github-actions

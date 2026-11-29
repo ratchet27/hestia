@@ -4,6 +4,13 @@ when@dev: &dev
         persistence:
             # Flush only once per call of `PersistentObjectFactory::create()`
             flush_once: true
+        # ResetDatabase builds the test DB by running the migrations, not from
+        # the entity mapping, so tests see DB-only constraints (e.g. the partial
+        # unique index shopping_list_product_unique) and a mapping change
+        # without a migration fails. Only the ResetDatabase trait reads this.
+        orm:
+            reset:
+                mode: migrate
 
     # Factories and the dev fixture story live under tests/ (dev-only dependency);
     # register them as services here so Foundry can autowire them in dev and test.

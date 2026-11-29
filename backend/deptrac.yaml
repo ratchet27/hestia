@@ -1,0 +1,68 @@
+# Layer rules for src/. Runs last in `make lint` and in CI's Code Quality job.
+#
+# deptrac's ruleset is an allow-list: a layer may depend on its own classes and
+# on the layers listed for it; anything else that belongs to a layer is a
+# violation. Namespaces that are not a layer here (Command, Enum, Exception,
+# EventListener, ...) are "uncovered" and unconstrained. Vendor classes are
+# uncovered too, except the Doctrine entity managers, which get their own layer
+# so that controllers cannot reach for them.
+deptrac:
+  paths:
+    - ./src
+  cache_file: var/.deptrac.cache
+  layers:
+    - name: Controller
+      collectors:
+        - type: classLike
+          value: ^App\\Controller\\
+    - name: Entity
+      collectors:
+        - type: classLike
+          value: ^App\\Entity\\
+    - name: Repository
+      collectors:
+        - type: classLike
+          value: ^App\\Repository\\
+    - name: Service
+      collectors:
+        - type: classLike
+          value: ^App\\Service\\
+    - name: Request
+      collectors:
+        - type: classLike
+          value: ^App\\Request\\
+    - name: Response
+      collectors:
+        - type: classLike
+          value: ^App\\Response\\
+    - name: EntityManager
+      collectors:
+        - type: classLike
+          value: ^Doctrine\\(ORM\\EntityManager(Interface)?|Persistence\\(ObjectManager|ManagerRegistry))$
+  ruleset:
+    # Not Repository, not EntityManager: controllers go through services.
+    Controller: [Entity, Service, Request, Response]
+    # Not Request, Response, Service, Controller, Repository. The only Entity ->
+    # Repository edge is the `repositoryClass:` argument of #[ORM\Entity], which
+    # skip_violations below allows one entity at a time.
+    Entity: [EntityManager]
+    # Not Service, Controller, Request, Response.
+    Repository: [Entity, EntityManager]
+    # Not Controller.
+    Service: [Entity, Repository, Request, Response, EntityManager]
+    # Request/Response DTOs: not Service, Repository, Controller.
+    Request: [Entity, Response, EntityManager]
+    Response: [Entity, Request, EntityManager]
+  # #[ORM\Entity(repositoryClass: XRepository::class)] is the one allowed
+  # Entity -> Repository edge. A new entity adds its own line here.
+  skip_violations:
+    App\Entity\Barcode: [App\Repository\BarcodeRepository]
+    App\Entity\Category: [App\Repository\CategoryRepository]
+    App\Entity\Chore: [App\Repository\ChoreRepository]
+    App\Entity\Location: [App\Repository\LocationRepository]
+    App\Entity\Product: [App\Repository\ProductRepository]
+    App\Entity\Recipe: [App\Repository\RecipeRepository]
+    App\Entity\ShoppingListItem: [App\Repository\ShoppingListItemRepository]
+    App\Entity\StockEntry: [App\Repository\StockEntryRepository]
+    App\Entity\Task: [App\Repository\TaskRepository]
+    App\Entity\User: [App\Repository\UserRepository]
