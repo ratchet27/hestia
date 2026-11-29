@@ -56,7 +56,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`bg-white rounded-2xl w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto outline-none ${
+        className={`bg-surface rounded-2xl w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto outline-none ${
           size === "lg" ? "max-w-lg" : "max-w-md"
         }`}
       >

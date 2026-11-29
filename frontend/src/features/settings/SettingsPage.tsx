@@ -18,6 +18,9 @@ import {
   useTelegramStatus,
 } from "../../api/queries/telegram";
 import { LanguageSwitcher } from "../../components/LanguageSwitcher";
+import { PageHeader } from "../../components/PageHeader";
+import { Button } from "../../components/ui/Button";
+import { Card } from "../../components/ui/Card";
 import { ManagedList } from "./ManagedList";
 
 export function SettingsPage(): ReactElement {
@@ -48,25 +51,23 @@ export function SettingsPage(): ReactElement {
 
   return (
     <div className="p-8">
-      <div className="mb-6">
-        <h2 className="text-3xl font-bold text-stone-800">
-          {t("settings.title")}
-        </h2>
-        <p className="text-stone-500 mt-1">{t("settings.subtitle")}</p>
-      </div>
+      <PageHeader
+        title={t("settings.title")}
+        subtitle={t("settings.subtitle")}
+      />
 
       <div className="max-w-5xl space-y-6">
         {/* Top row: the two compact cards, equal height (grid stretch) */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-stone-200">
-            <h3 className="font-semibold text-stone-800 mb-4">
+          <Card className="p-6">
+            <h3 className="font-semibold text-ink mb-4">
               {t("settings.language")}
             </h3>
             <LanguageSwitcher />
-          </div>
+          </Card>
 
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-stone-200">
-            <h3 className="font-semibold text-stone-800 mb-4">
+          <Card className="p-6">
+            <h3 className="font-semibold text-ink mb-4">
               {t("settings.telegram")}
             </h3>
             <div className="space-y-3">
@@ -83,16 +84,14 @@ export function SettingsPage(): ReactElement {
                   </span>
                 )}
               </div>
-              <button
-                type="button"
+              <Button
                 onClick={onTest}
                 disabled={!telegram.data?.configured || sendTest.isPending}
-                className="px-4 py-2 text-sm rounded-lg bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-40"
               >
                 {t("settings.telegramSendTest")}
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         </div>
 
         {/* Bottom row: the two lists, top-aligned (uneven bottoms are fine) */}

@@ -35,7 +35,7 @@ export function Navigation(): ReactElement {
               className={({ isActive }) =>
                 `w-full flex items-center gap-3 px-5 py-3 text-left transition-all ${
                   isActive
-                    ? "bg-amber-600 text-white"
+                    ? "bg-brand-strong text-white"
                     : "hover:bg-stone-800 hover:text-white"
                 }`
               }

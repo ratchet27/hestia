@@ -83,9 +83,11 @@ describe("AddStockModal", () => {
     // Try to submit without selecting product
     await user.click(screen.getByRole("button", { name: /Добавить/i }));
 
-    // Check for error message using role="alert"
+    // The error text is attached to the product select, not just on screen.
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toBeInTheDocument();
+      expect(
+        screen.getByRole("combobox", { name: "Товар" }),
+      ).toHaveAccessibleDescription("Выберите товар");
     });
     expect(onSubmit).not.toHaveBeenCalled();
   });

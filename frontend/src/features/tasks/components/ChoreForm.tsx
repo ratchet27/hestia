@@ -6,6 +6,8 @@ import {
   ScheduleType,
 } from "../../../api/generated/models";
 import { FormActions } from "../../../components/FormActions";
+import { Input, Select } from "../../../components/ui/controls";
+import { Field } from "../../../components/ui/Field";
 
 /**
  * Largest schedule_value per type. Mirrors the backend's ScheduleType::MAX_VALUE,
@@ -71,63 +73,47 @@ export function ChoreForm({
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
-      <div>
-        <label
-          htmlFor="chore-name"
-          className="block text-sm font-medium text-stone-700 mb-1"
-        >
-          {t("tasks.chores.form.name")}
-        </label>
-        <input
-          id="chore-name"
+      <Field
+        id="chore-name"
+        label={t("tasks.chores.form.name")}
+        error={errors.name?.message}
+      >
+        <Input
           type="text"
           placeholder={t("tasks.chores.form.namePlaceholder")}
           {...register("name", {
             required: t("tasks.chores.form.nameRequired"),
           })}
-          className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
         />
-        {errors.name && (
-          <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
-        )}
-      </div>
+      </Field>
 
-      <div>
-        <label
-          htmlFor="chore-schedule-type"
-          className="block text-sm font-medium text-stone-700 mb-1"
-        >
-          {t("tasks.chores.form.scheduleType")}
-        </label>
-        <select
-          id="chore-schedule-type"
+      <Field
+        id="chore-schedule-type"
+        label={t("tasks.chores.form.scheduleType")}
+      >
+        <Select
           {...register("schedule_type", {
             required: t("tasks.chores.form.scheduleTypeRequired"),
           })}
-          className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
         >
           {Object.values(ScheduleType).map((type) => (
             <option key={type} value={type}>
               {t(SCHEDULE_TYPE_LABEL[type])}
             </option>
           ))}
-        </select>
-      </div>
+        </Select>
+      </Field>
 
-      <div>
-        <label
-          htmlFor="chore-schedule-value"
-          className="block text-sm font-medium text-stone-700 mb-1"
-        >
-          {t("tasks.chores.form.scheduleValue")}
-        </label>
+      <Field
+        id="chore-schedule-value"
+        label={t("tasks.chores.form.scheduleValue")}
+        error={errors.schedule_value?.message}
+      >
         {scheduleType === "fixed_weekly" ? (
-          <select
-            id="chore-schedule-value"
+          <Select
             {...register("schedule_value", {
               required: t("tasks.chores.form.scheduleValueRequired"),
             })}
-            className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           >
             {Array.from(
               { length: SCHEDULE_VALUE_MAX.fixed_weekly },
@@ -137,10 +123,9 @@ export function ChoreForm({
                 {t(`tasks.weekdays.${day}`)}
               </option>
             ))}
-          </select>
+          </Select>
         ) : (
-          <input
-            id="chore-schedule-value"
+          <Input
             type="number"
             min={1}
             max={SCHEDULE_VALUE_MAX[scheduleType]}
@@ -156,31 +141,17 @@ export function ChoreForm({
                 message: t("tasks.chores.form.scheduleValueRequired"),
               },
             })}
-            className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
         )}
-        {errors.schedule_value && (
-          <p className="mt-1 text-sm text-red-600">
-            {errors.schedule_value.message}
-          </p>
-        )}
-      </div>
+      </Field>
 
-      <div>
-        <label
-          htmlFor="chore-assignee"
-          className="block text-sm font-medium text-stone-700 mb-1"
-        >
-          {t("tasks.chores.form.assignee")}
-        </label>
-        <input
-          id="chore-assignee"
+      <Field id="chore-assignee" label={t("tasks.chores.form.assignee")}>
+        <Input
           type="text"
           placeholder={t("tasks.chores.form.assigneePlaceholder")}
           {...register("assignee")}
-          className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
         />
-      </div>
+      </Field>
 
       <FormActions
         onCancel={onCancel}

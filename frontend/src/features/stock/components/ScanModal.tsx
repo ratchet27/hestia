@@ -6,6 +6,8 @@ import { reportError } from "../../../api/errors";
 import type { ProductResponse } from "../../../api/generated/models";
 import { lookupBarcode } from "../../../api/queries/barcodes";
 import { Modal } from "../../../components/Modal";
+import { Button } from "../../../components/ui/Button";
+import { Input } from "../../../components/ui/controls";
 
 interface ScanModalProps {
   onProductFound: (product: ProductResponse) => void;
@@ -56,40 +58,37 @@ export function ScanModal({
   return (
     <Modal title={t("scan.title")} onClose={onClose}>
       <div className="space-y-4">
-        <div>
-          <input
-            ref={inputRef}
-            type="text"
-            value={barcode}
-            onChange={(e) => setBarcode(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={t("scan.placeholder")}
-            disabled={isLoading}
-            className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50"
-          />
-        </div>
+        <Input
+          ref={inputRef}
+          type="text"
+          value={barcode}
+          onChange={(e) => setBarcode(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={t("scan.placeholder")}
+          aria-label={t("scan.placeholder")}
+          disabled={isLoading}
+        />
 
         <div className="flex gap-3">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={onClose}
             disabled={isLoading}
-            className="flex-1 px-4 py-2 border border-stone-300 rounded-lg hover:bg-stone-50 transition-colors disabled:opacity-50"
+            className="flex-1"
           >
             {t("common.cancel")}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             onClick={handleLookup}
             disabled={isLoading || !barcode.trim()}
-            className="flex-1 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors disabled:opacity-50"
+            className="flex-1"
           >
             {isLoading ? (
               <span className="inline-block animate-spin">...</span>
             ) : (
               t("scan.lookup")
             )}
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

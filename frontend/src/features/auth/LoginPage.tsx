@@ -2,6 +2,7 @@ import { type FormEvent, type ReactElement, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
 import { errorMessage } from "../../api/errors";
+import { Button } from "../../components/ui/Button";
 import { useAuth } from "../../data/hooks";
 
 export function LoginPage(): ReactElement {
@@ -102,13 +103,9 @@ export function LoginPage(): ReactElement {
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full py-2 px-4 bg-amber-600 hover:bg-amber-500 text-white font-medium rounded transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-          >
+          <Button type="submit" disabled={isSubmitting} className="w-full">
             {isSubmitting ? t("auth.submitting") : t("auth.submit")}
-          </button>
+          </Button>
         </form>
       </div>
     </div>
