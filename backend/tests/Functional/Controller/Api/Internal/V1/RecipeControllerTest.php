@@ -14,6 +14,7 @@ use App\Tests\Factory\UserFactory;
 use App\Tests\Functional\Trait\ApiTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -27,6 +28,13 @@ class RecipeControllerTest extends WebTestCase
     {
         $this->client = static::createClient();
         $this->loginAs(UserFactory::createOne());
+    }
+
+    public function testShowMissingRecipeIsNotFound(): void
+    {
+        $data = static::assertErrorResponse($this->apiGet('/recipes/' . Uuid::v7()), Response::HTTP_NOT_FOUND);
+
+        static::assertSame('RECIPE_NOT_FOUND', $data['type']);
     }
 
     public function testCreateRecipe(): void

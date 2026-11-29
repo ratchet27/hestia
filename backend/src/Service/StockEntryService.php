@@ -18,6 +18,7 @@ use App\Request\AddStockRequest;
 use App\Request\ConsumeStockRequest;
 use App\Request\StockSummaryQuery;
 use App\Request\UpdateStockEntryRequest;
+use App\Response\Stock\AddStockResultResponse;
 use App\Response\Stock\ConsumeResultResponse;
 use App\Response\Stock\ExpiringEntryResponse;
 use App\Response\Stock\LocationQuantityResponse;
@@ -30,6 +31,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
 
+// Class-level metrics (they score the whole class, so they cannot sit on a method): the stock
+// write paths (add, FIFO consume, update, delete) and its read models live together on purpose.
 // @mago-ignore lint:cyclomatic-complexity
 // @mago-ignore lint:kan-defect
 class StockEntryService
@@ -46,30 +49,23 @@ class StockEntryService
     }
 
     /**
-     * Add stock entries (creates N entries for quantity N).
-     *
-     * @return list<StockEntry>
+     * Creates N entries for quantity N.
      */
-    public function addStock(AddStockRequest $request): array
+    public function addStock(AddStockRequest $request): AddStockResultResponse
     {
         $productId = Uuid::fromString($request->productId);
         $locationId = Uuid::fromString($request->locationId);
 
-        $product = $this->productRepository->find($productId);
-        if ($product === null) {
-            throw new InvalidProductReferenceException($productId);
-        }
+        $product = $this->productRepository->find($productId) ?? throw new InvalidProductReferenceException($productId);
 
         if (!$product->isActive()) {
             throw new ProductNotActiveException($productId);
         }
 
-        $location = $this->locationRepository->find($locationId);
-        if ($location === null) {
-            throw new InvalidLocationReferenceException($locationId);
-        }
+        $location = $this->locationRepository->find($locationId) ?? throw new InvalidLocationReferenceException(
+            $locationId
+        );
 
-        // Calculate best_before
         $bestBefore = match (true) {
             $request->bestBefore !== null => $this->householdCalendar->parseDate($request->bestBefore),
             $product->getDefaultExpiryDays() !== null => $this->householdCalendar
@@ -90,10 +86,9 @@ class StockEntryService
 
         $this->entityManager->flush();
 
-        // Dispatch stock change event
         $this->messageBus->dispatch(new StockChangedMessage($productId));
 
-        return $entries;
+        return AddStockResultResponse::fromEntities($entries);
     }
 
     /**
@@ -104,15 +99,8 @@ class StockEntryService
         $productId = Uuid::fromString($request->productId);
         $locationId = Uuid::fromString($request->locationId);
 
-        $product = $this->productRepository->find($productId);
-        if ($product === null) {
-            throw new InvalidProductReferenceException($productId);
-        }
-
-        $location = $this->locationRepository->find($locationId);
-        if ($location === null) {
-            throw new InvalidLocationReferenceException($locationId);
-        }
+        $this->productRepository->find($productId) ?? throw new InvalidProductReferenceException($productId);
+        $this->locationRepository->find($locationId) ?? throw new InvalidLocationReferenceException($locationId);
 
         $deletedIds = $this->entityManager->wrapInTransaction(fn(): array => $this->consumeFifo(
             $productId,
@@ -193,24 +181,15 @@ class StockEntryService
             : InsufficientStockException::acrossLocations($requested, $available);
     }
 
-    /**
-     * Update a stock entry (location and/or best_before).
-     */
-    public function updateEntry(Uuid $entryId, UpdateStockEntryRequest $request): StockEntry
+    public function updateEntry(Uuid $entryId, UpdateStockEntryRequest $request): StockEntryResponse
     {
-        $entry = $this->stockEntryRepository->find($entryId);
-        if ($entry === null) {
-            throw new StockEntryNotFoundException($entryId);
-        }
+        $entry = $this->getStockEntry($entryId);
 
         if ($request->locationId !== null) {
             $locationId = Uuid::fromString($request->locationId);
-            $location = $this->locationRepository->find($locationId);
-            if ($location === null) {
-                throw new InvalidLocationReferenceException($locationId);
-            }
-
-            $entry->setLocation($location);
+            $entry->setLocation(
+                $this->locationRepository->find($locationId) ?? throw new InvalidLocationReferenceException($locationId)
+            );
         }
 
         if ($request->bestBefore !== null) {
@@ -219,24 +198,17 @@ class StockEntryService
 
         $this->entityManager->flush();
 
-        return $entry;
+        return $this->toResponse($entry);
     }
 
-    /**
-     * Delete a stock entry.
-     */
     public function deleteEntry(Uuid $entryId): void
     {
-        $entry = $this->stockEntryRepository->find($entryId);
-        if ($entry === null) {
-            throw new StockEntryNotFoundException($entryId);
-        }
+        $entry = $this->getStockEntry($entryId);
 
         $productId = $entry->getProduct()->getId();
         $this->entityManager->remove($entry);
         $this->entityManager->flush();
 
-        // Dispatch stock change event
         $this->messageBus->dispatch(new StockChangedMessage($productId));
     }
 
@@ -277,8 +249,6 @@ class StockEntryService
     }
 
     /**
-     * Get all entries, optionally filtered.
-     *
      * @return StockEntryResponse[]
      */
     public function getEntries(?Uuid $locationId = null, ?Uuid $productId = null): array
@@ -289,27 +259,16 @@ class StockEntryService
             default => $this->stockEntryRepository->findAllWithRelations()
         };
 
-        return array_map(fn(StockEntry $entry): StockEntryResponse => StockEntryResponse::fromEntity(
-            $entry,
-            $this->daysUntilExpiry($entry)
-        ), $entries);
+        return array_map($this->toResponse(...), $entries);
     }
 
-    /**
-     * Get a single entry.
-     */
-    public function getEntry(Uuid $entryId): StockEntryResponse
+    public function showEntry(Uuid $entryId): StockEntryResponse
     {
-        $entry = $this->stockEntryRepository->find($entryId);
-        if ($entry === null) {
-            throw new StockEntryNotFoundException($entryId);
-        }
-
-        return StockEntryResponse::fromEntity($entry, $this->daysUntilExpiry($entry));
+        return $this->toResponse($this->getStockEntry($entryId));
     }
 
     /**
-     * Get expiring entries (includes already expired, ordered by urgency).
+     * Includes the already expired, ordered by urgency.
      *
      * @return ExpiringEntryResponse[]
      */
@@ -328,10 +287,18 @@ class StockEntryService
         );
     }
 
-    private function daysUntilExpiry(StockEntry $entry): ?int
+    private function getStockEntry(Uuid $entryId): StockEntry
+    {
+        return $this->stockEntryRepository->find($entryId) ?? throw new StockEntryNotFoundException($entryId);
+    }
+
+    private function toResponse(StockEntry $entry): StockEntryResponse
     {
         $bestBefore = $entry->getBestBefore();
 
-        return $bestBefore !== null ? $this->householdCalendar->daysUntil($bestBefore) : null;
+        return StockEntryResponse::fromEntity(
+            $entry,
+            $bestBefore !== null ? $this->householdCalendar->daysUntil($bestBefore) : null
+        );
     }
 }

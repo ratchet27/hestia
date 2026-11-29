@@ -15,6 +15,11 @@ use App\Response\Category\CategoryListItemResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 
+/**
+ * Category and Location are deliberately parallel (entity, repository, service, controller, requests,
+ * responses, exceptions): a change to one is expected in the other. The only intended difference is
+ * what counts as usage (here: products in the category).
+ */
 readonly class CategoryService
 {
     public function __construct(
@@ -24,18 +29,12 @@ readonly class CategoryService
     ) {
     }
 
-    /** @return Category[] */
-    public function list(): array
-    {
-        return $this->categoryRepository->findAllOrderedByName();
-    }
-
     /**
      * List items with usage counts: two queries total, not one COUNT per row.
      *
      * @return CategoryListItemResponse[]
      */
-    public function listItems(): array
+    public function list(): array
     {
         $usage = $this->productRepository->countByCategoryGrouped();
 
@@ -45,16 +44,11 @@ readonly class CategoryService
                 $category->getName(),
                 $usage[$category->getId()->toRfc4122()] ?? 0
             ),
-            $this->list()
+            $this->categoryRepository->findAllOrderedByName()
         );
     }
 
-    public function toListItem(Category $category): CategoryListItemResponse
-    {
-        return new CategoryListItemResponse($category->getId(), $category->getName(), $this->usageCount($category));
-    }
-
-    public function create(SaveCategoryRequest $request): Category
+    public function create(SaveCategoryRequest $request): CategoryListItemResponse
     {
         $category = new Category();
         $category->setName($request->name);
@@ -65,12 +59,12 @@ readonly class CategoryService
             static fn(): CategoryNameTakenException => new CategoryNameTakenException($request->name)
         );
 
-        return $category;
+        return $this->toListItem($category);
     }
 
-    public function update(Uuid $id, SaveCategoryRequest $request): Category
+    public function update(Uuid $id, SaveCategoryRequest $request): CategoryListItemResponse
     {
-        $category = $this->categoryRepository->find($id) ?? throw new CategoryNotFoundException($id);
+        $category = $this->getCategory($id);
 
         if ($request->name !== $category->getName()) {
             $category->setName($request->name);
@@ -80,12 +74,12 @@ readonly class CategoryService
             );
         }
 
-        return $category;
+        return $this->toListItem($category);
     }
 
     public function delete(Uuid $id): void
     {
-        $category = $this->categoryRepository->find($id) ?? throw new CategoryNotFoundException($id);
+        $category = $this->getCategory($id);
 
         $usage = $this->usageCount($category);
         if ($usage > 0) {
@@ -96,8 +90,18 @@ readonly class CategoryService
         $this->em->flush();
     }
 
-    public function usageCount(Category $category): int
+    private function toListItem(Category $category): CategoryListItemResponse
+    {
+        return new CategoryListItemResponse($category->getId(), $category->getName(), $this->usageCount($category));
+    }
+
+    private function usageCount(Category $category): int
     {
         return $this->productRepository->count(['category' => $category]);
+    }
+
+    private function getCategory(Uuid $id): Category
+    {
+        return $this->categoryRepository->find($id) ?? throw new CategoryNotFoundException($id);
     }
 }

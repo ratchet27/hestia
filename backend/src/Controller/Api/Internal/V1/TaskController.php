@@ -50,7 +50,7 @@ final class TaskController extends AbstractController
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Task not found (TASK_NOT_FOUND)')]
     public function show(Uuid $uuid): JsonResponse
     {
-        return $this->json(DataResponse::body($this->taskService->getTask($uuid)));
+        return $this->json(DataResponse::body($this->taskService->showTask($uuid)));
     }
 
     #[Route('/tasks', name: 'api_tasks_create', methods: ['POST'])]

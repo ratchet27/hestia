@@ -257,17 +257,29 @@ Turn entities into response DTOs using exactly one of these, by case:
    entity): build it in the **service** (e.g. `ConsumeResultResponse`,
    `ProductSummaryResponse`). No `#[Map]`, no `fromEntity`.
 
+**Who builds it** follows from the mechanism, so a reader can predict every signature:
+
+- **Case 1 (`#[Map]`):** the service returns the entity; the controller maps it
+  (`ProductService`, `BarcodeService` → `ProductResponse`).
+- **Cases 2 and 3:** the service returns the response DTO, for every method of that resource,
+  writes included (`addStock`, `updateEntry`, `ShoppingListService::addItem`, `CategoryService::create`).
+  The controller passes it to the envelope and never calls `fromEntity` itself.
+- A service never returns a mix for one resource, and a controller never fetches a second time to
+  build a response.
+
 **Never** build a response array inline in a controller — controllers return DTOs.
 Constructing a nested DTO via its constructor inside a factory/service is composition,
 not a fourth mechanism.
+
+**Find or 404:** `$this->repository->find($id) ?? throw new XNotFoundException($id)` inline when a
+service looks the entity up once; a private `getX(Uuid): X` with that one line when it does so more
+than once. A public reader that returns the DTO is `show…` (`showEntry`, `showChore`, `RecipeService::show`).
+The same `?? throw` form applies to payload references (`Invalid*ReferenceException`).
 
 Date formatting: `DateTimeImmutable` fields serialize as ISO-8601/ATOM **in UTC** via
 `DateTimeImmutableNormalizer`; date-only fields (e.g. `best_before`, `due_date`, `next_due_date`) are formatted
 `Y-m-d` in the factory/service (so a DTO with one is never a plain `#[Map]`) and carry
 `#[OA\Property(format: 'date')]`. Keep that distinction.
-
-Opportunistic migration (not yet converted): `RecipeService::toResponse` (it is a
-private method building the DTO plus computed stock fields; case 3 in spirit).
 
 ### Time (the server owns "today")
 
@@ -307,6 +319,13 @@ The household lives at UTC+5 (`APP_TIMEZONE`, `AppTimezone`); PHP and the databa
   `MessageRoutingTest`). Routing a message makes it wait for the `messenger` worker.
 - The `messenger` service runs `messenger:consume async scheduler_main`; the scheduled summary
   is handled inside the worker, the manual `app:telegram:send-summary` goes through `async`.
+
+### Category and Location are twins
+
+Category and Location are deliberately parallel (entity, repository, service, controller, request,
+response, exceptions): a change to one is expected in the other. The only intended difference is
+what counts as usage (a category: its products; a location: products defaulting to it plus stock
+entries there). `CategoryLocationContractTest` runs every scenario against both resources.
 
 ### Stock and shopping-list rules (one implementation each)
 
@@ -430,8 +449,12 @@ mago analyze          # Static analysis
 
 mago scans `src` and `tests` only (see `mago.toml` `[source] paths`) — it does NOT touch
 `config/`. For genuine vendor/framework type mismatches the analyzer can't reconcile,
-suppress with an inline `// @mago-ignore analysis:<rule>` on the line above (the codebase
-already does this, e.g. `analysis:mixed-return-statement` for Doctrine `getResult()`).
+suppress with an inline `// @mago-ignore analysis:<rule>` on the line above (e.g.
+`analysis:mixed-assignment` for Symfony Console `getOption()`). A rule that a whole directory hits
+for one framework reason is scoped in `mago.toml` `[analyzer] ignore` instead (Doctrine
+`getResult()` → `mixed-return-statement` in `src/Repository/`). Put a lint suppression on the
+method it is about, not the class, unless the rule scores the class itself
+(`cyclomatic-complexity`, `kan-defect` on `StockEntryService`).
 Prefer a real fix (e.g. an explicit `(string)` cast) when one is clean.
 
 ### PHPStan (static analysis)

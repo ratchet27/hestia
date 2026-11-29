@@ -31,9 +31,9 @@ class ChoreService
         return array_map($this->toResponse(...), $this->choreRepository->findAllOrderedByNextDue());
     }
 
-    public function getChore(Uuid $id): ChoreResponse
+    public function showChore(Uuid $id): ChoreResponse
     {
-        return $this->toResponse($this->find($id));
+        return $this->toResponse($this->getChore($id));
     }
 
     public function createChore(SaveChoreRequest $request): ChoreResponse
@@ -53,7 +53,7 @@ class ChoreService
 
     public function updateChore(Uuid $id, SaveChoreRequest $request): ChoreResponse
     {
-        $chore = $this->find($id);
+        $chore = $this->getChore($id);
         $chore->setName($request->name);
         $chore->setAssignee($request->assignee);
 
@@ -74,13 +74,13 @@ class ChoreService
 
     public function deleteChore(Uuid $id): void
     {
-        $this->em->remove($this->find($id));
+        $this->em->remove($this->getChore($id));
         $this->em->flush();
     }
 
     public function markChoreDone(Uuid $id): ChoreResponse
     {
-        $chore = $this->find($id);
+        $chore = $this->getChore($id);
         $chore->markDone($this->calendar->now());
 
         $this->em->flush();
@@ -88,7 +88,7 @@ class ChoreService
         return $this->toResponse($chore);
     }
 
-    private function find(Uuid $id): Chore
+    private function getChore(Uuid $id): Chore
     {
         return $this->choreRepository->find($id) ?? throw new ChoreNotFoundException($id);
     }

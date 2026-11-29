@@ -50,7 +50,7 @@ final class RecipeController extends AbstractController
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Recipe not found (RECIPE_NOT_FOUND)')]
     public function show(Uuid $uuid): JsonResponse
     {
-        return $this->json(DataResponse::body($this->recipeService->getResponse($uuid)));
+        return $this->json(DataResponse::body($this->recipeService->show($uuid)));
     }
 
     #[Route('/recipes', name: 'api_recipes_create', methods: ['POST'])]

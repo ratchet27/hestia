@@ -14,10 +14,10 @@ use App\Repository\ShoppingListItemRepository;
 use App\Request\AddShoppingItemRequest;
 use App\Request\UpdateShoppingItemRequest;
 use App\Response\ShoppingList\ClearCompletedResultResponse;
+use App\Response\ShoppingList\ShoppingItemResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 
-// @mago-ignore lint:cyclomatic-complexity
 readonly class ShoppingListService
 {
     public function __construct(
@@ -78,16 +78,16 @@ readonly class ShoppingListService
      * Add a manual item to the shopping list.
      * If product already exists, converts to manual and uses max(existing, new) for amount.
      */
-    public function addItem(AddShoppingItemRequest $request): ShoppingListItem
+    public function addItem(AddShoppingItemRequest $request): ShoppingItemResponse
     {
         if ($request->productId === null) {
-            return $this->addCustomItem($request);
+            return ShoppingItemResponse::fromEntity($this->addCustomItem($request));
         }
 
         $productId = Uuid::fromString($request->productId);
         $product = $this->productRepository->find($productId) ?? throw new InvalidProductReferenceException($productId);
 
-        return $this->listProduct(
+        return ShoppingItemResponse::fromEntity($this->listProduct(
             $product,
             ShoppingListSource::MANUAL,
             $request->amount,
@@ -100,7 +100,7 @@ readonly class ShoppingListService
                     $item->setNote($request->note);
                 }
             }
-        );
+        ));
     }
 
     /**
@@ -182,16 +182,12 @@ readonly class ShoppingListService
     }
 
     /**
-     * Update an existing shopping list item.
      * Amount edits go through ShoppingListItem::reviseAmount, which flips an
      * AUTO item to MANUAL on a real change.
      */
-    public function updateItem(Uuid $id, UpdateShoppingItemRequest $request): ShoppingListItem
+    public function updateItem(Uuid $id, UpdateShoppingItemRequest $request): ShoppingItemResponse
     {
-        $item = $this->shoppingListItemRepository->find($id);
-        if ($item === null) {
-            throw new ShoppingListItemNotFoundException($id);
-        }
+        $item = $this->getItem($id);
 
         if ($request->amount !== null) {
             $item->reviseAmount($request->amount);
@@ -207,51 +203,35 @@ readonly class ShoppingListService
 
         $this->entityManager->flush();
 
-        return $item;
+        return ShoppingItemResponse::fromEntity($item);
     }
 
-    /**
-     * Delete a shopping list item.
-     */
     public function deleteItem(Uuid $id): void
     {
-        $item = $this->shoppingListItemRepository->find($id);
-        if ($item === null) {
-            throw new ShoppingListItemNotFoundException($id);
-        }
-
-        $this->entityManager->remove($item);
+        $this->entityManager->remove($this->getItem($id));
         $this->entityManager->flush();
     }
 
     /**
-     * Get all shopping list items.
-     *
-     * @return ShoppingListItem[]
+     * @return ShoppingItemResponse[]
      */
     public function getAll(): array
     {
-        return $this->shoppingListItemRepository->findAllOrdered();
+        return array_map(ShoppingItemResponse::fromEntity(...), $this->shoppingListItemRepository->findAllOrdered());
     }
 
-    /**
-     * Get a single shopping list item.
-     */
-    public function getItem(Uuid $id): ShoppingListItem
+    public function showItem(Uuid $id): ShoppingItemResponse
     {
-        $item = $this->shoppingListItemRepository->find($id);
-        if ($item === null) {
-            throw new ShoppingListItemNotFoundException($id);
-        }
-
-        return $item;
+        return ShoppingItemResponse::fromEntity($this->getItem($id));
     }
 
-    /**
-     * Clear all completed items.
-     */
     public function clearCompleted(): ClearCompletedResultResponse
     {
         return new ClearCompletedResultResponse(cleared: $this->shoppingListItemRepository->deleteCompleted());
+    }
+
+    private function getItem(Uuid $id): ShoppingListItem
+    {
+        return $this->shoppingListItemRepository->find($id) ?? throw new ShoppingListItemNotFoundException($id);
     }
 }

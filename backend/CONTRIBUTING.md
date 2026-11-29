@@ -90,7 +90,7 @@ Services accept DTOs directly, not arrays:
 
 ```php
 // Good
-public function createProduct(CreateProductRequest $request): Product
+public function createProduct(SaveProductRequest $request): Product
 {
     $product->setName($request->name);
 }
