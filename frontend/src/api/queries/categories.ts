@@ -5,6 +5,7 @@ import {
   patchApiCategoriesUpdate,
   postApiCategoriesCreate,
 } from "../generated/categories/categories";
+import { invalidateAfter } from "./invalidation";
 import { queryKeys } from "./keys";
 import { unwrap } from "./unwrap";
 
@@ -22,8 +23,7 @@ export function useCreateCategory() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (name: string) => postApiCategoriesCreate({ name }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all }),
+    onSuccess: () => invalidateAfter(queryClient, "categories"),
   });
 }
 
@@ -32,8 +32,7 @@ export function useRenameCategory() {
   return useMutation({
     mutationFn: ({ id, name }: { id: string; name: string }) =>
       patchApiCategoriesUpdate(id, { name }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all }),
+    onSuccess: () => invalidateAfter(queryClient, "categories"),
   });
 }
 
@@ -41,7 +40,6 @@ export function useDeleteCategory() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteApiCategoriesDelete(id),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all }),
+    onSuccess: () => invalidateAfter(queryClient, "categories"),
   });
 }

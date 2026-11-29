@@ -7,6 +7,7 @@ import {
   postApiInternalV1RecipesCreate,
   putApiInternalV1RecipesUpdate,
 } from "../generated/recipes/recipes";
+import { invalidateAfter } from "./invalidation";
 import { queryKeys } from "./keys";
 import { unwrap } from "./unwrap";
 
@@ -26,7 +27,7 @@ export function useCreateRecipe() {
       return unwrap(await postApiInternalV1RecipesCreate(data));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all });
+      invalidateAfter(queryClient, "recipes");
     },
   });
 }
@@ -44,7 +45,7 @@ export function useUpdateRecipe() {
       return unwrap(await putApiInternalV1RecipesUpdate(id, data));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all });
+      invalidateAfter(queryClient, "recipes");
     },
   });
 }
@@ -56,10 +57,9 @@ export function useCookRecipe() {
       return unwrap(await postApiInternalV1RecipesCook(id));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.stocks.all });
-      // Cooking consumes stock, which can push products below min_stock.
-      queryClient.invalidateQueries({ queryKey: queryKeys.shoppingList.all });
+      // Cooking consumes stock (which also reconciles the shopping list).
+      invalidateAfter(queryClient, "recipes");
+      invalidateAfter(queryClient, "stocks");
     },
   });
 }
@@ -71,7 +71,7 @@ export function useAddMissingToShoppingList() {
       return unwrap(await postApiInternalV1RecipesAddMissing(id));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.shoppingList.all });
+      invalidateAfter(queryClient, "shoppingList");
     },
   });
 }

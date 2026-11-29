@@ -10,6 +10,7 @@ import {
   patchApiInternalV1ShoppingListUpdate,
   postApiInternalV1ShoppingListCreate,
 } from "../generated/shopping-list/shopping-list";
+import { invalidateAfter } from "./invalidation";
 import { queryKeys } from "./keys";
 import { unwrap } from "./unwrap";
 
@@ -30,7 +31,7 @@ export function useAddShoppingItem() {
       return unwrap(await postApiInternalV1ShoppingListCreate(data));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.shoppingList.all });
+      invalidateAfter(queryClient, "shoppingList");
     },
   });
 }
@@ -49,7 +50,7 @@ export function useUpdateShoppingItem() {
       return unwrap(await patchApiInternalV1ShoppingListUpdate(id, data));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.shoppingList.all });
+      invalidateAfter(queryClient, "shoppingList");
     },
   });
 }
@@ -81,7 +82,7 @@ export function useDeleteShoppingItem() {
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.shoppingList.all });
+      invalidateAfter(queryClient, "shoppingList");
     },
   });
 }

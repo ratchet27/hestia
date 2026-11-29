@@ -8,6 +8,7 @@ import {
   postApiProductsCreate,
   putApiProductsUpdate,
 } from "../generated/products/products";
+import { invalidateAfter } from "./invalidation";
 import { type ProductFilters, queryKeys } from "./keys";
 import { unwrap } from "./unwrap";
 
@@ -32,7 +33,7 @@ export function useCreateProduct() {
     mutationFn: async (data: CreateProductRequest) =>
       unwrap(await postApiProductsCreate(data)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      invalidateAfter(queryClient, "products");
     },
   });
 }
@@ -49,10 +50,7 @@ export function useUpdateProduct() {
       data: UpdateProductRequest;
     }) => unwrap(await putApiProductsUpdate(id, data)),
     onSuccess: () => {
-      // `products.all` is a prefix of every product key.
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
-      // min_stock or active changes reconcile the AUTO shopping items server-side.
-      queryClient.invalidateQueries({ queryKey: queryKeys.shoppingList.all });
+      invalidateAfter(queryClient, "products");
     },
   });
 }
