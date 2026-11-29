@@ -4,7 +4,6 @@ import type {
   ChoreResponse,
   ScheduleType,
 } from "../../../api/generated/models";
-import { getDaysUntil } from "../../../lib/dates";
 
 interface ChoreCardProps {
   chore: ChoreResponse;
@@ -36,7 +35,7 @@ export function ChoreCard({
 }: ChoreCardProps): ReactElement {
   const { t } = useTranslation();
 
-  const days = getDaysUntil(chore.next_due_at);
+  const days = chore.days_until_due;
   const isOverdue = days < 0;
   const isDueToday = days === 0;
 

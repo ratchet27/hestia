@@ -144,9 +144,12 @@ double unwrap. Get this depth wrong and you silently bind the wrong object.
   success|error union; `apiFetch` already threw for non-2xx, so no `if (status === 201)` guards.
 - Query keys come from `src/api/queries/keys.ts`; every key extends its resource's `all` root,
   so `invalidateQueries({ queryKey: x.all })` always covers the whole resource.
-- Dates: `src/lib/dates.ts` (`getDaysUntil`, locale-aware `formatShortDate`). Do not
-  hand-roll `toLocaleDateString("ru-RU", …)` or day arithmetic in components.
-- Tests that depend on "today" pin the clock: `vi.useFakeTimers({ toFake: ["Date"] })` +
+- Dates: `src/lib/dates.ts` (locale-aware `formatShortDate`). Do not hand-roll
+  `toLocaleDateString("ru-RU", …)`.
+- **The server owns "today".** Day counts come from the API in household days
+  (`days_until_expiry`, `days_until_due`; the household is UTC+5, the browser may be anywhere):
+  overdue is `< 0`, due today is `0`. Never compute days from `Date` in the SPA.
+- Tests that still depend on the browser's clock pin it: `vi.useFakeTimers({ toFake: ["Date"] })` +
   `vi.setSystemTime(...)`. Faking only `Date` keeps `waitFor`/`userEvent` timers real.
 
 ## Auth & dev server

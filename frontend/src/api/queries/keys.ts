@@ -35,7 +35,7 @@ export const queryKeys = {
     all: ["stocks"] as const,
     entries: (filters?: StockFilters) =>
       [...queryKeys.stocks.all, "entries", filters ?? {}] as const,
-    expiring: (days: number) =>
+    expiring: (days?: number) =>
       [...queryKeys.stocks.all, "expiring", days] as const,
     lowStock: () => [...queryKeys.stocks.all, "levels", "low"] as const,
   },

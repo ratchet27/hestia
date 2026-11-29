@@ -126,22 +126,13 @@ describe("TasksPage", () => {
   });
 
   it("renders overdue chores under 'Просрочено' section heading", async () => {
-    // Local-midnight arithmetic to match getDaysUntil (avoids timezone-boundary flakiness).
-    const yesterday = new Date();
-    yesterday.setHours(0, 0, 0, 0);
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    const tomorrow = new Date();
-    tomorrow.setHours(0, 0, 0, 0);
-    tomorrow.setDate(tomorrow.getDate() + 3);
-
     const overdueChore = createChoreResponse({
       name: "Просроченное дело",
-      next_due_at: yesterday.toISOString(),
+      days_until_due: -1,
     });
     const upcomingChore = createChoreResponse({
       name: "Предстоящее дело",
-      next_due_at: tomorrow.toISOString(),
+      days_until_due: 3,
     });
 
     server.use(

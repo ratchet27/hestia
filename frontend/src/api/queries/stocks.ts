@@ -25,7 +25,12 @@ export function useStockEntries(filters?: StockFilters) {
   });
 }
 
-export function useExpiringStock(days: number = 7) {
+/**
+ * Entries expiring within `days` household days, plus the already expired. Without `days`
+ * the backend's default window applies (ExpiringStockQuery::DEFAULT_DAYS, carried by the
+ * spec); pass it only for a screen that deliberately wants a different window.
+ */
+export function useExpiringStock(days?: number) {
   return useQuery({
     queryKey: queryKeys.stocks.expiring(days),
     queryFn: async () => {

@@ -10,7 +10,7 @@ import {
 } from "../../api/queries/stocks";
 import { useTasks } from "../../api/queries/tasks";
 import { Icons } from "../../components/Icons";
-import { formatShortDate, getDaysUntil } from "../../lib/dates";
+import { formatShortDate } from "../../lib/dates";
 import { getExpiryStatus, getRelativeExpiryText } from "../../lib/expiryStatus";
 import { entryQuantity } from "../../lib/quantity";
 
@@ -18,14 +18,16 @@ export function DashboardPage(): ReactElement {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: stockEntries = [] } = useStockEntries();
-  const { data: expiringItems = [] } = useExpiringStock(7);
+  const { data: expiringItems = [] } = useExpiringStock();
   const { data: shoppingList = [] } = useShoppingList();
   const { data: chores = [] } = useChores();
   const { data: tasks = [] } = useTasks("active");
   const { data: lowStockItems = [] } = useLowStock();
   const markChoreDone = useMarkChoreDone();
 
-  const todayChores = chores.filter((c) => getDaysUntil(c.next_due_at) <= 0);
+  // "To do today" includes the overdue ones (they still need doing today); the tasks page
+  // shows the same chores split into overdue (< 0) and upcoming.
+  const todayChores = chores.filter((c) => c.days_until_due <= 0);
   const upcomingTasks = tasks.filter((t) => !t.done).slice(0, 3);
   const shoppingCount = shoppingList.filter((i) => !i.done).length;
 
