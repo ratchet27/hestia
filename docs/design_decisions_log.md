@@ -108,6 +108,43 @@ This makes future external APIs possible without refactors.
 
 ---
 
+### 3.10 A recipe's shortfall beats the auto-added amount
+
+A product has one shopping-list item. When "add missing" finds an auto-added
+item smaller than the recipe's shortfall, it raises the amount and the item
+becomes a recipe item.
+
+Rejected: leaving the existing item untouched. The list then says "milk × 2"
+when the recipe needs five, and the button has silently done nothing.
+
+Trade-off accepted: a recipe item is owned by the household, not by the stock
+level. It does not grow or shrink with stock and is not removed when the product
+is restocked — it goes when someone ticks it off. Keeping it automatic would need
+a second number on the item ("needed for a recipe"); not worth it until stuck
+items actually annoy.
+
+---
+
+### 3.11 Behaviour settled during the 2026-11 consistency pass
+
+Small rules that had no single definition before and now have one:
+
+- The stock overview lists active products only. An archived product is not
+  "low", even if some of it is still on the shelf.
+- A product created with a minimum stock goes on the shopping list at once, not
+  on its first stock change.
+- A duplicate product name is a conflict (409), like a duplicate category or
+  location, not a validation error.
+- Saving a product replaces it: a unit left out becomes `piece`.
+- Units are a closed set (`piece`, `kg`, `g`, `l`, `ml`, `pack`).
+- Quantities are capped at 10 000 and the expiry window at 3 650 days. The
+  numbers are arbitrary; they exist so that a typo is an error, not a crash.
+- A completed task stays visible for 72 hours.
+- A chore's due day is a calendar day in the household's timezone, not an instant.
+- Every login is remembered for seven days.
+
+---
+
 ## 4. Hosting decisions
 
 - Single-origin deployment: the SPA build is served alongside the Symfony API
