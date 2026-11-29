@@ -51,7 +51,10 @@ final class ShoppingListController extends AbstractController
     )]
     #[OA\RequestBody(required: true, content: new Model(type: AddShoppingItemRequest::class))]
     #[DataResponse(ShoppingItemResponse::class, 'Item created', Response::HTTP_CREATED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Product not found (PRODUCT_NOT_FOUND)')]
+    #[ProblemResponse(
+        Response::HTTP_UNPROCESSABLE_ENTITY,
+        'Validation failed (VALIDATION_ERROR), or the product does not exist (INVALID_PRODUCT_REFERENCE)'
+    )]
     public function create(#[MapRequestPayload] AddShoppingItemRequest $request): JsonResponse
     {
         $item = $this->shoppingListService->addItem($request);

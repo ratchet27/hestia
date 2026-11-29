@@ -710,12 +710,12 @@ class ShoppingListControllerTest extends WebTestCase
         static::assertErrorResponse($response, Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
-    public function testCreateWithUnknownProductReturns404(): void
+    public function testCreateWithUnknownProductIsAnInvalidReference(): void
     {
         $response = $this->apiPost('/shopping-list', ['product_id' => (string) Uuid::v7(), 'amount' => 2]);
-        $data = static::assertErrorResponse($response, Response::HTTP_NOT_FOUND);
+        $data = static::assertErrorResponse($response, Response::HTTP_UNPROCESSABLE_ENTITY);
 
-        static::assertSame('PRODUCT_NOT_FOUND', $data['type']);
+        static::assertSame('INVALID_PRODUCT_REFERENCE', $data['type']);
         $this->assertDatabaseMissing(ShoppingListItem::class, ['amount' => 2]);
     }
 }

@@ -36,7 +36,8 @@ class CsrfTest extends WebTestCase
             ])
         );
 
-        static::assertSame(Response::HTTP_FORBIDDEN, $this->client->getResponse()->getStatusCode());
+        $data = static::assertErrorResponse($this->client->getResponse(), Response::HTTP_FORBIDDEN);
+        static::assertSame('CSRF_TOKEN_INVALID', $data['type']);
     }
 
     public function testCsrfEndpointSetsCookieAndRequestSucceeds(): void

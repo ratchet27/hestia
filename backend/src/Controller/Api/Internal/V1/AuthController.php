@@ -31,10 +31,10 @@ final class AuthController extends AbstractController
     ]))]
     #[DataResponse(UserResponse::class, 'Logged in')]
     #[ProblemResponse(Response::HTTP_BAD_REQUEST, 'Malformed JSON, or username/password missing (BAD_REQUEST)')]
-    #[OA\Response(
-        response: 401,
-        description: 'Invalid credentials',
-        content: new OA\JsonContent(ref: '#/components/schemas/SecurityError')
+    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, 'Invalid credentials (INVALID_CREDENTIALS)')]
+    #[ProblemResponse(
+        Response::HTTP_TOO_MANY_REQUESTS,
+        'Too many failed attempts; locked out (TOO_MANY_LOGIN_ATTEMPTS)'
     )]
     public function login(): never
     {

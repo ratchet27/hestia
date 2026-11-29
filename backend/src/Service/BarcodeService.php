@@ -46,7 +46,7 @@ class BarcodeService
 
         $existing = $this->barcodeRepository->findByCode($code);
         if ($existing !== null) {
-            throw new BarcodeAlreadyExistsException($code);
+            throw new BarcodeAlreadyExistsException($code, $existing->getProduct()->getName());
         }
 
         $barcode = new Barcode();

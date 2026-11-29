@@ -317,9 +317,38 @@ class StockControllerTest extends WebTestCase
             'location_id' => (string) $location->getId(),
             'quantity' => 5
         ]);
-        $data = static::assertErrorResponse($response, Response::HTTP_NOT_FOUND);
+        $data = static::assertErrorResponse($response, Response::HTTP_UNPROCESSABLE_ENTITY);
 
-        static::assertSame('PRODUCT_NOT_FOUND', $data['type']);
+        static::assertSame('INVALID_PRODUCT_REFERENCE', $data['type']);
+    }
+
+    public function testAddStockToAnArchivedProductIsAConflict(): void
+    {
+        $product = $this->createProduct(['name' => 'Old', 'active' => false]);
+        $location = $this->createLocation(['name' => 'Kitchen']);
+
+        $response = $this->apiPost('/stocks/add', [
+            'product_id' => (string) $product->getId(),
+            'location_id' => (string) $location->getId(),
+            'quantity' => 1
+        ]);
+        $data = static::assertErrorResponse($response, Response::HTTP_CONFLICT);
+
+        static::assertSame('PRODUCT_NOT_ACTIVE', $data['type']);
+    }
+
+    public function testConsumeWithUnknownProductIsAnInvalidReference(): void
+    {
+        $location = $this->createLocation(['name' => 'Kitchen']);
+
+        $response = $this->apiPost('/stocks/consume', [
+            'product_id' => '01936f00-0000-7000-8000-000000000000',
+            'location_id' => (string) $location->getId(),
+            'quantity' => 1
+        ]);
+        $data = static::assertErrorResponse($response, Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        static::assertSame('INVALID_PRODUCT_REFERENCE', $data['type']);
     }
 
     public function testAddStockFailsWithInvalidLocation(): void

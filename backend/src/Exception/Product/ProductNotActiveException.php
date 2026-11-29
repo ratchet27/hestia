@@ -16,7 +16,7 @@ final class ProductNotActiveException extends ApiException
         parent::__construct(new ApiProblem(
             title: 'Product is not active',
             type: 'PRODUCT_NOT_ACTIVE',
-            code: Response::HTTP_BAD_REQUEST,
+            code: Response::HTTP_CONFLICT,
             extraData: ['id' => (string) $id]
         ));
     }

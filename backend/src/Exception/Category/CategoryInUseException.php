@@ -16,7 +16,7 @@ final class CategoryInUseException extends ApiException
             title: 'Category is in use and cannot be deleted',
             type: 'CATEGORY_IN_USE',
             code: Response::HTTP_CONFLICT,
-            extraData: ['usageCount' => $usageCount]
+            extraData: ['usage_count' => $usageCount]
         ));
     }
 }

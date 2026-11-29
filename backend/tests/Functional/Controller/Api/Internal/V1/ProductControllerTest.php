@@ -758,6 +758,24 @@ class ProductControllerTest extends WebTestCase
         static::assertSame('1111111111111', $removeData['data']['barcodes'][0]['barcode']);
     }
 
+    public function testUpdateDroppingTheFirstBarcodeStillReturnsAJsonArray(): void
+    {
+        $product = $this->createProduct();
+        BarcodeFactory::createOne(['barcode' => '1111111111111', 'product' => $product]);
+        BarcodeFactory::createOne(['barcode' => '2222222222222', 'product' => $product]);
+
+        // Removing the first element leaves the collection keyed [1 => ...], which
+        // used to serialise as {"1": {...}}.
+        $response = $this->apiPut('/products/' . $product->getId(), $this->buildUpdatePayload($product, [
+            'barcodes' => ['2222222222222']
+        ]));
+        $data = static::assertJsonResponse($response, Response::HTTP_OK);
+
+        // {"1": {...}} decodes to [1 => ...], which is not a list.
+        static::assertTrue(array_is_list($data['data']['barcodes']));
+        static::assertSame('2222222222222', $data['data']['barcodes'][0]['barcode']);
+    }
+
     public function testUpdateProductRemoveAllBarcodes(): void
     {
         $product = $this->createProduct();
@@ -804,7 +822,7 @@ class ProductControllerTest extends WebTestCase
         static::assertSame('Barcode already exists', $data['title']);
         static::assertSame('BARCODE_ALREADY_EXISTS', $data['type']);
         static::assertSame('1234567890123', $data['barcode']);
-        static::assertSame('Existing Product', $data['productName']);
+        static::assertSame('Existing Product', $data['product_name']);
     }
 
     public function testUpdateProductWithDuplicateBarcodeReturnsConflict(): void
@@ -821,7 +839,7 @@ class ProductControllerTest extends WebTestCase
 
         static::assertSame('Barcode already exists', $data['title']);
         static::assertSame('BARCODE_ALREADY_EXISTS', $data['type']);
-        static::assertSame('Existing Product', $data['productName']);
+        static::assertSame('Existing Product', $data['product_name']);
     }
 
     /**

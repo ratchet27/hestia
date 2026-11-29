@@ -16,7 +16,7 @@ final class LocationInUseException extends ApiException
             title: 'Location is in use and cannot be deleted',
             type: 'LOCATION_IN_USE',
             code: Response::HTTP_CONFLICT,
-            extraData: ['usageCount' => $usageCount]
+            extraData: ['usage_count' => $usageCount]
         ));
     }
 }

@@ -252,4 +252,15 @@ class RecipeControllerTest extends WebTestCase
         static::assertSame('VALIDATION_ERROR', $data['type']);
         static::assertSame('ingredients', $data['errors'][0]['property']);
     }
+
+    public function testCreateWithUnknownIngredientProductIsAnInvalidReference(): void
+    {
+        $response = $this->apiPost('/recipes', [
+            'name' => 'Ghost soup',
+            'ingredients' => [['product_id' => '01936f00-0000-7000-8000-000000000000', 'required_count' => 1]]
+        ]);
+        $data = static::assertErrorResponse($response, Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        static::assertSame('INVALID_PRODUCT_REFERENCE', $data['type']);
+    }
 }

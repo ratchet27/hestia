@@ -5,9 +5,9 @@ declare(strict_types = 1);
 namespace App\Service;
 
 use App\Entity\StockEntry;
-use App\Exception\Product\InvalidLocationReferenceException;
+use App\Exception\Reference\InvalidLocationReferenceException;
 use App\Exception\Product\ProductNotActiveException;
-use App\Exception\Product\ProductNotFoundException;
+use App\Exception\Reference\InvalidProductReferenceException;
 use App\Exception\Stock\InsufficientStockException;
 use App\Exception\Stock\StockEntryNotFoundException;
 use App\Repository\LocationRepository;
@@ -55,7 +55,7 @@ class StockEntryService
 
         $product = $this->productRepository->find($productId);
         if ($product === null) {
-            throw new ProductNotFoundException($productId);
+            throw new InvalidProductReferenceException($productId);
         }
 
         if (!$product->isActive()) {
@@ -104,7 +104,7 @@ class StockEntryService
 
         $product = $this->productRepository->find($productId);
         if ($product === null) {
-            throw new ProductNotFoundException($productId);
+            throw new InvalidProductReferenceException($productId);
         }
 
         $location = $this->locationRepository->find($locationId);

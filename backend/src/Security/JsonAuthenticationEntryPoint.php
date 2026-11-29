@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Security;
 
-use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Exception\ApiProblem;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
@@ -14,6 +14,10 @@ final class JsonAuthenticationEntryPoint implements AuthenticationEntryPointInte
 {
     public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
-        return new JsonResponse(['message' => 'Authentication required.'], Response::HTTP_UNAUTHORIZED);
+        return new ApiProblem(
+            title: 'Authentication required',
+            type: 'UNAUTHENTICATED',
+            code: Response::HTTP_UNAUTHORIZED
+        )->toResponse();
     }
 }

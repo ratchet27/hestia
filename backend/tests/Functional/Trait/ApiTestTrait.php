@@ -110,7 +110,16 @@ trait ApiTestTrait
         static::assertSame($expectedStatusCode, $response->getStatusCode());
         static::assertSame('application/problem+json', $response->headers->get('Content-Type'));
 
-        return json_decode($response->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        /** @var array<string, mixed> $problem */
+        $problem = json_decode($response->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        // backend/AGENTS.md "Errors": every problem field is snake_case. Checked on
+        // every problem response the suite asserts, so a new exception cannot slip.
+        static::assertSame($expectedStatusCode, $problem['code'] ?? null, 'problem `code` must equal the HTTP status');
+        foreach (array_keys($problem) as $key) {
+            static::assertMatchesRegularExpression('/^[a-z][a-z0-9_]*$/', (string) $key, 'problem keys are snake_case');
+        }
+
+        return $problem;
     }
 
     /** @param array<string, mixed> $data */

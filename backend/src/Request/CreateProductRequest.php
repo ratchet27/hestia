@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Request;
 
+use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class CreateProductRequest
@@ -39,6 +40,9 @@ final readonly class CreateProductRequest
             new Assert\Length(max: 50)
         ])]
         #[Assert\Unique(message: 'Each barcode may be listed only once.')]
+        // Documentation only: `string[]` would otherwise be described as "array or
+        // object keyed by index". Deserialisation still follows the docblock.
+        #[OA\Property(type: 'array', items: new OA\Items(type: 'string'), nullable: true)]
         public ?array $barcodes = null
     ) {
     }
