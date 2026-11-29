@@ -2,8 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   deleteApiCategoriesDelete,
   getApiCategoriesList,
-  patchApiCategoriesUpdate,
   postApiCategoriesCreate,
+  putApiCategoriesUpdate,
 } from "../generated/categories/categories";
 import { invalidateAfter } from "./invalidation";
 import { queryKeys } from "./keys";
@@ -31,7 +31,7 @@ export function useRenameCategory() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, name }: { id: string; name: string }) =>
-      patchApiCategoriesUpdate(id, { name }),
+      putApiCategoriesUpdate(id, { name }),
     onSuccess: () => invalidateAfter(queryClient, "categories"),
   });
 }

@@ -36,7 +36,7 @@ export function TaskForm({
   } = useForm<TaskFormValues>({
     defaultValues: {
       name: task?.name ?? "",
-      due_date: task?.due_date ? task.due_date.split("T")[0] : "",
+      due_date: task?.due_date ?? "",
       priority: task?.priority ?? "medium",
     },
   });

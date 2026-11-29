@@ -2,8 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   deleteApiLocationsDelete,
   getApiLocationsList,
-  patchApiLocationsUpdate,
   postApiLocationsCreate,
+  putApiLocationsUpdate,
 } from "../generated/locations/locations";
 import { invalidateAfter } from "./invalidation";
 import { queryKeys } from "./keys";
@@ -31,7 +31,7 @@ export function useRenameLocation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, name }: { id: string; name: string }) =>
-      patchApiLocationsUpdate(id, { name }),
+      putApiLocationsUpdate(id, { name }),
     onSuccess: () => invalidateAfter(queryClient, "locations"),
   });
 }

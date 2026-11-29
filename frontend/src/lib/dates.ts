@@ -3,8 +3,8 @@ import i18n from "../i18n";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
-// The API sends either a date-only string ("2025-01-15", best_before) or an
-// ISO datetime (next_due_at, due_date). Date-only strings are parsed as LOCAL
+// The API sends either a date-only string ("2025-01-15": best_before, due_date)
+// or an ISO datetime (next_due_at, created_at). Date-only strings are parsed as LOCAL
 // midnight; `new Date("2025-01-15")` would treat them as UTC and shift the day
 // in any timezone east of Greenwich.
 function parse(dateStr: string): Date {

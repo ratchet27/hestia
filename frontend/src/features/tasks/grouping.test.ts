@@ -12,6 +12,14 @@ function isoDaysFromToday(days: number): string {
   return d.toISOString();
 }
 
+// A task's due_date is date-only (`Y-m-d`), in the household's local calendar.
+function dateDaysFromToday(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const pad = (n: number): string => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 // Local noon on a fixed day: day arithmetic must not depend on when CI runs.
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -45,12 +53,12 @@ describe("groupTasks", () => {
   it("splits overdue, active, and completed", () => {
     const overdue = createTaskResponse({
       id: "t1",
-      due_date: isoDaysFromToday(-2),
+      due_date: dateDaysFromToday(-2),
       done: false,
     });
     const active = createTaskResponse({
       id: "t2",
-      due_date: isoDaysFromToday(2),
+      due_date: dateDaysFromToday(2),
       done: false,
     });
     const noDue = createTaskResponse({ id: "t3", due_date: null, done: false });
@@ -66,7 +74,7 @@ describe("groupTasks", () => {
   it("treats a task due today as active, not overdue", () => {
     const dueToday = createTaskResponse({
       id: "t1",
-      due_date: isoDaysFromToday(0),
+      due_date: dateDaysFromToday(0),
       done: false,
     });
 

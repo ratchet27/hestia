@@ -5,10 +5,10 @@ import type {
   UpdateShoppingItemRequest,
 } from "../generated/models";
 import {
-  deleteApiInternalV1ShoppingListDelete,
-  getApiInternalV1ShoppingListIndex,
-  patchApiInternalV1ShoppingListUpdate,
-  postApiInternalV1ShoppingListCreate,
+  deleteApiShoppingListDelete,
+  getApiShoppingListList,
+  patchApiShoppingListUpdate,
+  postApiShoppingListCreate,
 } from "../generated/shopping-list/shopping-list";
 import { invalidateAfter } from "./invalidation";
 import { queryKeys } from "./keys";
@@ -18,7 +18,7 @@ export function useShoppingList() {
   return useQuery({
     queryKey: queryKeys.shoppingList.list(),
     queryFn: async () => {
-      return unwrap(await getApiInternalV1ShoppingListIndex());
+      return unwrap(await getApiShoppingListList());
     },
   });
 }
@@ -28,7 +28,7 @@ export function useAddShoppingItem() {
 
   return useMutation({
     mutationFn: async (data: AddShoppingItemRequest) => {
-      return unwrap(await postApiInternalV1ShoppingListCreate(data));
+      return unwrap(await postApiShoppingListCreate(data));
     },
     onSuccess: () => {
       invalidateAfter(queryClient, "shoppingList");
@@ -47,7 +47,7 @@ export function useUpdateShoppingItem() {
       id: string;
       data: UpdateShoppingItemRequest;
     }) => {
-      return unwrap(await patchApiInternalV1ShoppingListUpdate(id, data));
+      return unwrap(await patchApiShoppingListUpdate(id, data));
     },
     onSuccess: () => {
       invalidateAfter(queryClient, "shoppingList");
@@ -59,7 +59,7 @@ export function useDeleteShoppingItem() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => deleteApiInternalV1ShoppingListDelete(id),
+    mutationFn: (id: string) => deleteApiShoppingListDelete(id),
     onMutate: async (id: string) => {
       await queryClient.cancelQueries({
         queryKey: queryKeys.shoppingList.list(),
