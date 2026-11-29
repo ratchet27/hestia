@@ -2853,8 +2853,8 @@
                 "tags": [
                     "Stock"
                 ],
-                "summary": "Get stock summary",
-                "description": "Returns stock summary aggregated by product with location breakdown.",
+                "summary": "Get stock levels",
+                "description": "Returns the stock level of every active product, including products with no stock, ordered by name, with a location breakdown. low_stock=true keeps only products below their minimum.",
                 "operationId": "get_api_stocks_summary",
                 "parameters": [
                     {
@@ -2862,13 +2862,15 @@
                         "in": "query",
                         "required": false,
                         "schema": {
-                            "type": "boolean"
+                            "title": "Only products below their minimum stock (deficit > 0).",
+                            "type": "boolean",
+                            "default": false
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Stock summary",
+                        "description": "Stock levels",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2902,6 +2904,16 @@
                     },
                     "401": {
                         "description": "Not authenticated (UNAUTHENTICATED)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (VALIDATION_ERROR)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4335,6 +4347,16 @@
                 },
                 "type": "object"
             },
+            "StockSummaryQuery": {
+                "properties": {
+                    "low_stock": {
+                        "title": "Only products below their minimum stock (deficit > 0).",
+                        "type": "boolean",
+                        "default": false
+                    }
+                },
+                "type": "object"
+            },
             "StockEntriesQuery": {
                 "properties": {
                     "location": {
@@ -4906,6 +4928,8 @@
                 "required": [
                     "product",
                     "total_quantity",
+                    "min_stock",
+                    "deficit",
                     "locations"
                 ],
                 "properties": {
@@ -4913,10 +4937,19 @@
                         "$ref": "#/components/schemas/ProductBriefResponse"
                     },
                     "total_quantity": {
+                        "description": "Units on hand across all locations (0 when the product has no stock).",
+                        "type": "integer"
+                    },
+                    "min_stock": {
+                        "type": "integer"
+                    },
+                    "deficit": {
+                        "description": "Units missing to reach min_stock; greater than 0 means the product is low.",
                         "type": "integer"
                     },
                     "earliest_expiry": {
                         "type": "string",
+                        "format": "date",
                         "nullable": true
                     },
                     "locations": {

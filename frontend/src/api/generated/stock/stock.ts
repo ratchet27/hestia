@@ -34,10 +34,15 @@ export type getApiStocksSummaryResponse401 = {
   status: 401
 }
 
+export type getApiStocksSummaryResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type getApiStocksSummaryResponseSuccess = (getApiStocksSummaryResponse200) & {
   headers: Headers;
 };
-export type getApiStocksSummaryResponseError = (getApiStocksSummaryResponse401) & {
+export type getApiStocksSummaryResponseError = (getApiStocksSummaryResponse401 | getApiStocksSummaryResponse422) & {
   headers: Headers;
 };
 
@@ -59,8 +64,8 @@ export const getGetApiStocksSummaryUrl = (params?: GetApiStocksSummaryParams,) =
 }
 
 /**
- * Returns stock summary aggregated by product with location breakdown.
- * @summary Get stock summary
+ * Returns the stock level of every active product, including products with no stock, ordered by name, with a location breakdown. low_stock=true keeps only products below their minimum.
+ * @summary Get stock levels
  */
 export const getApiStocksSummary = async (params?: GetApiStocksSummaryParams, options?: Parameters<typeof apiFetch>[1]): Promise<getApiStocksSummaryResponse> => {
 

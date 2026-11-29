@@ -10,7 +10,11 @@ import type { ProductBriefResponse } from './productBriefResponse.ts';
 
 export interface ProductSummaryResponse {
   product: ProductBriefResponse;
+  /** Units on hand across all locations (0 when the product has no stock). */
   total_quantity: number;
+  min_stock: number;
+  /** Units missing to reach min_stock; greater than 0 means the product is low. */
+  deficit: number;
   /** @nullable */
   earliest_expiry?: string | null;
   locations: LocationQuantityResponse[];

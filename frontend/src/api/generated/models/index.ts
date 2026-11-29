@@ -110,6 +110,7 @@ export * from './shoppingItemResponse.ts';
 export * from './shoppingListSource.ts';
 export * from './stockEntriesQuery.ts';
 export * from './stockEntryResponse.ts';
+export * from './stockSummaryQuery.ts';
 export * from './taskListQuery.ts';
 export * from './taskListStatus.ts';
 export * from './taskPriority.ts';
