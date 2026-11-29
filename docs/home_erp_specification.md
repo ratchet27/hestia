@@ -78,7 +78,8 @@ must see as a **single origin** so the session cookie is sent on API calls.
 - The Vite dev server runs on `http://localhost:5173` and **proxies `/api` →
   `https://localhost`**, so the browser treats everything as one origin and the
   `SameSite=Lax` session cookie is preserved.
-- CORS is restricted to `localhost` / `127.0.0.1` (`CORS_ALLOW_ORIGIN`).
+- There is no CORS configuration: the dev proxy and the production image are both
+  single-origin, so the browser never makes a cross-origin API call.
 
 ### Production
 - Intended deployment: a single instance behind one origin (the SPA build is served alongside the API).
@@ -95,7 +96,9 @@ must see as a **single origin** so the session cookie is sent on API calls.
 - CSRF protection via **double-submit cookie**: the API sets an `XSRF-TOKEN`
   cookie; the client echoes it back in the `X-CSRF-Token` header on writes
 - Login throttling (max attempts per window)
-- "Remember me" supported server-side
+- Remember-me for every login (`always_remember_me`): a signed, HTTP-only,
+  Secure, `SameSite=Lax` `REMEMBERME` cookie valid for 7 days, cleared on logout.
+  A request re-authenticated from it still needs the CSRF token on writes
 - No JWT, no OAuth — no tokens in JavaScript
 
 ### Sessions vs machines

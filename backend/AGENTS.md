@@ -175,6 +175,9 @@ together with `ApiProblem::jsonSerialize()`.
 - Use `#[OA\Get]`, `#[OA\Post]`, `#[OA\Put]`, `#[OA\Patch]`, `#[OA\Delete]` with `summary` and `description`.
 - Path parameters are auto-documented from the route, so no `#[OA\Parameter]` is needed for them.
 - The `/api/doc` Swagger UI and `/api/doc.json` routes still exist in dev only, for browsing.
+- `NelmioApiDocBundle` is registered for dev + test only, `TwigBundle` (a dev dependency, with
+  `symfony/asset`) for dev only. Prod code may use the `OpenApi\Attributes` / Nelmio `Model`
+  attribute classes (they stay in `require`), never a `nelmio_api_doc.*` or Twig service.
 
 ### Services
 - Constructor injection (autowired)
@@ -250,6 +253,18 @@ Date formatting: `DateTimeImmutable` fields serialize as ISO-8601/ATOM via
 
 Opportunistic migration (not yet converted): `RecipeService::toResponse` (it is a
 private method building the DTO plus computed stock fields; case 3 in spirit).
+
+### Configuration (environment variables)
+
+- Every env var the app reads (`%env(...)%` in `config/`, `#[Autowire(env: ...)]` in `src/`)
+  must be described in `docs/deployment.md`; `tests/Unit/Config/EnvVarsDocumentedTest.php`
+  fails otherwise (it reads `/docs`, mounted by `compose.override.yaml`).
+- A setting a deployment may change goes in `.env` (default) **and** `compose.prod.yaml`
+  (`${VAR:-default}`, for `php` and, if the worker reads it, `messenger`), so it is not
+  only baked into the image by `composer dump-env prod`.
+- No defaults in PHP for configured values: wire the parameter in `services.yaml`.
+- Telegram "configured" is `App\Service\Telegram\TelegramConfiguration::isConfigured()`;
+  "not configured" is `TELEGRAM_DSN=null://null`, nothing else.
 
 ## Commands
 

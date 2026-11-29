@@ -23,13 +23,22 @@ class TelegramControllerTest extends WebTestCase
         $this->loginAs(UserFactory::createOne());
     }
 
-    public function testStatusReturnsShape(): void
+    // The test env runs with the "not configured" default TELEGRAM_DSN=null://null
+    // (.env); the configured state is covered by the unit test, which owns the DSN.
+
+    public function testStatusReportsNotConfiguredWithTheNullTransport(): void
     {
         $response = $this->apiGet('/telegram/status');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
 
-        static::assertArrayHasKey('configured', $data['data']);
-        static::assertIsBool($data['data']['configured']);
-        static::assertArrayHasKey('daily_summary_time', $data['data']);
+        static::assertSame(['configured' => false, 'daily_summary_time' => '08:30'], $data['data']);
+    }
+
+    public function testSendingATestWithoutConfigurationReportsNotConfigured(): void
+    {
+        $response = $this->apiPost('/telegram/test', []);
+        $data = static::assertJsonResponse($response, Response::HTTP_OK);
+
+        static::assertSame(['ok' => false, 'error' => 'not_configured'], $data['data']);
     }
 }

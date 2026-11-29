@@ -16,7 +16,7 @@ final class HouseholdCalendarTest extends TestCase
         // Clock is UTC; AppTimezone converts to Asia/Almaty (+05) for "today".
         return new HouseholdCalendar(
             new MockClock(new \DateTimeImmutable($utc, new \DateTimeZone('UTC'))),
-            new AppTimezone()
+            new AppTimezone('+05:00', 'Asia/Almaty')
         );
     }
 

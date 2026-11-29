@@ -19,9 +19,13 @@ final readonly class AppTimezone
 
     private \DateTimeZone $timezone;
 
+    /**
+     * Both values come from config/services.yaml (`APP_TIMEZONE` and `app.timezone_name`),
+     * never from defaults here.
+     */
     public function __construct(
-        string $fixedOffset = '+05:00',
-        string $preferredZone = 'Asia/Almaty'
+        string $fixedOffset,
+        string $preferredZone
     ) {
         $reference = new \DateTimeImmutable(self::REFERENCE);
         $named = new \DateTimeZone($preferredZone);

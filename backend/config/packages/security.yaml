@@ -21,9 +21,14 @@ security:
                 failure_handler: App\Security\AuthenticationFailureHandler
             logout:
                 path: api_auth_logout
+            # Every successful login is remembered: the SPA has no "remember me"
+            # checkbox. The REMEMBERME cookie re-authenticates once the session is gone;
+            # logout clears it. CSRF is independent of how the user was authenticated
+            # (CsrfDoubleSubmitSubscriber checks every unsafe API request).
             remember_me:
                 secret: '%kernel.secret%'
                 lifetime: 604800 # 7 days
+                always_remember_me: true
                 samesite: lax
                 secure: true
             login_throttling:
@@ -32,9 +37,9 @@ security:
     access_control:
         - { path: ^/api/internal/v1/auth/login, roles: PUBLIC_ACCESS }
         - { path: ^/api/internal/v1/auth/csrf, roles: PUBLIC_ACCESS }
-        # /api/doc routes exist only in dev (config/routes.yaml); anonymous there
-        # so the Swagger UI and API_SPEC_URL overrides work without a session.
-        - { path: ^/api/doc, roles: PUBLIC_ACCESS }
+        # No rule for the dev-only /api/doc routes (config/routes.yaml): a path no rule
+        # matches is anonymous already, and access_control cannot vary per environment
+        # (the security bundle forbids redefining it under when@dev).
         - { path: ^/api/internal/v1, roles: ROLE_USER }
 
 when@test:

@@ -15,6 +15,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 final class CsrfDoubleSubmitSubscriber implements EventSubscriberInterface
 {
+    private const string API_PREFIX = '/api/internal/v1';
+
     private const string COOKIE_NAME = 'XSRF-TOKEN';
 
     private const string HEADER_NAME = 'X-CSRF-Token';
@@ -62,7 +64,7 @@ final class CsrfDoubleSubmitSubscriber implements EventSubscriberInterface
         }
 
         $request = $event->getRequest();
-        if (!str_starts_with($request->getPathInfo(), '/api/internal/v1')) {
+        if (!str_starts_with($request->getPathInfo(), self::API_PREFIX)) {
             return;
         }
 
@@ -92,8 +94,8 @@ final class CsrfDoubleSubmitSubscriber implements EventSubscriberInterface
         return (
             $request->isMethod('POST')
             && (
-                str_starts_with($path, '/api/internal/v1/auth/login')
-                || str_starts_with($path, '/api/internal/v1/auth/logout')
+                str_starts_with($path, self::API_PREFIX . '/auth/login')
+                || str_starts_with($path, self::API_PREFIX . '/auth/logout')
             )
         );
     }
@@ -113,13 +115,13 @@ final class CsrfDoubleSubmitSubscriber implements EventSubscriberInterface
             return false;
         }
 
-        if (!str_starts_with($path, '/api/internal/v1')) {
+        if (!str_starts_with($path, self::API_PREFIX)) {
             return false;
         }
 
         return (
-            !str_starts_with($path, '/api/internal/v1/auth/login')
-            && !str_starts_with($path, '/api/internal/v1/auth/logout')
+            !str_starts_with($path, self::API_PREFIX . '/auth/login')
+            && !str_starts_with($path, self::API_PREFIX . '/auth/logout')
         );
     }
 }

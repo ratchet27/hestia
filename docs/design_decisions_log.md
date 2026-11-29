@@ -113,7 +113,9 @@ This makes future external APIs possible without refactors.
 - Single-origin deployment: the SPA build is served alongside the Symfony API
   behind one origin (FrankenPHP/Caddy), so the `SameSite=Lax` session cookie is
   sent on API calls — see spec §4
-- CORS kept minimal (restricted to localhost in dev) — see spec §4
+- No CORS: dev (Vite proxy) and prod (one image) are single-origin, so
+  `nelmio/cors-bundle` was removed (2026-11) rather than kept as unused config —
+  see spec §4
 - Single reverse proxy (FrankenPHP/Caddy) in front: serves static SPA assets and
   routes dynamic requests to Symfony
 - Multi-subdomain split (`ui.*` / `api.*`) with a parent-domain cookie is deferred

@@ -7,7 +7,12 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # The household's fixed UTC offset (always correct, immune to stale tzdata)...
     app.timezone: '%env(APP_TIMEZONE)%'
+    # ...and the named zone AppTimezone upgrades to only while it resolves to that same
+    # offset. Not an env var: it pairs with the offset, and a household elsewhere just
+    # sets APP_TIMEZONE (the mismatch then keeps the fixed offset).
+    app.timezone_name: 'Asia/Almaty'
 
 services:
     # default configuration for services in *this* file
@@ -30,6 +35,7 @@ services:
     App\Service\Time\AppTimezone:
         arguments:
             $fixedOffset: '%app.timezone%'
+            $preferredZone: '%app.timezone_name%'
 
     # Logging: enrich records' extra (uid/call-site/request metadata).
     # Correlation id per request. UidProcessor implements ResettableInterface,

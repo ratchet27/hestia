@@ -19,7 +19,7 @@ final class ExpirySummaryBuilderTest extends TestCase
     {
         // Clock is UTC; HouseholdCalendar converts to Asia/Almaty (+05) for "today".
         return new ExpirySummaryBuilder(
-            new HouseholdCalendar(new MockClock(new \DateTimeImmutable($utc)), new AppTimezone())
+            new HouseholdCalendar(new MockClock(new \DateTimeImmutable($utc)), new AppTimezone('+05:00', 'Asia/Almaty'))
         );
     }
 
