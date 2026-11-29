@@ -342,6 +342,7 @@
     "CATEGORY_IN_USE": "Категорию нельзя удалить: товаров в ней — {{usage_count}}",
     "LOCATION_NOT_FOUND": "Место хранения не найдено",
     "LOCATION_NAME_TAKEN": "Место «{{name}}» уже существует",
+    "PRODUCT_NAME_TAKEN": "Товар «{{name}}» уже существует",
     "LOCATION_IN_USE": "Место нельзя удалить: оно используется ({{usage_count}})",
     "PRODUCT_NOT_FOUND": "Товар не найден",
     "PRODUCT_NOT_ACTIVE": "Товар в архиве: сначала верните его",

@@ -333,6 +333,7 @@
     "CATEGORY_IN_USE": "Cannot delete the category: {{usage_count}} products use it",
     "LOCATION_NOT_FOUND": "Location not found",
     "LOCATION_NAME_TAKEN": "Location \"{{name}}\" already exists",
+    "PRODUCT_NAME_TAKEN": "Product \"{{name}}\" already exists",
     "LOCATION_IN_USE": "Cannot delete the location: it is in use ({{usage_count}})",
     "PRODUCT_NOT_FOUND": "Product not found",
     "PRODUCT_NOT_ACTIVE": "The product is archived: restore it first",

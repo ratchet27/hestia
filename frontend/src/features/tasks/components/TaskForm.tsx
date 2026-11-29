@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import type { TaskPriority, TaskResponse } from "../../../api/generated/models";
+import { TaskPriority, type TaskResponse } from "../../../api/generated/models";
 import { FormActions } from "../../../components/FormActions";
 import { Input, Select } from "../../../components/ui/controls";
 import { Field } from "../../../components/ui/Field";
@@ -69,9 +69,11 @@ export function TaskForm({
 
       <Field id="task-priority" label={t("tasks.items.form.priority")}>
         <Select {...register("priority")}>
-          <option value="low">{t("tasks.items.priority.low")}</option>
-          <option value="medium">{t("tasks.items.priority.medium")}</option>
-          <option value="high">{t("tasks.items.priority.high")}</option>
+          {Object.values(TaskPriority).map((priority) => (
+            <option key={priority} value={priority}>
+              {t(`tasks.items.priority.${priority}`)}
+            </option>
+          ))}
         </Select>
       </Field>
 

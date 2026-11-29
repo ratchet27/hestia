@@ -1,6 +1,6 @@
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import type { CreateProductRequest } from "../../../api/generated/models";
+import type { SaveProductRequest } from "../../../api/generated/models";
 import {
   useCategories,
   useCreateProduct,
@@ -26,7 +26,7 @@ export function CreateProductModal({
   // ProductForm reports this mutation's errors itself (field mapping).
   const createProduct = useCreateProduct({ handlesError: true });
 
-  const handleSubmit = async (data: CreateProductRequest): Promise<void> => {
+  const handleSubmit = async (data: SaveProductRequest): Promise<void> => {
     await createProduct.mutateAsync(data);
     toast.success(t("products.created"));
     onSuccess();

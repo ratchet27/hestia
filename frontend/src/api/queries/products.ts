@@ -5,10 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import type {
-  CreateProductRequest,
-  UpdateProductRequest,
-} from "../generated/models";
+import type { SaveProductRequest } from "../generated/models";
 import {
   getApiProductsList,
   postApiProductsCreate,
@@ -40,7 +37,7 @@ export function useCreateProduct(meta?: MutationMeta) {
 
   return useMutation({
     meta,
-    mutationFn: async (data: CreateProductRequest) =>
+    mutationFn: async (data: SaveProductRequest) =>
       unwrap(await postApiProductsCreate(data)),
     onSuccess: () => {
       invalidateAfter(queryClient, "products");
@@ -59,7 +56,7 @@ export function useUpdateProduct(meta?: MutationMeta) {
       data,
     }: {
       id: string;
-      data: UpdateProductRequest;
+      data: SaveProductRequest;
     }) => unwrap(await putApiProductsUpdate(id, data)),
     onSuccess: () => {
       invalidateAfter(queryClient, "products");

@@ -3,10 +3,10 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../api/client";
-import { reportError } from "../../api/errors";
+import { errorMessage, reportError } from "../../api/errors";
 import type {
-  CreateProductRequest,
   ProductResponse,
+  SaveProductRequest,
 } from "../../api/generated/models";
 import { FormActions } from "../../components/FormActions";
 
@@ -15,7 +15,7 @@ interface ProductFormProps {
   initialBarcode?: string;
   categories: Array<{ id: string; name: string }>;
   locations: Array<{ id: string; name: string }>;
-  onSubmit: (data: CreateProductRequest) => Promise<void>;
+  onSubmit: (data: SaveProductRequest) => Promise<void>;
   onCancel: () => void;
   isSubmitting: boolean;
 }
@@ -47,10 +47,11 @@ function isFormField(name: string): name is keyof FormValues {
   return (FORM_FIELDS as ReadonlyArray<string>).includes(name);
 }
 
-// Mirrors Assert\Range on the backend DTO so the user sees the limit before
-// the round trip; the server still enforces it.
-const EXPIRY_DAYS_MAX = 3650;
-const MIN_STOCK_MAX = 100_000;
+// Mirror SaveProductRequest's Assert\Range so the user sees the limit before the
+// round trip; the server still enforces it. src/test/apiLimits.test.ts compares
+// them with the spec.
+export const EXPIRY_DAYS_MAX = 3650;
+export const MIN_STOCK_MAX = 100_000;
 
 export function ProductForm({
   product,
@@ -89,9 +90,14 @@ export function ProductForm({
 
   // The caller's mutation opts out of the global toast ({ handlesError: true }),
   // so this is the one reaction: a 422 lands on its fields (the backend reports
-  // wire, snake_case, names, the same as FormValues); anything it cannot place
-  // gets the standard translated toast.
+  // wire, snake_case, names, the same as FormValues), a taken name (409
+  // PRODUCT_NAME_TAKEN) on the name field; anything it cannot place gets the
+  // standard translated toast.
   const applyServerError = (error: unknown): void => {
+    if (error instanceof ApiError && error.type === "PRODUCT_NAME_TAKEN") {
+      setError("name", { type: "server", message: errorMessage(error) });
+      return;
+    }
     const fields =
       error instanceof ApiError && error.status === 422
         ? error.errors.filter((e) => isFormField(e.property))
@@ -117,7 +123,7 @@ export function ProductForm({
   };
 
   const onFormSubmit = async (values: FormValues): Promise<void> => {
-    const payload: CreateProductRequest = {
+    const payload: SaveProductRequest = {
       name: values.name,
       unit: values.unit,
       category_id: values.category_id,

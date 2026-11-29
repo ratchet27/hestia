@@ -162,6 +162,28 @@ describe("ProductForm", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows a taken name (409) on the name field, without a toast", async () => {
+    const onSubmit = vi
+      .fn()
+      .mockRejectedValue(
+        new ApiError(409, { type: "PRODUCT_NAME_TAKEN", name: "Молоко" }),
+      );
+    const { user } = render(
+      <ProductForm {...defaultProps} onSubmit={onSubmit} />,
+    );
+    await user.type(screen.getByLabelText(/Название/i), "Молоко");
+    await user.click(screen.getByRole("button", { name: /Создать/i }));
+
+    const message = await screen.findByText("Товар «Молоко» уже существует");
+    // Rendered once: under the name input, not also as a toast.
+    expect(screen.getAllByText("Товар «Молоко» уже существует")).toHaveLength(
+      1,
+    );
+    expect(message.previousElementSibling).toBe(
+      screen.getByLabelText(/Название/i),
+    );
+  });
+
   it("toasts the owning product on a barcode conflict", async () => {
     const onSubmit = vi.fn().mockRejectedValue(
       new ApiError(409, {
