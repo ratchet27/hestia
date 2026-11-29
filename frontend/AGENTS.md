@@ -3,7 +3,7 @@
 ## Stack
 
 - React SPA
-- Bun (runtime, bundler, package manager)
+- Bun (package manager and script runner)
 - Vite (dev server, build)
 - TypeScript
 
@@ -60,6 +60,44 @@ Linting strictness: **5/10** (balanced)
 - **No unused locals or parameters.** Enforced by `tsc` (`noUnusedLocals`, `noUnusedParameters`).
 - **No unused files, exports or dependencies.** Enforced by `knip` (`bun run knip`, part of `check`;
   config `knip.json`, which ignores the generated client). Un-export or delete what it reports.
+
+## Routes, navigation and adding a page
+
+- `src/paths.ts` holds every route path (`paths.stock`, `paths.login`, …). It imports nothing, so
+  pages, `api/client.ts` and the auth guard can use it. Navigate with these
+  (`navigate(paths.tasks)`, `<Link to={paths.home}>`), never a string literal.
+- `src/routes.tsx` holds `sections`, the signed-in app's pages in navigation order
+  (`path`, `labelKey`, `icon`, `page`). `App.tsx` renders a `<Route>` per section inside the
+  `ProtectedRoute` + `Layout`, and `Navigation` renders a link per section. An unknown URL
+  renders `NotFoundPage` (inside the layout, so an anonymous visitor still goes to `/login`).
+- Why two modules: `routes.tsx` imports the pages, and pages need paths, so one file would be an
+  import cycle.
+
+**A new page touches:** `src/paths.ts` (path), `src/routes.tsx` (one `sections` entry),
+`src/components/Icons.tsx` (only if it needs a new nav icon), `en.json` + `ru.json` (`nav.<x>` and
+the page's strings), `src/api/queries/keys.ts` + `src/api/queries/<resource>.ts` (hooks), a default
+GET handler in `src/test/mocks/handlers.ts` if the page fetches on mount, and the new
+`src/features/<x>/` folder. Import query modules directly (`api/queries/<resource>`); there is no
+barrel.
+
+## Auth (`src/auth/`)
+
+- `context.tsx`: `AuthProvider`, which owns the session query (`/auth/me`) plus `login`/`logout`;
+  `hooks.ts`: `useAuth()`; `ProtectedRoute.tsx`: the route guard.
+- Only a 401 from `/auth/me` means "anonymous". Any other failure (5xx, network) is `isError`,
+  and `ProtectedRoute` shows a translated "could not reach the server" screen with a retry button,
+  not the login page. The session query opts out of the global toast (`handlesError`); that
+  screen is its one reaction.
+
+## Loading and error states
+
+A section backed by a query renders through `QueryState` (`src/components/QueryState.tsx`):
+`<QueryState isLoading isError loading? errorMessage?>children</QueryState>` shows "Loading..."
+(or the `loading` skeleton), then an error box (`errorMessage`, default `common.loadFailed`), then
+`children`. Opt its queries out of the global toast with `{ handlesError: true }`; the box is then
+the one reaction. Used by DashboardPage (per panel), TasksPage and ProductsPage. A query whose
+failure only needs the toast (a secondary list feeding a dropdown) needs none of this. The
+dashboard's stat tiles show a pulsing placeholder while loading and "–" on failure, never a 0.
 
 ## UI primitives (`src/components/ui/`)
 
@@ -124,13 +162,14 @@ Every error body is a generated `ApiProblem` (`application/problem+json`, 401/40
   caller then owns the one reaction: an error state, field errors, or `reportError(error)` for
   whatever it does not handle. A 422 that a form cannot place on a field still gets
   `reportError`. Today: ProductForm/RecipeForm (field mapping), TasksPage/ProductsPage
-  (error states). Plain calls outside TanStack (`login`, `lookupBarcode`) have no global
-  handler, so they react themselves (LoginPage's inline message, ScanModal's
+  (error states), DashboardPage (per-panel error states), AuthProvider (session retry screen),
+  CreateProductModal (field mapping). Plain calls outside TanStack (`login`, `lookupBarcode`)
+  have no global handler, so they react themselves (LoginPage's inline message, ScanModal's
   BARCODE_NOT_FOUND → "create it").
 - **Calling mutations:** from an event handler, `mutation.mutate(vars, { onSuccess })`, and
   never await or catch: a failure is reported by the global handler and `onSuccess`
   (close, toast) does not run. `mutateAsync` only as a callback handed to a child that awaits
-  it inside `try/catch` (ProductForm's `onSubmit`, ManagedList's `onAdd`/`onRename`). Its
+  it inside `try/catch` (ProductForm's and RecipeForm's `onSubmit`, ManagedList's `onAdd`/`onRename`). Its
   catch either reports (the hook opted out) or deliberately does nothing (already reported). A
   bare `await mutateAsync(...)` with no catch is an unhandled rejection.
 - Tests render with the production wiring (`render` from `@/test/utils` uses
@@ -166,8 +205,8 @@ double unwrap. Get this depth wrong and you silently bind the wrong object.
 Auth is a same-origin session cookie (`SameSite=Lax`). In dev the frontend is `http://localhost:5173`
 and the API is `https://localhost` — **different "sites" under schemeful same-site**, which drops the
 cookie. `vite.config.ts` proxies `/api` → `https://localhost` so the browser sees one origin, and
-`src/api/client.ts` uses relative URLs (`VITE_API_BASE_URL` is empty by default), so no `.env` is
-needed. In prod the build is baked into the backend image and served by Caddy from the same origin
+`src/api/client.ts` uses relative URLs, so no `.env` is needed (`VITE_API_BASE_URL`, typed in
+`src/vite-env.d.ts`, stays empty: the backend has no CORS, so a different-origin API cannot work). In prod the build is baked into the backend image and served by Caddy from the same origin
 (`docs/deployment.md`). Don't "fix" the dev split by loosening the cookie to `SameSite=None`.
 
 ## Testing
@@ -182,3 +221,5 @@ Vitest + MSW + Testing Library. Non-obvious infra (in `src/test/`):
 - **`render` from `@/test/utils`** already wraps the app providers (i18n, QueryClient,
   `AuthProvider`, Router, react-hot-toast `Toaster`) — render the component directly, don't re-wrap.
 - App default language is **Russian** (`react-i18next`); assert on the RU strings tests expect.
+  `<html lang>` follows the active language (set in `src/i18n/index.ts`).
+- Tests sit next to the code they test (`Foo.tsx` / `Foo.test.tsx`), also under `features/*/components/`.
