@@ -111,13 +111,6 @@ class Recipe
         return $this;
     }
 
-    public function removeIngredient(RecipeIngredient $ingredient): static
-    {
-        $this->ingredients->removeElement($ingredient);
-
-        return $this;
-    }
-
     public function clearIngredients(): static
     {
         $this->ingredients->clear();

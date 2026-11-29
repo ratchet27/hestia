@@ -36,7 +36,7 @@ Perfection does not.
    Approximate data is acceptable.
 
 4. **Web-first**  
-   Desktop UI for management, mobile web for quick actions.
+   Desktop UI for management; mobile web for quick actions is planned.
 
 5. **Single household**  
    No multi-tenancy, no per-user stock.
@@ -49,7 +49,7 @@ Perfection does not.
 ## 3. Technology Stack
 
 **Backend**
-- Symfony 8.0 on PHP 8.4
+- Symfony 8.1 on PHP 8.4
 - FrankenPHP (Caddy-based application server, serves HTTP/HTTPS directly)
 - PostgreSQL 18 (Doctrine ORM)
 - RabbitMQ via Symfony Messenger (async) + Symfony Scheduler (cron)
@@ -81,7 +81,7 @@ must see as a **single origin** so the session cookie is sent on API calls.
 - CORS is restricted to `localhost` / `127.0.0.1` (`CORS_ALLOW_ORIGIN`).
 
 ### Production
-- Single deployment behind one origin (the SPA build is served alongside the API).
+- Intended deployment: a single instance behind one origin (the SPA build is served alongside the API).
 - A multi-subdomain split (`ui.*` / `api.*`) with a parent-domain cookie is a
   possible future topology — see §19.
 
@@ -120,7 +120,7 @@ All internal endpoints live under:
 Examples (actual routes):
 - `POST /stocks/add`, `POST /stocks/consume`, `GET /stocks/expiring`
 - `GET/POST /shopping-list`, `POST /shopping-list/clear-completed`
-- `POST /chores/{uuid}/mark-done`, `POST /tasks/{uuid}/complete`
+- `POST /chores/{uuid}/done`, `PATCH /tasks/{uuid}/done`
 
 The API is:
 - stateless (session via cookie)
@@ -291,7 +291,7 @@ Implemented:
 
 ## 16. UI Structure
 
-Single responsive SPA (desktop-first, usable on mobile web).
+Single SPA, desktop-first; the mobile layout is not built yet.
 
 Pages:
 - Dashboard (aggregated widgets: expiring, low stock, today's chores, tasks)
@@ -339,7 +339,7 @@ Everything in this section is **designed or desired but not yet built**.
 - **stores / shopping locations** + price memory on barcodes (`last_price`,
   shopping location, note) and later price analytics
 - product picture
-- Settings: profile, Telegram config, locations management, data export/import
+- Settings: profile, Telegram config, data export/import
 
 ### v3 – Platform
 - **API keys for machines** (`X-API-Key`) for bots / cron / scripts, revocable

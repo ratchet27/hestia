@@ -49,7 +49,7 @@ export function useUpdateProduct() {
       data: UpdateProductRequest;
     }) => unwrap(await putApiProductsUpdate(id, data)),
     onSuccess: () => {
-      // `products.all` is a prefix of every product key, detail included.
+      // `products.all` is a prefix of every product key.
       queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
       // min_stock or active changes reconcile the AUTO shopping items server-side.
       queryClient.invalidateQueries({ queryKey: queryKeys.shoppingList.all });

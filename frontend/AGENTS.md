@@ -28,7 +28,7 @@ one pass (the frontend analogue of backend `make lint`, which also auto-fixes). 
 verify-only check and then format separately — that's two passes for one job. Plain `bun run check`
 (no `:write`) is the verify-only, CI-parity command; use it to confirm a clean tree, not to iterate.
 
-Use the `frontend-lint` skill for the full lint workflow.
+Optionally use the `frontend-lint` skill, if available, for the full lint workflow.
 
 Linting strictness: **5/10** (balanced)
 
@@ -90,5 +90,5 @@ Vitest + MSW + Testing Library. Non-obvious infra (in `src/test/`):
   handler. Default handlers live in `mocks/handlers.ts` (incl. a default `GET /auth/me → 401`);
   override per-test with `server.use(...)`.
 - **`render` from `@/test/utils`** already wraps the app providers (i18n, QueryClient,
-  `AuthProvider`, `DataProvider`, Router) — render the component directly, don't re-wrap.
+  `AuthProvider`, Router, react-hot-toast `Toaster`) — render the component directly, don't re-wrap.
 - App default language is **Russian** (`react-i18next`); assert on the RU strings tests expect.

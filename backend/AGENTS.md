@@ -1,6 +1,6 @@
 # Hestia Backend
 
-Symfony 8.0 API backend running on FrankenPHP with PostgreSQL.
+Symfony 8.1 API backend running on FrankenPHP with PostgreSQL.
 
 ## Session Startup (REQUIRED)
 
@@ -18,7 +18,7 @@ Symfony 8.0 API backend running on FrankenPHP with PostgreSQL.
 
 ## Tech Stack
 
-- PHP 8.4+ with Symfony 8.0
+- PHP 8.4+ with Symfony 8.1
 - FrankenPHP (Caddy-based PHP server)
 - PostgreSQL 18
 - Docker Compose for development
@@ -142,7 +142,7 @@ Turn entities into response DTOs using exactly one of these, by case:
    `days_until_expiry` needs `HouseholdCalendar`), the **service** computes the
    scalar and passes it in. This keeps factories unit-testable with no container.
 3. **DTO assembled from queries / aggregates / multiple sources** (no single source
-   entity): build it in the **service** (e.g. `StockSummaryResponse`,
+   entity): build it in the **service** (e.g. `ConsumeResultResponse`,
    `ProductSummaryResponse`). No `#[Map]`, no `fromEntity`.
 
 **Never** build a response array inline in a controller — controllers return DTOs.
@@ -188,7 +188,7 @@ docker compose exec database psql -U app -d app
 
 ## Testing
 
-PHPUnit 13 via Symfony test-pack. Functional tests use Zenstruck Foundry factories +
+PHPUnit 13 (`phpunit/phpunit` ^13.1, a dev dependency). Functional tests use Zenstruck Foundry factories +
 `ResetDatabase`; the API sits behind an authenticated firewall, so functional tests that hit
 `/api/internal/v1/...` must authenticate in `setUp` (`$this->client->loginUser(UserFactory::createOne())`)
 and attach a CSRF token on writes (see `ApiTestTrait`).
@@ -211,8 +211,8 @@ make mutate
 
 Reports saved to `var/infection.log` and `var/infection.html`.
 
-**When to run it (finishing check).** CI does **not** run Infection — `make lint` and
-`make test` are the only automated gates. So after any substantial change to business
+**When to run it (finishing check).** CI does **not** run Infection — it only
+runs the `make lint` checks and the test suite. So after any substantial change to business
 logic (anything in `src/Service` or `src/Entity` — the configured scope in
 `infection.json5`), run a full `make mutate` **once** before considering the work done,
 in addition to `make lint`/`make test`. It catches tests that pass but don't actually
@@ -226,8 +226,8 @@ Reserve the full `make mutate` for the final gate.
 ## Code Quality
 
 **You MUST run `make lint` before claiming any backend work is complete.** It runs the full
-gate in order — `rector → mago format → mago lint → mago analyze → phpstan` — which is a
-**superset of CI's Code Quality job** (`mago format --check`, `mago lint`, `mago analyze`).
+gate in order — `rector → mago format → mago lint → mago analyze → phpstan` — the same
+five checks CI's Code Quality job runs (CI in check/dry-run mode, `make lint` auto-fixing locally).
 
 **Do NOT substitute a subset** (e.g. bare `mago format && mago lint`). That skips
 `mago analyze`, so analyzer-only errors (`invalid-return-statement`, `mixed-argument`, …)

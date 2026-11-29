@@ -38,6 +38,10 @@ jobs:
 
       - name: Setup Mago
         uses: nhedger/setup-mago@v2
+        # Pinned: an unpinned mago reformats the tree differently from the
+        # version developers run, and `mago format --check` then fails on every PR.
+        with:
+          version: 1.46.0
 
       # Mirrors `make lint` order: rector -> mago -> phpstan.
       # CI runs each tool in check mode; locally `make lint` auto-fixes.

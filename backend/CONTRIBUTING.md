@@ -70,7 +70,7 @@ final readonly class CreateProductRequest
 
         #[Assert\NotBlank]
         #[Assert\Uuid]
-        public string $category_id,
+        public string $categoryId,
     ) {}
 }
 ```
@@ -79,31 +79,8 @@ final readonly class CreateProductRequest
 
 Location: `src/Response/<Domain>/`
 
-Response DTOs are readonly classes that structure API responses:
-
-```php
-namespace App\Response\Product;
-
-use App\Entity\Product;
-
-final readonly class ProductResponse
-{
-    public function __construct(
-        public string $id,
-        public string $name,
-        // ...
-    ) {}
-
-    public static function fromEntity(Product $product): self
-    {
-        return new self(
-            id: (string) $product->getId(),
-            name: $product->getName(),
-            // ...
-        );
-    }
-}
-```
+Response DTOs are readonly classes that structure API responses. How to build
+them from entities is covered in "Response mapping" in `AGENTS.md`.
 
 **Important:** Do not add `toArray()` methods to DTOs. Symfony's serializer handles JSON conversion automatically when you pass objects to `$this->json()`.
 
@@ -134,12 +111,12 @@ Pass response objects directly to `$this->json()`:
 ```php
 // Good
 return $this->json([
-    'data' => ProductResponse::fromEntity($product),
+    'data' => $this->mapper->map($product, ProductResponse::class),
 ]);
 
 // Bad - don't call toArray()
 return $this->json([
-    'data' => ProductResponse::fromEntity($product)->toArray(),
+    'data' => $this->mapper->map($product, ProductResponse::class)->toArray(),
 ]);
 ```
 
@@ -185,5 +162,7 @@ src/
 ├── Response/
 │   └── <Domain>/            # Response DTOs grouped by domain
 ├── Service/                  # Business logic services
-└── Factory/                  # Foundry factories (dev/test only)
+
+tests/
+└── Factory/                  # Foundry factories
 ```

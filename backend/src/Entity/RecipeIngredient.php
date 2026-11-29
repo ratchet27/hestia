@@ -85,7 +85,6 @@ class RecipeIngredient
         return $this->consumeOnCook;
     }
 
-    // @mago-ignore lint:no-boolean-flag-parameter
     public function setConsumeOnCook(bool $consumeOnCook): static
     {
         $this->consumeOnCook = $consumeOnCook;

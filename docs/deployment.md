@@ -49,8 +49,9 @@ echo "$PASSWORD" | docker compose -f compose.yaml -f compose.prod.yaml exec -T p
 ```
 
 `SERVER_NAME` defaults to `localhost`, so Caddy issues a self-signed
-certificate; https://localhost shows the app. `app:seed --with-dev-user` is
-refused outside `APP_ENV=dev`; create prod users with `app:user:create`.
+certificate; https://localhost shows the app. `app:seed` is idempotent and only
+creates the default categories and locations; it creates no users, so create
+them with `app:user:create`.
 
 If the dev stack is running on the same machine, publish prod on other ports:
 `HTTP_PORT=8080 HTTPS_PORT=8443 HTTP3_PORT=8443` and use a separate compose

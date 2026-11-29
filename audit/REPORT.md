@@ -1,7 +1,7 @@
 # Hestia — Full Codebase Audit
 
 > **Status (2026-09-09).** Every High and Medium finding and every security finding is resolved on `master`
-> (SEC-9 as soon as #108 merges). What remains is Low/Nit code-quality slop, listed at the end of this
+> (SEC-9 in #108). What remains is Low/Nit code-quality slop, listed at the end of this
 > section. The report below is kept unchanged as the record of what was found at `6560b3e`.
 >
 > | PR | Findings closed |
@@ -19,7 +19,7 @@
 > | #105 | F-S11, F-S13, F-S14, F-S15, F-A3, F-A14, F-A18 |
 > | #106 | SEC-5, SEC-6, SEC-7, SEC-8 |
 > | #107 | SEC-3 |
-> | #108 | SEC-9 (open) |
+> | #108 | SEC-9 |
 >
 > **Still open, all Low or Nit, no user-visible or security impact:**
 > B-S4 (response-mapping styles, partly unified by #98/#102), B-S5, B-S6, B-S9, B-S11, B-S12, B-S13,

@@ -160,7 +160,6 @@ class ShoppingListItem
         return $this->done;
     }
 
-    // @mago-ignore lint:no-boolean-flag-parameter
     public function setDone(bool $done): static
     {
         $this->done = $done;

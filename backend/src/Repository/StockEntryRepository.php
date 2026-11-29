@@ -231,8 +231,7 @@ class StockEntryRepository extends ServiceEntityRepository
     }
 
     /**
-     * Location breakdown for every product in one query (the per-product
-     * variant is getLocationBreakdown).
+     * Location breakdown for every product in one query.
      *
      * @return array<array{product_id: string, location_id: string, location_name: string, quantity: int}>
      */
@@ -305,25 +304,6 @@ class StockEntryRepository extends ServiceEntityRepository
             ->join('e.product', 'p')
             ->groupBy('e.product, p.minStock')
             ->having('COUNT(e.id) < p.minStock')
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * Get location breakdown for a product.
-     *
-     * @return array<array{location_id: string, location_name: string, quantity: int}>
-     */
-    public function getLocationBreakdown(Uuid $productId): array
-    {
-        // @mago-ignore analysis:mixed-return-statement
-        return $this
-            ->createQueryBuilder('e')
-            ->select('IDENTITY(e.location) as location_id', 'l.name as location_name', 'COUNT(e.id) as quantity')
-            ->join('e.location', 'l')
-            ->where('e.product = :productId')
-            ->setParameter('productId', $productId)
-            ->groupBy('e.location, l.name')
             ->getQuery()
             ->getResult();
     }
