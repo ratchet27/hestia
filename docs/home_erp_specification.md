@@ -54,7 +54,8 @@ Perfection does not.
 - PostgreSQL 18 (Doctrine ORM)
 - Symfony Messenger on the Doctrine transport (queues in PostgreSQL, no broker) +
   Symfony Scheduler (cron), run by one worker process
-- OpenAPI documented via NelmioApiDocBundle (`/api/doc`, `/api/doc.json`)
+- OpenAPI spec generated from the code by NelmioApiDocBundle and committed as
+  `backend/openapi.json` (`make openapi`); Swagger UI at `/api/doc` in dev only
 
 **Frontend**
 - React 19 single-page app (TypeScript)
@@ -71,7 +72,7 @@ Perfection does not.
 
 ## 4. Hosting & Architecture
 
-The app is two services — a React SPA and the Symfony API — that the browser
+The app has two parts — a React SPA and the Symfony API — that the browser
 must see as a **single origin** so the session cookie is sent on API calls.
 
 ### Development
@@ -83,7 +84,8 @@ must see as a **single origin** so the session cookie is sent on API calls.
   single-origin, so the browser never makes a cross-origin API call.
 
 ### Production
-- Intended deployment: a single instance behind one origin (the SPA build is served alongside the API).
+- One Docker image: the SPA build is baked in and Caddy serves it next to the API
+  from the same origin — see `docs/deployment.md`.
 - A multi-subdomain split (`ui.*` / `api.*`) with a parent-domain cookie is a
   possible future topology — see §19.
 
@@ -127,7 +129,6 @@ Examples (actual routes):
 - `POST /chores/{uuid}/done`, `PATCH /tasks/{uuid}/done`
 
 The API is:
-- stateless (session via cookie)
 - use-case oriented
 - versioned (`v1`)
 - documented with OpenAPI
@@ -167,7 +168,7 @@ The on-hand quantity of a product in a location is the **number of stock entries
 Each entry has:
 - product
 - location
-- best_before_date (nullable)
+- best_before (nullable, a calendar day)
 - created_at (when it entered stock)
 
 FIFO order for consumption:

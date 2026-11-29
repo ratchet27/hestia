@@ -35,6 +35,7 @@ This document exists to prevent scope creep and to protect daily usability.
 
 ## Postponed (v2+)
 
+- camera barcode scanning (codes are entered in a text field)
 - per-chore reminders
 - weekly chores summary and shopping-list summary in Telegram
 - mobile-friendly web UI
