@@ -108,7 +108,7 @@ class ChoreTest extends TestCase
             static::assertSame(
                 '00:00:00',
                 $chore->getNextDueDate()->format('H:i:s'),
-                sprintf('nextDueAt must be midnight for %s', $type->value)
+                sprintf('the next due date must be midnight for %s', $type->value)
             );
         }
     }
