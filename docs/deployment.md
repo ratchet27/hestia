@@ -114,7 +114,10 @@ reading an environment variable this page does not mention.
 
 The daily expiry summary goes to one Telegram chat. To enable it, create a bot
 with [@BotFather](https://t.me/BotFather), add it to the chat, and set
-`TELEGRAM_DSN=telegram://<BOT_TOKEN>@default?channel=<CHAT_ID>`.
+`TELEGRAM_DSN=telegram://<BOT_TOKEN>@default?channel=<CHAT_ID>`. To find the chat
+id, post a message in the chat and open
+`https://api.telegram.org/bot<BOT_TOKEN>/getUpdates`: it is `chat.id` (negative
+for a group).
 
 "Not configured" has exactly one spelling, `null://null` (the default
 everywhere): the worker still runs the schedule, but the null transport drops
@@ -155,15 +158,7 @@ Ranked for a single-household deployment.
    origin in the CSP. Drop the `frontend_builder` stage and the SPA rewrite in the
    Caddyfile to go this way.
 
-### Why one image
-
-- No CORS, no cross-site cookie flags, strict CSP.
-- One artifact, one version, one rollback (`docker compose pull` an older tag).
-- TLS and static serving handled by Caddy with zero configuration.
-
-Cost: a frontend-only change rebuilds the image (the `bun` stage is cached, so
-this is about a minute), and static assets are served from the VPS rather than
-a CDN. Both are irrelevant at household scale.
+Why one image, and what it costs: `docs/design_decisions_log.md` §4.
 
 ### CSP relaxations the SPA needs
 

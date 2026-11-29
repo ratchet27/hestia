@@ -69,11 +69,7 @@ class StockEntryRepository extends ServiceEntityRepository
         return $qb;
     }
 
-    /**
-     * Find entries by location.
-     *
-     * @return StockEntry[]
-     */
+    /** @return StockEntry[] */
     public function findByLocation(Uuid $locationId): array
     {
         return $this
@@ -86,11 +82,7 @@ class StockEntryRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    /**
-     * Find entries by product.
-     *
-     * @return StockEntry[]
-     */
+    /** @return StockEntry[] */
     public function findByProduct(Uuid $productId): array
     {
         return $this

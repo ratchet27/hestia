@@ -1,24 +1,15 @@
 # yaml-language-server: $schema=../vendor/symfony/routing/Loader/schema/routing.schema.json
 
-# This file is the entry point to configure the routes of your app.
-# Methods with the #[Route] attribute are automatically imported.
-# See also https://symfony.com/doc/current/routing.html
-
-# To list all registered routes, run the following command:
-#   bin/console debug:router
-
 controllers:
     resource: routing.controllers
 
-# Internal API v1 routes
 api_internal_v1:
     resource: '../src/Controller/Api/Internal/V1/'
     type: attribute
     prefix: /api/internal/v1
 
-# API documentation: dev only. Prod has no reason to hand out the full
-# route/DTO map to anonymous clients. The frontend client is generated from
-# the committed backend/openapi.json (`make openapi`), not from these routes.
+# API documentation: dev only, so prod does not hand the full route/DTO map to anonymous
+# clients. The frontend client is generated from the committed openapi.json, not from these.
 when@dev:
     api_doc:
         path: /api/doc

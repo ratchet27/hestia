@@ -20,6 +20,12 @@ This document exists to prevent scope creep and to protect daily usability.
 - auto-remove when stocked
 - notes
 
+### Recipes
+- ingredients linked to products
+- check against stock: what is missing
+- cook: consumes ingredients from stock
+- add what is missing to the shopping list
+
 ### Tasks / Chores
 - recurring chores
 - one-off tasks
@@ -35,6 +41,7 @@ This document exists to prevent scope creep and to protect daily usability.
 
 ## Postponed (v2+)
 
+- camera barcode scanning (codes are entered in a text field)
 - per-chore reminders
 - weekly chores summary and shopping-list summary in Telegram
 - mobile-friendly web UI

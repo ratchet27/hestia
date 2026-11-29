@@ -34,8 +34,7 @@ jobs:
         env:
           LINTER_RULES_PATH: .github/linters
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Only enable: BASH, DOCKERFILE_HADOLINT, YAML, SHELL_SHFMT, GITLEAKS, ZIZMOR
-          # Disable everything else:
+          # Everything except BASH, DOCKERFILE_HADOLINT, YAML, SHELL_SHFMT, GITLEAKS, ZIZMOR is off.
           VALIDATE_ANSIBLE: false
           VALIDATE_BIOME: false
           VALIDATE_BIOME_FORMAT: false

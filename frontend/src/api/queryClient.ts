@@ -29,9 +29,9 @@ function onError(error: unknown, meta: { handlesError?: boolean } | undefined) {
 
 const PRODUCTION_DEFAULTS: DefaultOptions = {
   queries: {
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 5 * 60 * 1000,
     retry: (failureCount, error) => {
-      // Don't retry on 4xx errors
+      // A 4xx answers the same on a retry.
       if (
         error instanceof ApiError &&
         error.status >= 400 &&

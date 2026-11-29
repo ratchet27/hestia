@@ -13,7 +13,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: LocationRepository::class)]
 #[ORM\Table(name: 'locations')]
-// Runtime uniqueness is enforced by the DB constraint (translated to 409 in the service); this documents the invariant and guards any non-service write path.
+// The DB constraint enforces uniqueness (a 409 from the service); this documents it and guards any other write path.
 class Location
 {
     #[ORM\Id]

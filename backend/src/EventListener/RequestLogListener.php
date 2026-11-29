@@ -10,9 +10,9 @@ use Symfony\Component\HttpKernel\Event\TerminateEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
- * Emits one access line per API request on the "http" channel — the meaningful
- * replacement for the framework's pre-handler "Matched route" log. Carries the
- * outcome (status) and timing, correlated to the request via the uid processor.
+ * Emits one access line per API request on the "http" channel, with the outcome
+ * (status) and timing, correlated to the request via the uid processor. It stands
+ * in for the framework's "Matched route" log, which monolog.yaml silences.
  */
 #[AsEventListener(event: KernelEvents::TERMINATE)]
 final readonly class RequestLogListener

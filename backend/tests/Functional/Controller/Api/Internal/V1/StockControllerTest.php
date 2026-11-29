@@ -58,8 +58,6 @@ class StockControllerTest extends WebTestCase
         return LocationFactory::createOne($attributes);
     }
 
-    // ========== Summary Tests ==========
-
     public function testSummaryReturnsEmptyArray(): void
     {
         $response = $this->apiGet('/stocks');
@@ -78,7 +76,6 @@ class StockControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Create 3 entries for the same product
         $this->createEntry(['product' => $product, 'location' => $location]);
         $this->createEntry(['product' => $product, 'location' => $location]);
         $this->createEntry(['product' => $product, 'location' => $location]);
@@ -212,8 +209,6 @@ class StockControllerTest extends WebTestCase
         static::assertListResponse($data, 0);
     }
 
-    // ========== List Entries Tests ==========
-
     public function testListEntriesReturnsAll(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -280,10 +275,8 @@ class StockControllerTest extends WebTestCase
     }
 
     /**
-     * Regression for C1 (#53): between 00:00–05:00 Almaty the API must report the household day,
-     * not UTC. At 22:30Z (= 03:30 on 2026-06-06 Almaty) an item dated 2026-06-06 is "today" (0),
-     * not "tomorrow" (1). Mirrors testExpiringDaysUntilExpiryUsesHouseholdTimezone for the
-     * entry-list path (/stocks/entries → StockEntryResponse::fromEntity).
+     * Between 00:00 and 05:00 Almaty the API must report the household day, not UTC: at 22:30Z
+     * (03:30 on 2026-06-06 Almaty) an item dated 2026-06-06 is "today" (0), not "tomorrow" (1).
      */
     public function testListEntriesDaysUntilExpiryUsesHouseholdTimezone(): void
     {
@@ -308,8 +301,6 @@ class StockControllerTest extends WebTestCase
         static::assertListResponse($data, 1);
         static::assertSame(0, $data['data'][0]['days_until_expiry']);
     }
-
-    // ========== Add Stock Tests ==========
 
     public function testAddStockCreatesEntries(): void
     {
@@ -458,8 +449,6 @@ class StockControllerTest extends WebTestCase
         static::assertSame('INVALID_LOCATION_REFERENCE', $data['type']);
     }
 
-    // ========== Consume Stock Tests ==========
-
     public function testConsumeStockDeletesEntriesFifo(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -470,7 +459,6 @@ class StockControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Create entries with different best_before dates
         $this->createEntry([
             'product' => $product,
             'location' => $location,
@@ -522,8 +510,6 @@ class StockControllerTest extends WebTestCase
         static::assertSame('INSUFFICIENT_STOCK', $data['type']);
     }
 
-    // ========== Update Entry Tests ==========
-
     public function testUpdateEntryChangesLocation(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -565,8 +551,6 @@ class StockControllerTest extends WebTestCase
         static::assertSame('2026-03-15', $data['data']['best_before']);
     }
 
-    // ========== Delete Entry Tests ==========
-
     public function testDeleteEntryRemovesEntry(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -582,7 +566,6 @@ class StockControllerTest extends WebTestCase
         $response = $this->apiDelete('/stocks/entries/' . $entry->getId());
         static::assertSame(Response::HTTP_NO_CONTENT, $response->getStatusCode());
 
-        // Verify it's gone
         $response = $this->apiGet('/stocks/entries/' . $entry->getId());
         static::assertErrorResponse($response, Response::HTTP_NOT_FOUND);
     }
@@ -594,8 +577,6 @@ class StockControllerTest extends WebTestCase
 
         static::assertSame('STOCK_ENTRY_NOT_FOUND', $data['type']);
     }
-
-    // ========== Expiring Tests ==========
 
     public function testExpiringReturnsEntriesWithinDays(): void
     {
@@ -639,7 +620,6 @@ class StockControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Already expired (yesterday)
         $this->createEntry([
             'product' => $product,
             'location' => $location,
@@ -687,9 +667,8 @@ class StockControllerTest extends WebTestCase
     }
 
     /**
-     * Regression for C1 (#53): between 00:00–05:00 Almaty the API must report the household day,
-     * not UTC. At 22:30Z (= 03:30 on 2026-06-06 Almaty) an item dated 2026-06-06 is "today" (0),
-     * not "tomorrow" (1).
+     * Between 00:00 and 05:00 Almaty the API must report the household day, not UTC: at 22:30Z
+     * (03:30 on 2026-06-06 Almaty) an item dated 2026-06-06 is "today" (0), not "tomorrow" (1).
      */
     public function testExpiringDaysUntilExpiryUsesHouseholdTimezone(): void
     {
@@ -752,8 +731,6 @@ class StockControllerTest extends WebTestCase
         static::assertSame(7, $data['data'][0]['days_until_expiry']);
     }
 
-    // ========== FIFO Edge Cases ==========
-
     public function testConsumeFifoNullBestBeforeConsumedLast(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -764,13 +741,11 @@ class StockControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Entry with NULL best_before
         $entryNull = $this->createEntry([
             'product' => $product,
             'location' => $location,
             'bestBefore' => null
         ]);
-        // Entry with a date
         $entryDated = $this->createEntry([
             'product' => $product,
             'location' => $location,
@@ -802,7 +777,6 @@ class StockControllerTest extends WebTestCase
 
         $sameBestBefore = new \DateTimeImmutable('2026-02-15');
 
-        // Create entries with same best_before but different created_at using MockClock
         static::mockTime(new \DateTimeImmutable('2026-01-01 10:00:00'));
         $entryOlder = $this->createEntry([
             'product' => $product,
@@ -830,8 +804,6 @@ class StockControllerTest extends WebTestCase
         static::assertNotContains((string) $entryNewer->getId(), $data['data']['deleted_entries']);
     }
 
-    // ========== Auto-calculated Best Before ==========
-
     public function testAddStockAutoCalculatesBestBeforeFromProduct(): void
     {
         // 22:30Z == 03:30 on 2026-06-06 Almaty -> "today" is the 6th; +14d = 2026-06-20.
@@ -856,12 +828,6 @@ class StockControllerTest extends WebTestCase
         static::assertSame('2026-06-20', $data['data']['entries'][0]['best_before']);
     }
 
-    // ========== Mutation Killing Tests ==========
-
-    /**
-     * Kills mutant #11: Removes default => null arm in match.
-     * Tests that product without defaultExpiryDays and no explicit best_before gets null.
-     */
     public function testAddStockWithoutExpiryGetsNullBestBefore(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -881,14 +847,9 @@ class StockControllerTest extends WebTestCase
         ]);
         $data = static::assertJsonResponse($response, Response::HTTP_CREATED);
 
-        // best_before should be null (default arm of match)
         static::assertNull($data['data']['entries'][0]['best_before']);
     }
 
-    /**
-     * Kills mutant: Removes ?-> null-safe operator in StockEntryResponse::fromEntity.
-     * Verifies entries with null best_before are returned correctly via list endpoint.
-     */
     public function testListEntriesReturnsNullBestBeforeCorrectly(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -899,7 +860,6 @@ class StockControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Create entry with explicit null bestBefore
         $this->createEntry(['product' => $product, 'location' => $location, 'bestBefore' => null]);
 
         $response = $this->apiGet('/stocks/entries');
@@ -910,10 +870,6 @@ class StockControllerTest extends WebTestCase
         static::assertNull($data['data'][0]['days_until_expiry']);
     }
 
-    /**
-     * Kills mutants #12, #13: Removes persist() and flush() in addStock.
-     * Verifies entries are actually saved to database.
-     */
     public function testAddStockPersistsEntriesToDatabase(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -931,7 +887,6 @@ class StockControllerTest extends WebTestCase
         ]);
         $data = static::assertJsonResponse($response, Response::HTTP_CREATED);
 
-        // Verify all 3 entries exist in database
         foreach ($data['data']['entries'] as $entry) {
             $this->assertDatabaseHas(StockEntry::class, [
                 'id' => $entry['id']
@@ -939,10 +894,6 @@ class StockControllerTest extends WebTestCase
         }
     }
 
-    /**
-     * Kills mutant #15: available < quantity → available <= quantity.
-     * Tests consuming exactly the available amount succeeds.
-     */
     public function testConsumeExactlyAvailableQuantitySucceeds(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -953,7 +904,6 @@ class StockControllerTest extends WebTestCase
             'defaultLocation' => $location
         ]);
 
-        // Create exactly 5 entries
         for ($i = 0; $i < 5; $i++) {
             $this->createEntry(['product' => $product, 'location' => $location]);
         }
@@ -970,10 +920,6 @@ class StockControllerTest extends WebTestCase
         static::assertSame(0, $data['data']['remaining_at_location']);
     }
 
-    /**
-     * Kills mutant #16: Removes flush() in updateEntry.
-     * Verifies updates are persisted to database.
-     */
     public function testUpdateEntryPersistsToDatabase(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -991,23 +937,17 @@ class StockControllerTest extends WebTestCase
             'bestBefore' => new \DateTimeImmutable('2026-01-15')
         ]);
 
-        // Update location and best_before
         $this->apiPatch('/stocks/entries/' . $entry->getId(), [
             'location_id' => (string) $location2->getId(),
             'best_before' => '2026-06-15'
         ]);
 
-        // Verify changes are persisted in database
         $this->assertDatabaseHas(StockEntry::class, [
             'id' => $entry->getId(),
             'location' => $location2
         ]);
     }
 
-    /**
-     * Kills mutant #21: lowStockOnly = false → true.
-     * Tests that default (no param) returns ALL products with stock, not just low stock.
-     */
     public function testSummaryDefaultReturnsAllProducts(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
@@ -1041,16 +981,11 @@ class StockControllerTest extends WebTestCase
         static::assertListResponse($data, 2);
     }
 
-    /**
-     * Kills mutants #22, #23: array_map unwrap and return slice.
-     * Tests that all products are returned with correct structure.
-     */
     public function testSummaryReturnsAllProductsWithCorrectStructure(): void
     {
         $category = $this->createCategory(['name' => 'Test Category']);
         $location = $this->createLocation(['name' => 'Kitchen']);
 
-        // Create 3 products with stock
         for ($i = 1; $i <= 3; $i++) {
             $product = $this->createProduct([
                 'name' => 'Product ' . $i,
@@ -1063,14 +998,11 @@ class StockControllerTest extends WebTestCase
         $response = $this->apiGet('/stocks');
         $data = static::assertJsonResponse($response, Response::HTTP_OK);
 
-        // Should return all 3 products
         static::assertListResponse($data, 3);
 
-        // Each item should have transformed location structure (not raw array)
         foreach ($data['data'] as $item) {
             static::assertArrayHasKey('locations', $item);
             static::assertIsArray($item['locations']);
-            // If array_map was removed, locations would be raw DB data
             if ($item['locations'] !== []) {
                 static::assertArrayHasKey('id', $item['locations'][0]);
                 static::assertArrayHasKey('name', $item['locations'][0]);

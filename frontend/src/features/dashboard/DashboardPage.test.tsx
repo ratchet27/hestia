@@ -55,7 +55,6 @@ describe("DashboardPage", () => {
 
     render(<DashboardPage />);
 
-    // Should show 3 stock items
     expect(await screen.findByText("3")).toBeInTheDocument();
   });
 
@@ -70,7 +69,6 @@ describe("DashboardPage", () => {
 
     render(<DashboardPage />);
 
-    // Should show 2 active shopping items
     expect(await screen.findByText("2")).toBeInTheDocument();
   });
 
@@ -124,7 +122,6 @@ describe("DashboardPage", () => {
 
     const { user } = render(<DashboardPage />);
 
-    // Wait for data to load
     await screen.findByText("Йогурт");
 
     await user.click(screen.getByText(/Все запасы/i));
@@ -159,14 +156,11 @@ describe("DashboardPage", () => {
 
     const { user } = render(<DashboardPage />);
 
-    // Wait for the chore to appear in the today section
     await screen.findByText("Помыть полы");
 
-    // Click the Выполнено button
     const doneButton = screen.getByRole("button", { name: /Выполнено/i });
     await user.click(doneButton);
 
-    // Verify the POST was hit
     await expect.poll(() => markDoneHit).toBe(true);
   });
 

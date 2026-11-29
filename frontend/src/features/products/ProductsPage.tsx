@@ -79,8 +79,6 @@ export function ProductsPage(): ReactElement {
     data: SaveProductRequest,
   ): Promise<void> => {
     if (!editingProduct) return;
-    // SaveProductRequest is a structural superset of the create payload today;
-    // the form emits the shared shape for both verbs.
     await updateProduct.mutateAsync({ id: editingProduct.id, data });
     toast.success(t("products.updated"));
     setEditingProduct(null);

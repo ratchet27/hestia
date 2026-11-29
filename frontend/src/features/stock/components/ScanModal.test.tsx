@@ -93,10 +93,8 @@ describe("ScanModal", () => {
     await user.type(screen.getByPlaceholderText(/штрихкод/i), "1234567890");
     await user.click(screen.getByRole("button", { name: /Найти/i }));
 
-    // Check buttons are disabled during loading
     expect(screen.getByRole("button", { name: /Отмена/i })).toBeDisabled();
 
-    // Wait for loading to complete
     await waitFor(
       () => {
         expect(

@@ -83,6 +83,10 @@ Telegram is used for:
 
 Not for control or editing.
 
+One shared household chat, not per-person messages: expiry concerns the whole
+household. An empty daily summary is not sent, so a message always means
+something needs using up.
+
 ---
 
 ### 3.7 Localization early
@@ -98,6 +102,10 @@ Sessions for browser users.
 API keys for bots.
 No JWT for web.
 No OAuth.
+
+Accounts are created from the console (`app:user:create`); there is no sign-up
+page, so no public attack surface. Everyone has the same rights and there is no
+2FA: two equal adults do not need roles.
 
 ---
 
@@ -137,11 +145,63 @@ Small rules that had no single definition before and now have one:
   location, not a validation error.
 - Saving a product replaces it: a unit left out becomes `piece`.
 - Units are a closed set (`piece`, `kg`, `g`, `l`, `ml`, `pack`).
-- Quantities are capped at 10 000 and the expiry window at 3 650 days. The
-  numbers are arbitrary; they exist so that a typo is an error, not a crash.
+- Numbers have upper bounds: 50 units per "add stock", 10 000 for consumed
+  quantities, shopping amounts and recipe counts, 100 000 for a minimum stock,
+  3 650 days for expiry windows. The numbers are arbitrary; they exist so that a
+  typo is an error, not a crash.
 - A completed task stays visible for 72 hours.
 - A chore's due day is a calendar day in the household's timezone, not an instant.
 - Every login is remembered for seven days.
+
+---
+
+### 3.12 Stock is a count of rows
+
+One stock entry per unit; consuming deletes rows, FIFO. No quantity column, no
+movement log. The real operations are "order and limit" and "count", which SQL
+does well, so there is no in-memory stock aggregate: it would load every entry
+to consume one.
+
+---
+
+### 3.13 Recipes are built in, not integrated
+
+What matters is fulfillment: can we cook this with what is on the shelf, what is
+missing, and take it out of stock when cooked. An external recipe manager
+(Mealie and the like) cannot see Hestia's stock, so integrating one would add a
+service, a sync layer and fuzzy ingredient matching and still leave the whole
+fulfillment engine to build. Recipe management beyond that (photos, servings,
+meal plans, web import) stays out.
+
+Stock cannot hold half a pack, so each ingredient says whether cooking consumes
+it: chicken does, a pack of pasta that lasts many dinners does not (it is only
+checked). A multi-pack marked as consumed is accepted imprecision, corrected
+like any other stock mistake. Tracking opened or partial amounts was rejected.
+
+---
+
+### 3.14 Settings stay minimal
+
+Settings hold only what differs per household: language, locations, categories,
+and the Telegram status with a test message. A profile page (two known users),
+in-app Telegram configuration and data export/import wait for a concrete need
+(spec §19): backups are a database job (`pg_dump`), and Telegram is configured
+in the environment, not in a settings table. No "clear all data": it is a
+footgun. A category or location can be deleted only when nothing uses it; there
+is no bulk reassignment.
+
+---
+
+### 3.15 Deliberately absent from the backend
+
+These look like missing structure but are refused on purpose, because each adds
+cost without protecting a real rule:
+
+- No checked or business-versus-system exception hierarchy: one `ApiException`
+  carrying an `ApiProblem`, one listener.
+- No CQRS read models, no event sourcing.
+- No value objects for simple invariants: request validation and database
+  constraints already cover them; closed sets are native enums.
 
 ---
 
@@ -153,23 +213,20 @@ Small rules that had no single definition before and now have one:
 - No CORS: dev (Vite proxy) and prod (one image) are single-origin, so
   `nelmio/cors-bundle` was removed (2026-11) rather than kept as unused config —
   see spec §4
-- Single reverse proxy (FrankenPHP/Caddy) in front: serves static SPA assets and
-  routes dynamic requests to Symfony
-- Multi-subdomain split (`ui.*` / `api.*`) with a parent-domain cookie is deferred
-  to the roadmap — see spec §19
+- Multi-subdomain split (`ui.*` / `api.*`) with a parent-domain cookie, the
+  original plan, is deferred to the roadmap — see spec §19
 - Implemented 2026-09: the prod Docker image builds the SPA in a `bun` stage and
   copies `dist/` into `/app/public`; the Caddyfile rewrites non-file, non-`/api`
-  paths to `index.html`. One deployable artifact, no CORS, strict CSP. Trade-off
-  accepted: a frontend-only change rebuilds the image. See `docs/deployment.md`.
+  paths to `index.html`. One deployable artifact (one version, one rollback), no
+  CORS, strict CSP. Trade-off accepted: a frontend-only change rebuilds the image
+  (about a minute, the `bun` stage is cached) and static assets come from the
+  host, not a CDN; neither matters at household scale. See `docs/deployment.md`.
 - Implemented 2026-11: Messenger's `async` queue moved from RabbitMQ to the
   Doctrine transport (a `messenger_messages` table in PostgreSQL, already used
   for `failed`). The broker carried one message a day, the web process never
   published to it yet waited for it at startup, and it cost a container, a PHP
   extension, a package and four settings. Trade-off accepted: the worker polls
   the table once a second instead of being pushed messages. See `docs/deployment.md`.
-
-_History: originally planned as two subdomains (`ui` + `api`) with a shared cookie
-domain; superseded by the single-origin model above._
 
 ---
 

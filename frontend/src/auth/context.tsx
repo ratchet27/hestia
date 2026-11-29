@@ -53,12 +53,11 @@ export function AuthProvider({ children }: AuthProviderProps): ReactElement {
   });
 
   const login = async (username: string, password: string): Promise<void> => {
-    // Primes the XSRF-TOKEN cookie the login POST must echo; a failure here
-    // surfaces as a 403 on the login call itself.
+    // Primes the XSRF-TOKEN cookie the login POST must echo.
     try {
       await authApi.fetchCsrfCookie();
     } catch {
-      // ignore
+      // A missing cookie surfaces as a 403 on the login call itself.
     }
 
     const me = await authApi.login(username, password);

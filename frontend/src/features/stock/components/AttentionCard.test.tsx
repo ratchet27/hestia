@@ -67,7 +67,6 @@ describe("AttentionCard", () => {
 
     render(<AttentionCard entry={entry} onDone={vi.fn()} onThrow={vi.fn()} />);
 
-    // Expired items show warning emoji
     expect(screen.getByText(/⚠️/)).toBeInTheDocument();
   });
 
@@ -78,7 +77,6 @@ describe("AttentionCard", () => {
 
     render(<AttentionCard entry={entry} onDone={vi.fn()} onThrow={vi.fn()} />);
 
-    // Today items show alarm emoji
     expect(screen.getByText(/⏰/)).toBeInTheDocument();
   });
 });

@@ -14,10 +14,7 @@ const categoryPalette = [
   "#059669", // emerald-600
 ];
 
-/**
- * Generate a consistent color for a category based on its name.
- * Same name always produces the same color.
- */
+/** Same name, same colour: the palette index is a hash of the name. */
 export function getCategoryColor(categoryName: string): string {
   let hash = 0;
   for (let i = 0; i < categoryName.length; i++) {

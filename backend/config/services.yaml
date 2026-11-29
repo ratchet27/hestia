@@ -1,11 +1,5 @@
 # yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
 
-# This file is the entry point to configure your own services.
-# Files in the packages/ subdirectory configure your dependencies.
-# See also https://symfony.com/doc/current/service_container/import.html
-
-# Put parameters here that don't need to change on each machine where the app is deployed
-# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     # The household's fixed UTC offset (always correct, immune to stale tzdata)...
     app.timezone: '%env(APP_TIMEZONE)%'
@@ -15,18 +9,12 @@ parameters:
     app.timezone_name: 'Asia/Almaty'
 
 services:
-    # default configuration for services in *this* file
     _defaults:
-        autowire: true      # Automatically injects dependencies in your services.
-        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        autowire: true
+        autoconfigure: true
 
-    # makes classes in src/ available to be used as services
-    # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: '../src/'
-
-    # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
 
     Symfony\Component\ObjectMapper\Transform\MapCollection:
         arguments:
@@ -37,10 +25,8 @@ services:
             $fixedOffset: '%app.timezone%'
             $preferredZone: '%app.timezone_name%'
 
-    # Logging: enrich records' extra (uid/call-site/request metadata).
-    # Correlation id per request. UidProcessor implements ResettableInterface,
-    # which MonologBundle autoconfigures with kernel.reset so the id regenerates
-    # between requests (FrankenPHP workers are long-lived).
+    # Correlation id per request. UidProcessor is resettable, so MonologBundle tags it
+    # kernel.reset and the id regenerates between requests in a long-lived FrankenPHP worker.
     Monolog\Processor\UidProcessor: ~
 
     Monolog\Processor\IntrospectionProcessor:

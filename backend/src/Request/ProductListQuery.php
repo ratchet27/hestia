@@ -36,7 +36,6 @@ final readonly class ProductListQuery
             $filters['category_id'] = $this->categoryId;
         }
 
-        // Default to active-only unless include_archived=true is specified
         if (!$this->includeArchived) {
             $filters['active'] = true;
         }

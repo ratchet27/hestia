@@ -133,8 +133,6 @@ trait ApiTestTrait
     }
 
     /**
-     * Assert that an entity exists in the database with the given criteria.
-     *
      * @param class-string $entityClass
      * @param array<string, mixed> $criteria
      */
@@ -154,8 +152,6 @@ trait ApiTestTrait
     }
 
     /**
-     * Assert that an entity does NOT exist in the database with the given criteria.
-     *
      * @param class-string $entityClass
      * @param array<string, mixed> $criteria
      */

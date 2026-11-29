@@ -60,14 +60,11 @@ describe("StockPage", () => {
 
     const { user } = render(<StockPage />);
 
-    // Wait for data to load
     await screen.findByText("Молоко");
     expect(screen.getByText("Крупа")).toBeInTheDocument();
 
-    // Click location tab
     await user.click(screen.getByRole("button", { name: /Холодильник/ }));
 
-    // Should show only Молоко, not Крупа
     expect(screen.getByText("Молоко")).toBeInTheDocument();
     expect(screen.queryByText("Крупа")).not.toBeInTheDocument();
   });
@@ -86,15 +83,12 @@ describe("StockPage", () => {
 
     const { user } = render(<StockPage />);
 
-    // Wait for data to load
     await screen.findByText("Молоко");
     expect(screen.getByText("Хлеб")).toBeInTheDocument();
 
-    // Type in search
     const searchInput = screen.getByPlaceholderText("Поиск по названию...");
     await user.type(searchInput, "Мол");
 
-    // Should show only Молоко
     expect(screen.getByText("Молоко")).toBeInTheDocument();
     expect(screen.queryByText("Хлеб")).not.toBeInTheDocument();
   });
@@ -119,13 +113,11 @@ describe("StockPage", () => {
 
     render(<StockPage />);
 
-    // Attention section should show expiring items
     expect(await screen.findByText("Йогурт")).toBeInTheDocument();
     expect(screen.getByText("Сметана")).toBeInTheDocument();
   });
 
   it("shows loading state while fetching entries", async () => {
-    // Use a delayed response
     server.use(
       http.get("*/api/internal/v1/stocks/entries", async () => {
         await new Promise((resolve) => setTimeout(resolve, 100));
@@ -135,10 +127,8 @@ describe("StockPage", () => {
 
     render(<StockPage />);
 
-    // Check for loading indicator
     expect(screen.getByText("Загрузка...")).toBeInTheDocument();
 
-    // Wait for loading to finish
     await waitFor(() => {
       expect(screen.queryByText("Загрузка...")).not.toBeInTheDocument();
     });
@@ -159,10 +149,8 @@ describe("StockPage", () => {
 
     render(<StockPage />);
 
-    // Wait for entries to load (visible in table)
     await screen.findByText("Item1");
 
-    // Should show count of 3 in "Все" tab
     expect(screen.getByText("3")).toBeInTheDocument();
   });
 });

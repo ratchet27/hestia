@@ -35,8 +35,6 @@ class BarcodeControllerTest extends WebTestCase
         return ProductFactory::createOne($attributes);
     }
 
-    // ========== Lookup Tests ==========
-
     public function testLookupBarcodeReturnsProduct(): void
     {
         $product = $this->createProduct(['name' => 'Test Product']);
