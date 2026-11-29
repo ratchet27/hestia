@@ -80,11 +80,11 @@ readonly class ShoppingListService
      */
     public function addItem(AddShoppingItemRequest $request): ShoppingListItem
     {
-        if ($request->product_id === null) {
+        if ($request->productId === null) {
             return $this->addCustomItem($request);
         }
 
-        $productId = Uuid::fromString($request->product_id);
+        $productId = Uuid::fromString($request->productId);
         $product = $this->productRepository->find($productId) ?? throw new InvalidProductReferenceException($productId);
 
         return $this->listProduct(
@@ -109,7 +109,7 @@ readonly class ShoppingListService
     private function addCustomItem(AddShoppingItemRequest $request): ShoppingListItem
     {
         $item = new ShoppingListItem();
-        $item->setCustomName($request->custom_name);
+        $item->setCustomName($request->customName);
         $item->setAmount($request->amount);
         $item->setNote($request->note);
         // @infection-ignore-all: Equivalent mutant - entity property defaults to MANUAL

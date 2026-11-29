@@ -28,9 +28,9 @@ final class StockEntryResponseTest extends TestCase
         static::assertSame($entry->getId(), $response->id);
         static::assertSame('Milk', $response->product->name);
         static::assertSame('Fridge', $response->location->name);
-        static::assertSame('2026-06-10', $response->best_before);
-        static::assertSame($entry->getCreatedAt(), $response->created_at);
-        static::assertSame(4, $response->days_until_expiry);
+        static::assertSame('2026-06-10', $response->bestBefore);
+        static::assertSame($entry->getCreatedAt(), $response->createdAt);
+        static::assertSame(4, $response->daysUntilExpiry);
     }
 
     public function testFromEntityKeepsNullBestBeforeAndNullDays(): void
@@ -45,7 +45,7 @@ final class StockEntryResponseTest extends TestCase
 
         $response = StockEntryResponse::fromEntity($entry, null);
 
-        static::assertNull($response->best_before);
-        static::assertNull($response->days_until_expiry);
+        static::assertNull($response->bestBefore);
+        static::assertNull($response->daysUntilExpiry);
     }
 }

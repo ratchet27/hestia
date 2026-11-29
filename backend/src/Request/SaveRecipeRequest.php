@@ -26,7 +26,7 @@ final readonly class SaveRecipeRequest
             normalizer: [self::class, 'ingredientProductId'],
             message: 'Each product may appear in a recipe only once.'
         )]
-        // Documentation only (see CreateProductRequest::$barcodes); deserialisation follows the docblock.
+        // Documentation only (see SaveProductRequest::$barcodes); deserialisation follows the docblock.
         #[OA\Property(type: 'array', items: new OA\Items(ref: new Model(type: RecipeIngredientPayload::class)))]
         public array $ingredients = [],
 
@@ -34,13 +34,13 @@ final readonly class SaveRecipeRequest
 
         #[Assert\Length(max: 1024)]
         #[Assert\Url]
-        public ?string $source_url = null
+        public ?string $sourceUrl = null
     ) {
     }
 
     /** Unique-key extractor for the ingredients constraint. */
     public static function ingredientProductId(mixed $ingredient): mixed
     {
-        return $ingredient instanceof RecipeIngredientPayload ? $ingredient->product_id : $ingredient;
+        return $ingredient instanceof RecipeIngredientPayload ? $ingredient->productId : $ingredient;
     }
 }

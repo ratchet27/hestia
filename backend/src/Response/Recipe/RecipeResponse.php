@@ -16,10 +16,10 @@ final readonly class RecipeResponse
         public Uuid $id,
         public string $name,
         public ?string $instructions,
-        public ?string $source_url,
+        public ?string $sourceUrl,
         public bool $cookable,
         public array $ingredients,
-        public \DateTimeImmutable $created_at
+        public \DateTimeImmutable $createdAt
     ) {
     }
 }

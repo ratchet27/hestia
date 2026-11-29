@@ -141,10 +141,10 @@ readonly class RecipeService
     {
         $recipe->setName($request->name);
         $recipe->setInstructions($request->instructions);
-        $recipe->setSourceUrl($request->source_url);
+        $recipe->setSourceUrl($request->sourceUrl);
 
         foreach ($request->ingredients as $payload) {
-            $productId = Uuid::fromString($payload->product_id);
+            $productId = Uuid::fromString($payload->productId);
             $product = $this->productRepository->find($productId);
             if ($product === null) {
                 throw new InvalidProductReferenceException($productId);
@@ -152,8 +152,8 @@ readonly class RecipeService
 
             $ingredient = new RecipeIngredient();
             $ingredient->setProduct($product);
-            $ingredient->setRequiredCount($payload->required_count);
-            $ingredient->setConsumeOnCook($payload->consume_on_cook);
+            $ingredient->setRequiredCount($payload->requiredCount);
+            $ingredient->setConsumeOnCook($payload->consumeOnCook);
             $recipe->addIngredient($ingredient);
         }
     }
@@ -211,14 +211,14 @@ readonly class RecipeService
 
             $ingredients[] = new RecipeIngredientResponse(
                 id: $ingredient->getId(),
-                product_id: $product->getId(),
-                product_name: $product->getName(),
-                required_count: $ingredient->getRequiredCount(),
-                consume_on_cook: $ingredient->isConsumeOnCook(),
-                in_stock: $inStock,
-                has_enough: $hasEnough,
+                productId: $product->getId(),
+                productName: $product->getName(),
+                requiredCount: $ingredient->getRequiredCount(),
+                consumeOnCook: $ingredient->isConsumeOnCook(),
+                inStock: $inStock,
+                hasEnough: $hasEnough,
                 shortfall: $shortfall,
-                product_inactive: !$product->isActive()
+                productInactive: !$product->isActive()
             );
         }
 
@@ -226,10 +226,10 @@ readonly class RecipeService
             id: $recipe->getId(),
             name: $recipe->getName(),
             instructions: $recipe->getInstructions(),
-            source_url: $recipe->getSourceUrl(),
+            sourceUrl: $recipe->getSourceUrl(),
             cookable: $ingredients === [] ? false : $cookable,
             ingredients: $ingredients,
-            created_at: $recipe->getCreatedAt()
+            createdAt: $recipe->getCreatedAt()
         );
     }
 }

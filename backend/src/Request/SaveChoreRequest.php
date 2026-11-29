@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Request;
 
 use App\Enum\ScheduleType;
+use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
@@ -18,11 +19,13 @@ final readonly class SaveChoreRequest
 
         #[Assert\NotBlank]
         #[Assert\Choice(choices: ['interval', 'fixed_weekly', 'fixed_monthly'])]
-        public string $schedule_type,
+        public string $scheduleType,
 
         #[Assert\NotBlank]
         #[Assert\Positive]
-        public int $schedule_value,
+        // The per-type maximum is checked in validateScheduleValue(), which nelmio cannot read.
+        #[OA\Property(x: ['maximum-by-schedule-type' => ScheduleType::MAX_VALUE])]
+        public int $scheduleValue,
 
         #[Assert\Length(max: 100)]
         public ?string $assignee = null
@@ -32,7 +35,7 @@ final readonly class SaveChoreRequest
     #[Assert\Callback]
     public function validateScheduleValue(ExecutionContextInterface $context): void
     {
-        $type = ScheduleType::tryFrom($this->schedule_type);
+        $type = ScheduleType::tryFrom($this->scheduleType);
 
         // Invalid schedule_type is already reported by Assert\Choice; don't add a
         // second, confusing violation here.
@@ -40,18 +43,14 @@ final readonly class SaveChoreRequest
             return;
         }
 
-        $max = match ($type) {
-            ScheduleType::FIXED_WEEKLY => 7,
-            ScheduleType::FIXED_MONTHLY => 28,
-            ScheduleType::INTERVAL => 365
-        };
+        $max = $type->maxValue();
 
-        if ($this->schedule_value < 1 || $this->schedule_value > $max) {
+        if ($this->scheduleValue < 1 || $this->scheduleValue > $max) {
             $context
                 ->buildViolation('schedule_value must be between 1 and {{ max }} for schedule_type "{{ type }}".')
                 ->setParameter('{{ max }}', (string) $max)
-                ->setParameter('{{ type }}', $this->schedule_type)
-                ->atPath('schedule_value')
+                ->setParameter('{{ type }}', $this->scheduleType)
+                ->atPath('scheduleValue')
                 ->addViolation();
         }
     }

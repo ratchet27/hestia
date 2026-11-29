@@ -46,8 +46,8 @@ class TaskService
         $task->setName($request->name);
         $task->setPriority(TaskPriority::from($request->priority));
 
-        if ($request->due_date !== null) {
-            $task->setDueDate(new \DateTimeImmutable($request->due_date));
+        if ($request->dueDate !== null) {
+            $task->setDueDate(new \DateTimeImmutable($request->dueDate));
         }
 
         $this->em->persist($task);
@@ -62,8 +62,8 @@ class TaskService
         $task->setName($request->name);
         $task->setPriority(TaskPriority::from($request->priority));
 
-        if ($request->due_date !== null) {
-            $task->setDueDate(new \DateTimeImmutable($request->due_date));
+        if ($request->dueDate !== null) {
+            $task->setDueDate(new \DateTimeImmutable($request->dueDate));
         } else {
             $task->setDueDate(null);
         }

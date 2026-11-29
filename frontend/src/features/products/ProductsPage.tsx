@@ -3,8 +3,8 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import type {
-  CreateProductRequest,
   ProductResponse,
+  SaveProductRequest,
 } from "../../api/generated/models";
 import {
   useCategories,
@@ -64,7 +64,7 @@ export function ProductsPage(): ReactElement {
   const updateProduct = useUpdateProduct({ handlesError: true });
 
   const handleCreateProduct = async (
-    data: CreateProductRequest,
+    data: SaveProductRequest,
   ): Promise<void> => {
     await createProduct.mutateAsync(data);
     toast.success(t("products.created"));
@@ -72,10 +72,10 @@ export function ProductsPage(): ReactElement {
   };
 
   const handleUpdateProduct = async (
-    data: CreateProductRequest,
+    data: SaveProductRequest,
   ): Promise<void> => {
     if (!editingProduct) return;
-    // UpdateProductRequest is a structural superset of the create payload today;
+    // SaveProductRequest is a structural superset of the create payload today;
     // the form emits the shared shape for both verbs.
     await updateProduct.mutateAsync({ id: editingProduct.id, data });
     toast.success(t("products.updated"));

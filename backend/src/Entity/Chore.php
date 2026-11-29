@@ -10,7 +10,6 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
-use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ChoreRepository::class)]
 #[ORM\Table(name: 'chores')]
@@ -22,19 +21,15 @@ class Chore
     private Uuid $id;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank]
-    #[Assert\Length(max: 255)]
     private string $name;
 
     #[ORM\Column(type: Types::STRING, enumType: ScheduleType::class)]
     private ScheduleType $scheduleType;
 
     #[ORM\Column(type: Types::INTEGER)]
-    #[Assert\Positive]
     private int $scheduleValue;
 
     #[ORM\Column(length: 100, nullable: true)]
-    #[Assert\Length(max: 100)]
     private ?string $assignee = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]

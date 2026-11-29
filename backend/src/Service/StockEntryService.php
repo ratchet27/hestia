@@ -52,8 +52,8 @@ class StockEntryService
      */
     public function addStock(AddStockRequest $request): array
     {
-        $productId = Uuid::fromString($request->product_id);
-        $locationId = Uuid::fromString($request->location_id);
+        $productId = Uuid::fromString($request->productId);
+        $locationId = Uuid::fromString($request->locationId);
 
         $product = $this->productRepository->find($productId);
         if ($product === null) {
@@ -71,7 +71,7 @@ class StockEntryService
 
         // Calculate best_before
         $bestBefore = match (true) {
-            $request->best_before !== null => new \DateTimeImmutable($request->best_before),
+            $request->bestBefore !== null => new \DateTimeImmutable($request->bestBefore),
             $product->getDefaultExpiryDays() !== null => $this->householdCalendar
                 ->today()
                 ->modify(sprintf('+%d days', (int) $product->getDefaultExpiryDays())),
@@ -101,8 +101,8 @@ class StockEntryService
      */
     public function consumeStock(ConsumeStockRequest $request): ConsumeResultResponse
     {
-        $productId = Uuid::fromString($request->product_id);
-        $locationId = Uuid::fromString($request->location_id);
+        $productId = Uuid::fromString($request->productId);
+        $locationId = Uuid::fromString($request->locationId);
 
         $product = $this->productRepository->find($productId);
         if ($product === null) {
@@ -126,8 +126,8 @@ class StockEntryService
 
         return new ConsumeResultResponse(
             consumed: count($deletedIds),
-            deleted_entries: $deletedIds,
-            remaining_at_location: $remaining
+            deletedEntries: $deletedIds,
+            remainingAtLocation: $remaining
         );
     }
 
@@ -203,8 +203,8 @@ class StockEntryService
             throw new StockEntryNotFoundException($entryId);
         }
 
-        if ($request->location_id !== null) {
-            $locationId = Uuid::fromString($request->location_id);
+        if ($request->locationId !== null) {
+            $locationId = Uuid::fromString($request->locationId);
             $location = $this->locationRepository->find($locationId);
             if ($location === null) {
                 throw new InvalidLocationReferenceException($locationId);
@@ -213,8 +213,8 @@ class StockEntryService
             $entry->setLocation($location);
         }
 
-        if ($request->best_before !== null) {
-            $entry->setBestBefore(new \DateTimeImmutable($request->best_before));
+        if ($request->bestBefore !== null) {
+            $entry->setBestBefore(new \DateTimeImmutable($request->bestBefore));
         }
 
         $this->entityManager->flush();
@@ -266,10 +266,10 @@ class StockEntryService
         return array_map(
             static fn(StockLevel $level): ProductSummaryResponse => new ProductSummaryResponse(
                 product: ProductBriefResponse::fromEntity($level->product),
-                total_quantity: $level->onHand,
-                min_stock: $level->product->getMinStock(),
+                totalQuantity: $level->onHand,
+                minStock: $level->product->getMinStock(),
                 deficit: $level->deficit(),
-                earliest_expiry: $level->earliestExpiry?->format('Y-m-d'),
+                earliestExpiry: $level->earliestExpiry?->format('Y-m-d'),
                 locations: $locationsByProduct[$level->product->getId()->toRfc4122()] ?? []
             ),
             $levels

@@ -8,22 +8,24 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class AddStockRequest
 {
+    public const int MAX_QUANTITY = 50;
+
     public function __construct(
         #[Assert\NotBlank]
         #[Assert\Uuid]
-        public string $product_id,
+        public string $productId,
 
         #[Assert\NotBlank]
         #[Assert\Uuid]
-        public string $location_id,
+        public string $locationId,
 
         #[Assert\Positive]
         // Cap per-request units (W5, #59): stock is one row per unit, so guard against fat-finger mass inserts. Consume is uncapped by design.
-        #[Assert\LessThanOrEqual(value: 50, message: 'Quantity must not exceed {{ compared_value }}.')]
+        #[Assert\LessThanOrEqual(value: self::MAX_QUANTITY, message: 'Quantity must not exceed {{ compared_value }}.')]
         public int $quantity = 1,
 
         #[Assert\Date]
-        public ?string $best_before = null
+        public ?string $bestBefore = null
     ) {
     }
 }

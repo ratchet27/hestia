@@ -7,8 +7,17 @@ namespace App\Request;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-final readonly class CreateProductRequest
+/**
+ * Body of POST /products and PUT /products/{uuid}. PUT replaces the whole product,
+ * so an omitted field takes its default there too (`unit` → "piece", `barcodes` →
+ * keep the current ones only when null).
+ */
+final readonly class SaveProductRequest
 {
+    public const int MAX_EXPIRY_DAYS = 3650;
+
+    public const int MAX_MIN_STOCK = 100_000;
+
     // @mago-ignore lint:excessive-parameter-list
     public function __construct(
         #[Assert\NotBlank]
@@ -23,12 +32,13 @@ final readonly class CreateProductRequest
         #[Assert\Uuid]
         public string $defaultLocationId,
 
-        #[Assert\Range(min: 1, max: 3650)]
+        #[Assert\Range(min: 1, max: self::MAX_EXPIRY_DAYS)]
         public ?int $defaultExpiryDays = null,
 
-        #[Assert\Range(min: 0, max: 100_000)]
+        #[Assert\Range(min: 0, max: self::MAX_MIN_STOCK)]
         public int $minStock = 0,
 
+        #[Assert\NotBlank]
         #[Assert\Length(max: 50)]
         public string $unit = 'piece',
 
@@ -37,6 +47,7 @@ final readonly class CreateProductRequest
         /** @var string[]|null */
         #[Assert\All([
             new Assert\Type('string'),
+            new Assert\NotBlank(),
             new Assert\Length(max: 50)
         ])]
         #[Assert\Unique(message: 'Each barcode may be listed only once.')]

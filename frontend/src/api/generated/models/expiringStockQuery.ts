@@ -7,6 +7,9 @@
  */
 
 export interface ExpiringStockQuery {
-  /** @minimum 0 */
+  /**
+     * @minimum 0
+     * @maximum 3650
+     */
   days?: number;
 }

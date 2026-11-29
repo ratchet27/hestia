@@ -187,7 +187,11 @@ together with `ApiProblem::jsonSerialize()`.
 - Doctrine ORM with attributes
 - Repository pattern for queries
 - UUID primary keys preferred
-- For unique fields: use BOTH `#[UniqueEntity]` (validation) AND `#[ORM\Column(unique: true)]` (database constraint)
+- No validation on entities (`Assert\*`, `#[UniqueEntity]`): input rules live on the Request DTOs only.
+- Unique fields: `#[ORM\Column(unique: true)]` is the only check. Flush through
+  `App\Service\UniqueConstraint::flushOr()` and turn the violation into a 409 `*_NAME_TAKEN` /
+  `BARCODE_ALREADY_EXISTS` (race-safe, no pre-check). It must be the request's last write: a failed
+  flush closes the EntityManager.
 
 ### Errors
 
@@ -224,6 +228,18 @@ carrying one. Rules:
 - Never echo `\Throwable::getMessage()` to the client (see `TelegramController::test`):
   map to a fixed code and let the logger keep the detail.
 - Exception classes are `final`.
+
+### DTO property names
+
+`App\Request` and `App\Response` properties are **camelCase** in PHP (`$defaultExpiryDays`,
+`$includeArchived`); the wire is snake_case (`default_expiry_days`). The serializer's
+`camel_case_to_snake_case` name converter (`framework.serializer.name_converter`) translates
+both ways: request payloads (`#[MapRequestPayload]`), query strings (`#[MapQueryString]`),
+responses, the OpenAPI spec (nelmio) and the `property` of validation errors
+(`ApiExceptionListener` uses the same converter service). `#[Map(source: Entity::class)]`
+DTOs need camelCase anyway to match the entity's properties. Never write a snake_case
+property, `#[SerializedName]`, or a hand-rolled case conversion;
+`tests/Unit/Architecture/DtoPropertyNamingTest` fails on any public property with `_`.
 
 ### Response mapping
 

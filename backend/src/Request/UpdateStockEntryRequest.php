@@ -10,10 +10,10 @@ final readonly class UpdateStockEntryRequest
 {
     public function __construct(
         #[Assert\Uuid]
-        public ?string $location_id = null,
+        public ?string $locationId = null,
 
         #[Assert\Date]
-        public ?string $best_before = null
+        public ?string $bestBefore = null
     ) {
     }
 }

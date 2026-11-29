@@ -7,13 +7,10 @@ namespace App\Entity;
 use App\Repository\BarcodeRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Uid\Uuid;
-use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: BarcodeRepository::class)]
 #[ORM\Table(name: 'barcodes')]
-#[UniqueEntity(fields: ['barcode'], message: 'This barcode is already registered')]
 class Barcode
 {
     #[ORM\Id]
@@ -21,13 +18,10 @@ class Barcode
     private Uuid $id;
 
     #[ORM\Column(length: 50, unique: true)]
-    #[Assert\NotBlank]
-    #[Assert\Length(max: 50)]
     private string $barcode;
 
     #[ORM\ManyToOne(targetEntity: Product::class, inversedBy: 'barcodes')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Assert\NotNull]
     private Product $product;
 
     #[ORM\Column]

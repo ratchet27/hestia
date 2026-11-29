@@ -9,14 +9,11 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Uid\Uuid;
-use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: LocationRepository::class)]
 #[ORM\Table(name: 'locations')]
 // Runtime uniqueness is enforced by the DB constraint (translated to 409 in the service); this documents the invariant and guards any non-service write path.
-#[UniqueEntity(fields: ['name'], message: 'Location with this name already exists')]
 class Location
 {
     #[ORM\Id]
@@ -24,8 +21,6 @@ class Location
     private Uuid $id;
 
     #[ORM\Column(length: 100, unique: true)]
-    #[Assert\NotBlank]
-    #[Assert\Length(max: 100)]
     private string $name;
 
     /** @var Collection<int, Product> */

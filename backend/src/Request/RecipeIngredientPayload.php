@@ -8,15 +8,18 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class RecipeIngredientPayload
 {
+    public const int MAX_REQUIRED_COUNT = 10_000;
+
     public function __construct(
         #[Assert\NotBlank]
         #[Assert\Uuid]
-        public string $product_id,
+        public string $productId,
 
         #[Assert\Positive]
-        public int $required_count = 1,
+        #[Assert\LessThanOrEqual(self::MAX_REQUIRED_COUNT)]
+        public int $requiredCount = 1,
 
-        public bool $consume_on_cook = true
+        public bool $consumeOnCook = true
     ) {
     }
 }

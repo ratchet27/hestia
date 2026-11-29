@@ -13,14 +13,14 @@ final readonly class ShoppingItemResponse
 {
     public function __construct(
         public Uuid $id,
-        public ?Uuid $product_id,
+        public ?Uuid $productId,
         public string $name,
         public int $amount,
         public ?string $note,
         public ShoppingListSource $source,
         public bool $done,
-        public \DateTimeImmutable $created_at,
-        public ?\DateTimeImmutable $updated_at
+        public \DateTimeImmutable $createdAt,
+        public ?\DateTimeImmutable $updatedAt
     ) {
     }
 
@@ -28,14 +28,14 @@ final readonly class ShoppingItemResponse
     {
         return new self(
             id: $item->getId(),
-            product_id: $item->getProduct()?->getId(),
+            productId: $item->getProduct()?->getId(),
             name: $item->getDisplayName(),
             amount: $item->getAmount(),
             note: $item->getNote(),
             source: $item->getSource(),
             done: $item->isDone(),
-            created_at: $item->getCreatedAt(),
-            updated_at: $item->getUpdatedAt()
+            createdAt: $item->getCreatedAt(),
+            updatedAt: $item->getUpdatedAt()
         );
     }
 }

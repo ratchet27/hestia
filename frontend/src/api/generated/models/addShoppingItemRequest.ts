@@ -14,7 +14,10 @@ export interface AddShoppingItemRequest {
      * @nullable
      */
   custom_name?: string | null;
-  /** @exclusiveMinimum 0 */
+  /**
+     * @maximum 10000
+     * @exclusiveMinimum 0
+     */
   amount?: number;
   /**
      * @maxLength 500

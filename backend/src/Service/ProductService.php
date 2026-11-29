@@ -9,7 +9,9 @@ use App\Entity\Product;
 use App\Exception\Barcode\BarcodeAlreadyExistsException;
 use App\Exception\Reference\InvalidCategoryReferenceException;
 use App\Exception\Reference\InvalidLocationReferenceException;
+use App\Exception\ApiException;
 use App\Exception\Product\ProductInUseException;
+use App\Exception\Product\ProductNameTakenException;
 use App\Exception\Product\ProductNotFoundException;
 use App\Message\StockChangedMessage;
 use App\Repository\BarcodeRepository;
@@ -18,16 +20,11 @@ use App\Repository\LocationRepository;
 use App\Repository\ProductRepository;
 use App\Repository\RecipeRepository;
 use App\Repository\StockEntryRepository;
-use App\Request\CreateProductRequest;
-use App\Request\UpdateProductRequest;
+use App\Request\SaveProductRequest;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
-use Symfony\Component\Validator\Exception\ValidationFailedException;
-use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-// @mago-ignore lint:cyclomatic-complexity
-// @mago-ignore lint:kan-defect
 class ProductService
 {
     // @mago-ignore lint:excessive-parameter-list
@@ -39,8 +36,7 @@ class ProductService
         private readonly BarcodeRepository $barcodeRepository,
         private readonly StockEntryRepository $stockEntryRepository,
         private readonly RecipeRepository $recipeRepository,
-        private readonly MessageBusInterface $messageBus,
-        private readonly ValidatorInterface $validator
+        private readonly MessageBusInterface $messageBus
     ) {
     }
 
@@ -64,42 +60,12 @@ class ProductService
         return $product;
     }
 
-    public function createProduct(CreateProductRequest $request): Product
+    public function createProduct(SaveProductRequest $request): Product
     {
-        $categoryId = Uuid::fromString($request->categoryId);
-        $category = $this->categoryRepository->find($categoryId);
-        if ($category === null) {
-            throw new InvalidCategoryReferenceException($categoryId);
-        }
-
-        $locationId = Uuid::fromString($request->defaultLocationId);
-        $location = $this->locationRepository->find($locationId);
-        if ($location === null) {
-            throw new InvalidLocationReferenceException($locationId);
-        }
-
         $product = new Product();
-        $product->setName($request->name);
-        $product->setCategory($category);
-        $product->setDefaultLocation($location);
-        $product->setDefaultExpiryDays($request->defaultExpiryDays);
-        $product->setMinStock($request->minStock);
-        $product->setUnit($request->unit);
-
-        $request->active ? $product->activate() : $product->deactivate();
-
-        $errors = $this->validator->validate($product);
-        if (count($errors) > 0) {
-            throw new ValidationFailedException($product, $errors);
-        }
-
+        $this->applyRequest($product, $request);
         $this->em->persist($product);
-
-        if ($request->barcodes !== null) {
-            $this->syncBarcodes($product, $request->barcodes);
-        }
-
-        $this->em->flush();
+        $this->flush($product);
 
         // A new product with min_stock and no stock is already short: reconcile now,
         // not on its first stock change.
@@ -108,46 +74,14 @@ class ProductService
         return $product;
     }
 
-    public function updateProduct(Uuid $id, UpdateProductRequest $request): Product
+    public function updateProduct(Uuid $id, SaveProductRequest $request): Product
     {
         $product = $this->getProduct($id);
         $oldMinStock = $product->getMinStock();
         $wasActive = $product->isActive();
 
-        $categoryId = Uuid::fromString($request->categoryId);
-        $category = $this->categoryRepository->find($categoryId);
-        if ($category === null) {
-            throw new InvalidCategoryReferenceException($categoryId);
-        }
-
-        $locationId = Uuid::fromString($request->defaultLocationId);
-        $location = $this->locationRepository->find($locationId);
-        if ($location === null) {
-            throw new InvalidLocationReferenceException($locationId);
-        }
-
-        $product->setName($request->name);
-        $product->setCategory($category);
-        $product->setDefaultLocation($location);
-        $product->setDefaultExpiryDays($request->defaultExpiryDays);
-        $product->setMinStock($request->minStock);
-
-        if ($request->unit !== null) {
-            $product->setUnit($request->unit);
-        }
-
-        $request->active ? $product->activate() : $product->deactivate();
-
-        $errors = $this->validator->validate($product);
-        if (count($errors) > 0) {
-            throw new ValidationFailedException($product, $errors);
-        }
-
-        if ($request->barcodes !== null) {
-            $this->syncBarcodes($product, $request->barcodes);
-        }
-
-        $this->em->flush();
+        $this->applyRequest($product, $request);
+        $this->flush($product);
 
         // Reconcile the shopping list when the deficit inputs change: minStock, or
         // active (an archived product must not keep an AUTO item on the list).
@@ -156,6 +90,50 @@ class ProductService
         }
 
         return $product;
+    }
+
+    /** POST and PUT share it: PUT replaces every field, as POST sets it. */
+    private function applyRequest(Product $product, SaveProductRequest $request): void
+    {
+        $categoryId = Uuid::fromString($request->categoryId);
+        $category = $this->categoryRepository->find($categoryId) ?? throw new InvalidCategoryReferenceException(
+            $categoryId
+        );
+
+        $locationId = Uuid::fromString($request->defaultLocationId);
+        $location = $this->locationRepository->find($locationId) ?? throw new InvalidLocationReferenceException(
+            $locationId
+        );
+
+        $product->setName($request->name);
+        $product->setCategory($category);
+        $product->setDefaultLocation($location);
+        $product->setDefaultExpiryDays($request->defaultExpiryDays);
+        $product->setMinStock($request->minStock);
+        $product->setUnit($request->unit);
+        $request->active ? $product->activate() : $product->deactivate();
+
+        if ($request->barcodes !== null) {
+            $this->syncBarcodes($product, $request->barcodes);
+        }
+    }
+
+    /**
+     * The name and barcode unique constraints decide; on a violation, find out which
+     * one this product hit (through DBAL: the failed flush closed the EntityManager).
+     */
+    private function flush(Product $product): void
+    {
+        UniqueConstraint::flushOr($this->em, function () use ($product): ?ApiException {
+            if ($this->productRepository->isNameTakenByAnother($product->getName(), $product->getId())) {
+                return new ProductNameTakenException($product->getName());
+            }
+
+            $codes = array_map(static fn(Barcode $b): string => $b->getBarcode(), $product->getBarcodes()->toArray());
+            $owner = $this->barcodeRepository->findOwnedByAnother(array_values($codes), $product->getId());
+
+            return $owner !== null ? new BarcodeAlreadyExistsException($owner['barcode'], $owner['productName']) : null;
+        });
     }
 
     public function softDelete(Uuid $id): void
@@ -215,12 +193,8 @@ class ProductService
                 continue;
             }
 
-            // Check if barcode exists for another product
-            $existing = $this->barcodeRepository->findByCode($code);
-            if ($existing !== null && $existing->getProduct()->getId() !== $product->getId()) {
-                throw new BarcodeAlreadyExistsException($code, $existing->getProduct()->getName());
-            }
-
+            // A code owned by another product fails the barcodes unique constraint at
+            // flush and becomes BARCODE_ALREADY_EXISTS there (see flush()).
             $barcode = new Barcode();
             $barcode->setBarcode($code);
             $product->addBarcode($barcode);

@@ -376,6 +376,21 @@ class RecipeControllerTest extends WebTestCase
         static::assertSame('ingredients', $data['errors'][0]['property']);
     }
 
+    /** A nested violation is reported under the nested wire name the client sent. */
+    public function testNestedIngredientViolationUsesTheWireName(): void
+    {
+        $pasta = ProductFactory::createOne(['name' => 'Pasta']);
+
+        $response = $this->apiPost('/recipes', [
+            'name' => 'No pasta',
+            'ingredients' => [['product_id' => (string) $pasta->getId(), 'required_count' => 0]]
+        ]);
+        $data = static::assertErrorResponse($response, Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        static::assertSame('VALIDATION_ERROR', $data['type']);
+        static::assertSame('ingredients[0].required_count', $data['errors'][0]['property']);
+    }
+
     public function testCreateWithUnknownIngredientProductIsAnInvalidReference(): void
     {
         $response = $this->apiPost('/recipes', [

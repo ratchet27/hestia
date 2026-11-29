@@ -131,6 +131,19 @@ class ProductControllerTest extends WebTestCase
         static::assertListResponse($data, 1);
     }
 
+    /** The snake_case query name binds to the camelCase ProductListQuery::$includeArchived. */
+    public function testListIncludeArchivedBindsFromSnakeCaseQueryName(): void
+    {
+        $this->createProduct(['active' => true]);
+        $this->createProduct(['active' => false]);
+
+        static::assertListResponse(
+            static::assertJsonResponse($this->apiGet('/products', ['include_archived' => 'true']), Response::HTTP_OK),
+            2
+        );
+        static::assertListResponse(static::assertJsonResponse($this->apiGet('/products'), Response::HTTP_OK), 1);
+    }
+
     public function testListCombinedFilters(): void
     {
         $category = $this->createCategory(['name' => 'Beverages']);
@@ -423,10 +436,54 @@ class ProductControllerTest extends WebTestCase
             'category_id' => $category->getId(),
             'default_location_id' => $location->getId()
         ]);
+        $data = static::assertErrorResponse($response, Response::HTTP_CONFLICT);
+
+        static::assertSame('PRODUCT_NAME_TAKEN', $data['type']);
+        static::assertSame('Existing Product', $data['name']);
+        static::assertSame(
+            1,
+            static::getContainer()
+                ->get(\App\Repository\ProductRepository::class)
+                ->count([])
+        );
+    }
+
+    public function testRenamingProductToATakenNameConflicts(): void
+    {
+        $this->createProduct(['name' => 'Milk']);
+        $product = $this->createProduct(['name' => 'Kefir']);
+
+        $response = $this->apiPut('/products/' . $product->getId(), $this->buildUpdatePayload($product, [
+            'name' => 'Milk'
+        ]));
+        $data = static::assertErrorResponse($response, Response::HTTP_CONFLICT);
+
+        static::assertSame('PRODUCT_NAME_TAKEN', $data['type']);
+        $this->assertDatabaseHas(Product::class, ['id' => $product->getId(), 'name' => 'Kefir']);
+    }
+
+    public function testKeepingItsOwnNameIsNotAConflict(): void
+    {
+        $product = $this->createProduct(['name' => 'Milk']);
+
+        $response = $this->apiPut('/products/' . $product->getId(), $this->buildUpdatePayload($product, [
+            'min_stock' => 4
+        ]));
+
+        static::assertSame('Milk', static::assertJsonResponse($response, Response::HTTP_OK)['data']['name']);
+    }
+
+    public function testBlankBarcodeIsRejected(): void
+    {
+        $response = $this->apiPost('/products', [
+            'name' => 'Rice',
+            'category_id' => $this->createCategory()->getId(),
+            'default_location_id' => $this->createLocation()->getId(),
+            'barcodes' => ['']
+        ]);
         $data = static::assertErrorResponse($response, Response::HTTP_UNPROCESSABLE_ENTITY);
 
-        static::assertSame('Validation failed', $data['title']);
-        static::assertSame('VALIDATION_ERROR', $data['type']);
+        static::assertSame('barcodes[0]', $data['errors'][0]['property']);
     }
 
     public function testCreateProductInvalidMinStock(): void
@@ -483,6 +540,7 @@ class ProductControllerTest extends WebTestCase
             'default_location_id' => (string) $product->getDefaultLocation()->getId(),
             'default_expiry_days' => $product->getDefaultExpiryDays(),
             'min_stock' => $product->getMinStock(),
+            'unit' => $product->getUnit(),
             'active' => $product->isActive()
         ], $overrides);
     }
@@ -682,6 +740,41 @@ class ProductControllerTest extends WebTestCase
             'id' => $product->getId(),
             'unit' => 'kg'
         ]);
+    }
+
+    /** PUT replaces the whole product: an omitted unit is the default, not "unchanged". */
+    public function testUpdateWithoutUnitResetsItToTheDefault(): void
+    {
+        $product = $this->createProduct(['unit' => 'kg']);
+        $payload = $this->buildUpdatePayload($product);
+        unset($payload['unit']);
+
+        $data = static::assertJsonResponse(
+            $this->apiPut('/products/' . $product->getId(), $payload),
+            Response::HTTP_OK
+        );
+
+        static::assertSame('piece', $data['data']['unit']);
+    }
+
+    public function testUpdateWithDuplicateBarcodeKeepsTheProductUnchanged(): void
+    {
+        BarcodeFactory::createOne(['barcode' => '111', 'product' => $this->createProduct(['name' => 'Owner'])]);
+        $product = $this->createProduct(['name' => 'Kefir', 'minStock' => 1]);
+
+        $response = $this->apiPut('/products/' . $product->getId(), $this->buildUpdatePayload($product, [
+            'min_stock' => 5,
+            'barcodes' => ['222', '111']
+        ]));
+        $data = static::assertErrorResponse($response, Response::HTTP_CONFLICT);
+
+        static::assertSame(['BARCODE_ALREADY_EXISTS', '111', 'Owner'], [
+            $data['type'],
+            $data['barcode'],
+            $data['product_name']
+        ]);
+        $this->assertDatabaseHas(Product::class, ['id' => $product->getId(), 'minStock' => 1]);
+        $this->assertDatabaseMissing(\App\Entity\Barcode::class, ['barcode' => '222']);
     }
 
     // ========== Barcode Sync Tests ==========

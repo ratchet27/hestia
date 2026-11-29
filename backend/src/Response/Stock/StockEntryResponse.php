@@ -17,9 +17,9 @@ final readonly class StockEntryResponse
         public ProductBriefResponse $product,
         public LocationResponse $location,
         #[OA\Property(format: 'date')]
-        public ?string $best_before,
-        public \DateTimeImmutable $created_at,
-        public ?int $days_until_expiry
+        public ?string $bestBefore,
+        public \DateTimeImmutable $createdAt,
+        public ?int $daysUntilExpiry
     ) {
     }
 
@@ -29,9 +29,9 @@ final readonly class StockEntryResponse
             id: $entry->getId(),
             product: ProductBriefResponse::fromEntity($entry->getProduct()),
             location: new LocationResponse(id: $entry->getLocation()->getId(), name: $entry->getLocation()->getName()),
-            best_before: $entry->getBestBefore()?->format('Y-m-d'),
-            created_at: $entry->getCreatedAt(),
-            days_until_expiry: $daysUntilExpiry
+            bestBefore: $entry->getBestBefore()?->format('Y-m-d'),
+            createdAt: $entry->getCreatedAt(),
+            daysUntilExpiry: $daysUntilExpiry
         );
     }
 }

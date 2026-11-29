@@ -1,11 +1,27 @@
 import type { ReactElement } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import type {
-  ChoreResponse,
+import {
+  type ChoreResponse,
   ScheduleType,
 } from "../../../api/generated/models";
 import { FormActions } from "../../../components/FormActions";
+
+/**
+ * Largest schedule_value per type. Mirrors the backend's ScheduleType::MAX_VALUE,
+ * published as `x-maximum-by-schedule-type`; src/test/apiLimits.test.ts compares them.
+ */
+export const SCHEDULE_VALUE_MAX: Record<ScheduleType, number> = {
+  interval: 365,
+  fixed_weekly: 7,
+  fixed_monthly: 28,
+};
+
+const SCHEDULE_TYPE_LABEL: Record<ScheduleType, string> = {
+  interval: "tasks.chores.form.interval",
+  fixed_weekly: "tasks.chores.form.fixedWeekly",
+  fixed_monthly: "tasks.chores.form.fixedMonthly",
+};
 
 interface ChoreFormProps {
   chore?: ChoreResponse;
@@ -90,13 +106,11 @@ export function ChoreForm({
           })}
           className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
         >
-          <option value="interval">{t("tasks.chores.form.interval")}</option>
-          <option value="fixed_weekly">
-            {t("tasks.chores.form.fixedWeekly")}
-          </option>
-          <option value="fixed_monthly">
-            {t("tasks.chores.form.fixedMonthly")}
-          </option>
+          {Object.values(ScheduleType).map((type) => (
+            <option key={type} value={type}>
+              {t(SCHEDULE_TYPE_LABEL[type])}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -115,7 +129,10 @@ export function ChoreForm({
             })}
             className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           >
-            {[1, 2, 3, 4, 5, 6, 7].map((day) => (
+            {Array.from(
+              { length: SCHEDULE_VALUE_MAX.fixed_weekly },
+              (_, i) => i + 1,
+            ).map((day) => (
               <option key={day} value={day}>
                 {t(`tasks.weekdays.${day}`)}
               </option>
@@ -126,7 +143,7 @@ export function ChoreForm({
             id="chore-schedule-value"
             type="number"
             min={1}
-            max={scheduleType === "fixed_monthly" ? 28 : 365}
+            max={SCHEDULE_VALUE_MAX[scheduleType]}
             placeholder={
               scheduleType === "fixed_monthly"
                 ? t("tasks.chores.form.dayOfMonth")

@@ -9,6 +9,7 @@
 export type GetApiStocksExpiringParams = {
 /**
  * @minimum 0
+ * @maximum 3650
  */
 days?: number;
 };

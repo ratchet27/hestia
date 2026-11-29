@@ -8,6 +8,7 @@
 
 export interface UpdateShoppingItemRequest {
   /**
+     * @maximum 10000
      * @exclusiveMinimum 0
      * @nullable
      */

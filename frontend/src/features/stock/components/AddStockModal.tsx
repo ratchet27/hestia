@@ -24,6 +24,9 @@ interface AddStockModalProps {
   isSubmitting?: boolean;
 }
 
+/** Mirrors AddStockRequest::MAX_QUANTITY (checked by src/test/apiLimits.test.ts). */
+export const ADD_STOCK_QUANTITY_MAX = 50;
+
 export function AddStockModal({
   products,
   locations,
@@ -128,11 +131,14 @@ export function AddStockModal({
               id="add-quantity"
               type="number"
               min="1"
-              max="50"
+              max={ADD_STOCK_QUANTITY_MAX}
               {...register("quantity", {
                 required: t("addStock.quantityRequired"),
                 min: { value: 1, message: t("addStock.quantityMin") },
-                max: { value: 50, message: t("addStock.quantityMax") },
+                max: {
+                  value: ADD_STOCK_QUANTITY_MAX,
+                  message: t("addStock.quantityMax"),
+                },
                 valueAsNumber: true,
               })}
               className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
