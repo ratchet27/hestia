@@ -4,11 +4,12 @@ declare(strict_types = 1);
 
 namespace App\Controller\Api\Internal\V1;
 
-use App\Exception\ApiProblem;
+use App\OpenApi\DataResponse;
+use App\OpenApi\ListResponse;
+use App\OpenApi\ProblemResponse;
 use App\Request\SaveChoreRequest;
 use App\Response\Chore\ChoreResponse;
 use App\Service\ChoreService;
-use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -30,28 +31,14 @@ final class ChoreController extends AbstractController
 
     #[Route('/chores', name: 'api_chores_list', methods: ['GET'])]
     #[OA\Get(description: 'Returns a list of all chores ordered by next due date.', summary: 'List chores')]
-    #[OA\Response(response: 200, description: 'List of chores', content: new OA\JsonContent(properties: [
-        new OA\Property(
-            property: 'data',
-            type: 'array',
-            items: new OA\Items(ref: new Model(type: ChoreResponse::class))
-        ),
-        new OA\Property(
-            property: 'meta',
-            properties: [new OA\Property(property: 'total', type: 'integer')],
-            type: 'object'
-        )
-    ]))]
+    #[ListResponse(ChoreResponse::class, 'List of chores')]
     public function list(): JsonResponse
     {
         $chores = $this->choreService->listChores();
 
         $data = array_map(fn($chore) => $this->mapper->map($chore, ChoreResponse::class), $chores);
 
-        return $this->json([
-            'data' => $data,
-            'meta' => ['total' => count($data)]
-        ]);
+        return $this->json(ListResponse::body($data));
     }
 
     #[Route(
@@ -61,32 +48,28 @@ final class ChoreController extends AbstractController
         methods: ['GET']
     )]
     #[OA\Get(description: 'Returns a single chore by its UUID.', summary: 'Get chore')]
-    #[OA\Response(response: 200, description: 'Chore details', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: ChoreResponse::class))
-    ]))]
-    #[OA\Response(response: 404, description: 'Chore not found', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(ChoreResponse::class, 'Chore details')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Chore not found (CHORE_NOT_FOUND)')]
     public function show(Uuid $uuid): JsonResponse
     {
         $chore = $this->choreService->getChore($uuid);
 
-        return $this->json(['data' => $this->mapper->map($chore, ChoreResponse::class)]);
+        return $this->json(DataResponse::body($this->mapper->map($chore, ChoreResponse::class)));
     }
 
     #[Route('/chores', name: 'api_chores_create', methods: ['POST'])]
     #[OA\Post(description: 'Creates a new chore.', summary: 'Create chore')]
-    #[OA\Response(response: 201, description: 'Chore created', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: ChoreResponse::class))
-    ]))]
-    #[OA\Response(response: 400, description: 'Invalid input', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(ChoreResponse::class, 'Chore created', Response::HTTP_CREATED)]
     public function create(
         #[MapRequestPayload]
         SaveChoreRequest $request
     ): JsonResponse {
         $chore = $this->choreService->createChore($request);
 
-        return $this->json([
-            'data' => $this->mapper->map($chore, ChoreResponse::class)
-        ], Response::HTTP_CREATED);
+        return $this->json(
+            DataResponse::body($this->mapper->map($chore, ChoreResponse::class)),
+            Response::HTTP_CREATED
+        );
     }
 
     #[Route(
@@ -96,11 +79,8 @@ final class ChoreController extends AbstractController
         methods: ['PUT']
     )]
     #[OA\Put(description: 'Updates an existing chore.', summary: 'Update chore')]
-    #[OA\Response(response: 200, description: 'Chore updated', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: ChoreResponse::class))
-    ]))]
-    #[OA\Response(response: 400, description: 'Invalid input', content: new Model(type: ApiProblem::class))]
-    #[OA\Response(response: 404, description: 'Chore not found', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(ChoreResponse::class, 'Chore updated')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Chore not found (CHORE_NOT_FOUND)')]
     public function update(
         Uuid $uuid,
         #[MapRequestPayload]
@@ -108,9 +88,7 @@ final class ChoreController extends AbstractController
     ): JsonResponse {
         $chore = $this->choreService->updateChore($uuid, $request);
 
-        return $this->json([
-            'data' => $this->mapper->map($chore, ChoreResponse::class)
-        ]);
+        return $this->json(DataResponse::body($this->mapper->map($chore, ChoreResponse::class)));
     }
 
     #[Route(
@@ -121,7 +99,7 @@ final class ChoreController extends AbstractController
     )]
     #[OA\Delete(description: 'Deletes a chore.', summary: 'Delete chore')]
     #[OA\Response(response: 204, description: 'Chore deleted')]
-    #[OA\Response(response: 404, description: 'Chore not found', content: new Model(type: ApiProblem::class))]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Chore not found (CHORE_NOT_FOUND)')]
     public function delete(Uuid $uuid): JsonResponse
     {
         $this->choreService->deleteChore($uuid);
@@ -136,14 +114,12 @@ final class ChoreController extends AbstractController
         methods: ['POST']
     )]
     #[OA\Post(description: 'Marks a chore as done and calculates next due date.', summary: 'Mark chore done')]
-    #[OA\Response(response: 200, description: 'Chore marked done', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: ChoreResponse::class))
-    ]))]
-    #[OA\Response(response: 404, description: 'Chore not found', content: new Model(type: ApiProblem::class))]
+    #[DataResponse(ChoreResponse::class, 'Chore marked done')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Chore not found (CHORE_NOT_FOUND)')]
     public function markDone(Uuid $uuid): JsonResponse
     {
         $chore = $this->choreService->markChoreDone($uuid);
 
-        return $this->json(['data' => $this->mapper->map($chore, ChoreResponse::class)]);
+        return $this->json(DataResponse::body($this->mapper->map($chore, ChoreResponse::class)));
     }
 }

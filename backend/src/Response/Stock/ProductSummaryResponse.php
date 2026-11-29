@@ -7,7 +7,7 @@ namespace App\Response\Stock;
 final readonly class ProductSummaryResponse
 {
     /**
-     * @param LocationQuantityResponse[] $locations
+     * @param list<LocationQuantityResponse> $locations
      */
     public function __construct(
         public ProductBriefResponse $product,

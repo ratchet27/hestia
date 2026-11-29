@@ -35,13 +35,17 @@ deptrac:
       collectors:
         - type: classLike
           value: ^App\\Response\\
+    - name: OpenApi
+      collectors:
+        - type: classLike
+          value: ^App\\OpenApi\\
     - name: EntityManager
       collectors:
         - type: classLike
           value: ^Doctrine\\(ORM\\EntityManager(Interface)?|Persistence\\(ObjectManager|ManagerRegistry))$
   ruleset:
     # Not Repository, not EntityManager: controllers go through services.
-    Controller: [Entity, Service, Request, Response]
+    Controller: [Entity, Service, Request, Response, OpenApi]
     # Not Request, Response, Service, Controller, Repository. The only Entity ->
     # Repository edge is the `repositoryClass:` argument of #[ORM\Entity], which
     # skip_violations below allows one entity at a time.
@@ -53,6 +57,10 @@ deptrac:
     # Request/Response DTOs: not Service, Repository, Controller.
     Request: [Entity, Response, EntityManager]
     Response: [Entity, Request, EntityManager]
+    # The response envelopes and spec describers: an HTTP concern, so only
+    # controllers (and the uncovered App\Security handlers) use it, never the
+    # domain layers. It depends on no layer itself.
+    OpenApi: []
   # #[ORM\Entity(repositoryClass: XRepository::class)] is the one allowed
   # Entity -> Repository edge. A new entity adds its own line here.
   skip_violations:

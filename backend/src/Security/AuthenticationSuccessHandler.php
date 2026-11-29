@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Security;
 
 use App\Entity\User;
+use App\OpenApi\DataResponse;
 use App\Response\Auth\UserResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,7 +28,10 @@ final readonly class AuthenticationSuccessHandler implements AuthenticationSucce
     {
         /** @var User $user */
         $user = $token->getUser();
-        $payload = $this->serializer->serialize(['data' => $this->mapper->map($user, UserResponse::class)], 'json');
+        $payload = $this->serializer->serialize(
+            DataResponse::body($this->mapper->map($user, UserResponse::class)),
+            'json'
+        );
 
         return new JsonResponse($payload, Response::HTTP_OK, [], true);
     }

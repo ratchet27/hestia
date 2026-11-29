@@ -9,6 +9,6 @@ import type { BarcodeResponse } from './barcodeResponse.ts';
 import type { GetApiProductsBarcodesList200Meta } from './getApiProductsBarcodesList200Meta.ts';
 
 export type GetApiProductsBarcodesList200 = {
-  data?: BarcodeResponse[];
-  meta?: GetApiProductsBarcodesList200Meta;
+  data: BarcodeResponse[];
+  meta: GetApiProductsBarcodesList200Meta;
 };

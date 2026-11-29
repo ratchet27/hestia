@@ -7,7 +7,8 @@
  */
 import type {
   GetApiTelegramStatus200,
-  PostApiTelegramTest200
+  PostApiTelegramTest200,
+  SecurityError
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -17,12 +18,19 @@ export type getApiTelegramStatusResponse200 = {
   status: 200
 }
 
+export type getApiTelegramStatusResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiTelegramStatusResponseSuccess = (getApiTelegramStatusResponse200) & {
   headers: Headers;
 };
-;
+export type getApiTelegramStatusResponseError = (getApiTelegramStatusResponse401) & {
+  headers: Headers;
+};
 
-export type getApiTelegramStatusResponse = (getApiTelegramStatusResponseSuccess)
+export type getApiTelegramStatusResponse = (getApiTelegramStatusResponseSuccess | getApiTelegramStatusResponseError)
 
 export const getGetApiTelegramStatusUrl = () => {
 
@@ -53,12 +61,24 @@ export type postApiTelegramTestResponse200 = {
   status: 200
 }
 
+export type postApiTelegramTestResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiTelegramTestResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type postApiTelegramTestResponseSuccess = (postApiTelegramTestResponse200) & {
   headers: Headers;
 };
-;
+export type postApiTelegramTestResponseError = (postApiTelegramTestResponse401 | postApiTelegramTestResponse403) & {
+  headers: Headers;
+};
 
-export type postApiTelegramTestResponse = (postApiTelegramTestResponseSuccess)
+export type postApiTelegramTestResponse = (postApiTelegramTestResponseSuccess | postApiTelegramTestResponseError)
 
 export const getPostApiTelegramTestUrl = () => {
 

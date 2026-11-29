@@ -4,8 +4,12 @@ declare(strict_types = 1);
 
 namespace App\Controller\Api\Internal\V1;
 
+use App\OpenApi\DataResponse;
+use App\OpenApi\ListResponse;
+use App\OpenApi\ProblemResponse;
 use App\Request\AddShoppingItemRequest;
 use App\Request\UpdateShoppingItemRequest;
+use App\Response\ShoppingList\ClearCompletedResultResponse;
 use App\Response\ShoppingList\ShoppingItemResponse;
 use App\Service\ShoppingListService;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -31,27 +35,13 @@ final class ShoppingListController extends AbstractController
         summary: 'Get shopping list',
         description: 'Returns all shopping list items, ordered by done status then creation date.'
     )]
-    #[OA\Response(response: 200, description: 'Shopping list items', content: new OA\JsonContent(properties: [
-        new OA\Property(
-            property: 'data',
-            type: 'array',
-            items: new OA\Items(ref: new Model(type: ShoppingItemResponse::class))
-        ),
-        new OA\Property(
-            property: 'meta',
-            properties: [new OA\Property(property: 'total', type: 'integer')],
-            type: 'object'
-        )
-    ]))]
+    #[ListResponse(ShoppingItemResponse::class, 'Shopping list items')]
     public function index(): JsonResponse
     {
         $items = $this->shoppingListService->getAll();
         $data = array_map(ShoppingItemResponse::fromEntity(...), $items);
 
-        return $this->json([
-            'data' => $data,
-            'meta' => ['total' => count($data)]
-        ]);
+        return $this->json(ListResponse::body($data));
     }
 
     #[Route('/shopping-list', name: 'api_internal_v1_shopping_list_create', methods: ['POST'])]
@@ -60,17 +50,13 @@ final class ShoppingListController extends AbstractController
         description: 'Adds an item to the shopping list. If product already exists, merges with existing item (max amount, converts to manual).'
     )]
     #[OA\RequestBody(required: true, content: new Model(type: AddShoppingItemRequest::class))]
-    #[OA\Response(response: 201, description: 'Item created', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: ShoppingItemResponse::class))
-    ]))]
-    #[OA\Response(response: 422, description: 'Validation error')]
+    #[DataResponse(ShoppingItemResponse::class, 'Item created', Response::HTTP_CREATED)]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Product not found (PRODUCT_NOT_FOUND)')]
     public function create(#[MapRequestPayload] AddShoppingItemRequest $request): JsonResponse
     {
         $item = $this->shoppingListService->addItem($request);
 
-        return $this->json([
-            'data' => ShoppingItemResponse::fromEntity($item)
-        ], Response::HTTP_CREATED);
+        return $this->json(DataResponse::body(ShoppingItemResponse::fromEntity($item)), Response::HTTP_CREATED);
     }
 
     #[Route(
@@ -80,17 +66,13 @@ final class ShoppingListController extends AbstractController
         methods: ['GET']
     )]
     #[OA\Get(summary: 'Get shopping list item', description: 'Returns a single shopping list item.')]
-    #[OA\Response(response: 200, description: 'Shopping list item', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: ShoppingItemResponse::class))
-    ]))]
-    #[OA\Response(response: 404, description: 'Item not found')]
+    #[DataResponse(ShoppingItemResponse::class, 'Shopping list item')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Item not found (SHOPPING_LIST_ITEM_NOT_FOUND)')]
     public function show(Uuid $uuid): JsonResponse
     {
         $item = $this->shoppingListService->getItem($uuid);
 
-        return $this->json([
-            'data' => ShoppingItemResponse::fromEntity($item)
-        ]);
+        return $this->json(DataResponse::body(ShoppingItemResponse::fromEntity($item)));
     }
 
     #[Route(
@@ -101,18 +83,13 @@ final class ShoppingListController extends AbstractController
     )]
     #[OA\Patch(summary: 'Update shopping list item', description: 'Updates an item amount, note, or done status.')]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateShoppingItemRequest::class))]
-    #[OA\Response(response: 200, description: 'Updated item', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: ShoppingItemResponse::class))
-    ]))]
-    #[OA\Response(response: 404, description: 'Item not found')]
-    #[OA\Response(response: 422, description: 'Validation error')]
+    #[DataResponse(ShoppingItemResponse::class, 'Updated item')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Item not found (SHOPPING_LIST_ITEM_NOT_FOUND)')]
     public function update(Uuid $uuid, #[MapRequestPayload] UpdateShoppingItemRequest $request): JsonResponse
     {
         $item = $this->shoppingListService->updateItem($uuid, $request);
 
-        return $this->json([
-            'data' => ShoppingItemResponse::fromEntity($item)
-        ]);
+        return $this->json(DataResponse::body(ShoppingItemResponse::fromEntity($item)));
     }
 
     #[Route(
@@ -123,7 +100,7 @@ final class ShoppingListController extends AbstractController
     )]
     #[OA\Delete(summary: 'Delete shopping list item', description: 'Removes an item from the shopping list.')]
     #[OA\Response(response: 204, description: 'Item deleted')]
-    #[OA\Response(response: 404, description: 'Item not found')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Item not found (SHOPPING_LIST_ITEM_NOT_FOUND)')]
     public function delete(Uuid $uuid): JsonResponse
     {
         $this->shoppingListService->deleteItem($uuid);
@@ -136,19 +113,9 @@ final class ShoppingListController extends AbstractController
         summary: 'Clear completed items',
         description: 'Removes all items marked as done from the shopping list.'
     )]
-    #[OA\Response(response: 200, description: 'Items cleared', content: new OA\JsonContent(properties: [
-        new OA\Property(
-            property: 'data',
-            properties: [new OA\Property(property: 'cleared', type: 'integer')],
-            type: 'object'
-        )
-    ]))]
+    #[DataResponse(ClearCompletedResultResponse::class, 'Items cleared')]
     public function clearCompleted(): JsonResponse
     {
-        $count = $this->shoppingListService->clearCompleted();
-
-        return $this->json([
-            'data' => ['cleared' => $count]
-        ]);
+        return $this->json(DataResponse::body($this->shoppingListService->clearCompleted()));
     }
 }

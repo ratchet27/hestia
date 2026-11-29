@@ -5,8 +5,9 @@ declare(strict_types = 1);
 namespace App\Controller\Api\Internal\V1;
 
 use App\Entity\User;
+use App\OpenApi\DataResponse;
+use App\OpenApi\ProblemResponse;
 use App\Response\Auth\UserResponse;
-use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,10 +29,13 @@ final class AuthController extends AbstractController
         new OA\Property(property: 'username', type: 'string'),
         new OA\Property(property: 'password', type: 'string')
     ]))]
-    #[OA\Response(response: 200, description: 'Logged in', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: UserResponse::class))
-    ]))]
-    #[OA\Response(response: 401, description: 'Invalid credentials')]
+    #[DataResponse(UserResponse::class, 'Logged in')]
+    #[ProblemResponse(Response::HTTP_BAD_REQUEST, 'Malformed JSON, or username/password missing (BAD_REQUEST)')]
+    #[OA\Response(
+        response: 401,
+        description: 'Invalid credentials',
+        content: new OA\JsonContent(ref: '#/components/schemas/SecurityError')
+    )]
     public function login(): never
     {
         // Intercepted by the json_login authenticator; never executed.
@@ -49,16 +53,13 @@ final class AuthController extends AbstractController
 
     #[Route('/auth/me', name: 'api_auth_me', methods: ['GET'])]
     #[OA\Get(description: 'Return the currently authenticated user.', summary: 'Current user')]
-    #[OA\Response(response: 200, description: 'Current user', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: UserResponse::class))
-    ]))]
-    #[OA\Response(response: 401, description: 'Not authenticated')]
+    #[DataResponse(UserResponse::class, 'Current user')]
     public function me(): JsonResponse
     {
         /** @var User $user */
         $user = $this->getUser();
 
-        return $this->json(['data' => $this->mapper->map($user, UserResponse::class)]);
+        return $this->json(DataResponse::body($this->mapper->map($user, UserResponse::class)));
     }
 
     #[Route('/auth/csrf', name: 'api_auth_csrf', methods: ['GET'])]

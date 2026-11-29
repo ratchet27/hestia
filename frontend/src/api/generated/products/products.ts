@@ -13,6 +13,7 @@ import type {
   GetApiProductsShow200,
   PostApiProductsCreate201,
   PutApiProductsUpdate200,
+  SecurityError,
   UpdateProductRequest
 } from '../models';
 
@@ -23,12 +24,24 @@ export type getApiProductsListResponse200 = {
   status: 200
 }
 
+export type getApiProductsListResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type getApiProductsListResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type getApiProductsListResponseSuccess = (getApiProductsListResponse200) & {
   headers: Headers;
 };
-;
+export type getApiProductsListResponseError = (getApiProductsListResponse401 | getApiProductsListResponse422) & {
+  headers: Headers;
+};
 
-export type getApiProductsListResponse = (getApiProductsListResponseSuccess)
+export type getApiProductsListResponse = (getApiProductsListResponseSuccess | getApiProductsListResponseError)
 
 export const getGetApiProductsListUrl = (params?: GetApiProductsListParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -71,10 +84,30 @@ export type postApiProductsCreateResponse400 = {
   status: 400
 }
 
+export type postApiProductsCreateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiProductsCreateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
+export type postApiProductsCreateResponse409 = {
+  data: ApiProblem
+  status: 409
+}
+
+export type postApiProductsCreateResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type postApiProductsCreateResponseSuccess = (postApiProductsCreateResponse201) & {
   headers: Headers;
 };
-export type postApiProductsCreateResponseError = (postApiProductsCreateResponse400) & {
+export type postApiProductsCreateResponseError = (postApiProductsCreateResponse400 | postApiProductsCreateResponse401 | postApiProductsCreateResponse403 | postApiProductsCreateResponse409 | postApiProductsCreateResponse422) & {
   headers: Headers;
 };
 
@@ -109,6 +142,11 @@ export type getApiProductsShowResponse200 = {
   status: 200
 }
 
+export type getApiProductsShowResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiProductsShowResponse404 = {
   data: ApiProblem
   status: 404
@@ -117,7 +155,7 @@ export type getApiProductsShowResponse404 = {
 export type getApiProductsShowResponseSuccess = (getApiProductsShowResponse200) & {
   headers: Headers;
 };
-export type getApiProductsShowResponseError = (getApiProductsShowResponse404) & {
+export type getApiProductsShowResponseError = (getApiProductsShowResponse401 | getApiProductsShowResponse404) & {
   headers: Headers;
 };
 
@@ -157,15 +195,35 @@ export type putApiProductsUpdateResponse400 = {
   status: 400
 }
 
+export type putApiProductsUpdateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type putApiProductsUpdateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type putApiProductsUpdateResponse404 = {
   data: ApiProblem
   status: 404
 }
 
+export type putApiProductsUpdateResponse409 = {
+  data: ApiProblem
+  status: 409
+}
+
+export type putApiProductsUpdateResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type putApiProductsUpdateResponseSuccess = (putApiProductsUpdateResponse200) & {
   headers: Headers;
 };
-export type putApiProductsUpdateResponseError = (putApiProductsUpdateResponse400 | putApiProductsUpdateResponse404) & {
+export type putApiProductsUpdateResponseError = (putApiProductsUpdateResponse400 | putApiProductsUpdateResponse401 | putApiProductsUpdateResponse403 | putApiProductsUpdateResponse404 | putApiProductsUpdateResponse409 | putApiProductsUpdateResponse422) & {
   headers: Headers;
 };
 
@@ -201,15 +259,30 @@ export type deleteApiProductsDeleteResponse204 = {
   status: 204
 }
 
+export type deleteApiProductsDeleteResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type deleteApiProductsDeleteResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type deleteApiProductsDeleteResponse404 = {
   data: ApiProblem
   status: 404
 }
 
+export type deleteApiProductsDeleteResponse409 = {
+  data: ApiProblem
+  status: 409
+}
+
 export type deleteApiProductsDeleteResponseSuccess = (deleteApiProductsDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiProductsDeleteResponseError = (deleteApiProductsDeleteResponse404) & {
+export type deleteApiProductsDeleteResponseError = (deleteApiProductsDeleteResponse401 | deleteApiProductsDeleteResponse403 | deleteApiProductsDeleteResponse404 | deleteApiProductsDeleteResponse409) & {
   headers: Headers;
 };
 

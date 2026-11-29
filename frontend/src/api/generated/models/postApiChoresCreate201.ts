@@ -8,5 +8,5 @@
 import type { ChoreResponse } from './choreResponse.ts';
 
 export type PostApiChoresCreate201 = {
-  data?: ChoreResponse;
+  data: ChoreResponse;
 };

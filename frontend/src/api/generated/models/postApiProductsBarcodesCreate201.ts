@@ -8,5 +8,5 @@
 import type { BarcodeResponse } from './barcodeResponse.ts';
 
 export type PostApiProductsBarcodesCreate201 = {
-  data?: BarcodeResponse;
+  data: BarcodeResponse;
 };

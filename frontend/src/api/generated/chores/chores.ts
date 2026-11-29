@@ -12,7 +12,8 @@ import type {
   PostApiChoresCreate201,
   PostApiChoresDone200,
   PutApiChoresUpdate200,
-  SaveChoreRequest
+  SaveChoreRequest,
+  SecurityError
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -22,12 +23,19 @@ export type getApiChoresListResponse200 = {
   status: 200
 }
 
+export type getApiChoresListResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiChoresListResponseSuccess = (getApiChoresListResponse200) & {
   headers: Headers;
 };
-;
+export type getApiChoresListResponseError = (getApiChoresListResponse401) & {
+  headers: Headers;
+};
 
-export type getApiChoresListResponse = (getApiChoresListResponseSuccess)
+export type getApiChoresListResponse = (getApiChoresListResponseSuccess | getApiChoresListResponseError)
 
 export const getGetApiChoresListUrl = () => {
 
@@ -63,10 +71,25 @@ export type postApiChoresCreateResponse400 = {
   status: 400
 }
 
+export type postApiChoresCreateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiChoresCreateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
+export type postApiChoresCreateResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type postApiChoresCreateResponseSuccess = (postApiChoresCreateResponse201) & {
   headers: Headers;
 };
-export type postApiChoresCreateResponseError = (postApiChoresCreateResponse400) & {
+export type postApiChoresCreateResponseError = (postApiChoresCreateResponse400 | postApiChoresCreateResponse401 | postApiChoresCreateResponse403 | postApiChoresCreateResponse422) & {
   headers: Headers;
 };
 
@@ -101,6 +124,11 @@ export type getApiChoresShowResponse200 = {
   status: 200
 }
 
+export type getApiChoresShowResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiChoresShowResponse404 = {
   data: ApiProblem
   status: 404
@@ -109,7 +137,7 @@ export type getApiChoresShowResponse404 = {
 export type getApiChoresShowResponseSuccess = (getApiChoresShowResponse200) & {
   headers: Headers;
 };
-export type getApiChoresShowResponseError = (getApiChoresShowResponse404) & {
+export type getApiChoresShowResponseError = (getApiChoresShowResponse401 | getApiChoresShowResponse404) & {
   headers: Headers;
 };
 
@@ -149,15 +177,30 @@ export type putApiChoresUpdateResponse400 = {
   status: 400
 }
 
+export type putApiChoresUpdateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type putApiChoresUpdateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type putApiChoresUpdateResponse404 = {
   data: ApiProblem
   status: 404
 }
 
+export type putApiChoresUpdateResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type putApiChoresUpdateResponseSuccess = (putApiChoresUpdateResponse200) & {
   headers: Headers;
 };
-export type putApiChoresUpdateResponseError = (putApiChoresUpdateResponse400 | putApiChoresUpdateResponse404) & {
+export type putApiChoresUpdateResponseError = (putApiChoresUpdateResponse400 | putApiChoresUpdateResponse401 | putApiChoresUpdateResponse403 | putApiChoresUpdateResponse404 | putApiChoresUpdateResponse422) & {
   headers: Headers;
 };
 
@@ -193,6 +236,16 @@ export type deleteApiChoresDeleteResponse204 = {
   status: 204
 }
 
+export type deleteApiChoresDeleteResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type deleteApiChoresDeleteResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type deleteApiChoresDeleteResponse404 = {
   data: ApiProblem
   status: 404
@@ -201,7 +254,7 @@ export type deleteApiChoresDeleteResponse404 = {
 export type deleteApiChoresDeleteResponseSuccess = (deleteApiChoresDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiChoresDeleteResponseError = (deleteApiChoresDeleteResponse404) & {
+export type deleteApiChoresDeleteResponseError = (deleteApiChoresDeleteResponse401 | deleteApiChoresDeleteResponse403 | deleteApiChoresDeleteResponse404) & {
   headers: Headers;
 };
 
@@ -236,6 +289,16 @@ export type postApiChoresDoneResponse200 = {
   status: 200
 }
 
+export type postApiChoresDoneResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiChoresDoneResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type postApiChoresDoneResponse404 = {
   data: ApiProblem
   status: 404
@@ -244,7 +307,7 @@ export type postApiChoresDoneResponse404 = {
 export type postApiChoresDoneResponseSuccess = (postApiChoresDoneResponse200) & {
   headers: Headers;
 };
-export type postApiChoresDoneResponseError = (postApiChoresDoneResponse404) & {
+export type postApiChoresDoneResponseError = (postApiChoresDoneResponse401 | postApiChoresDoneResponse403 | postApiChoresDoneResponse404) & {
   headers: Headers;
 };
 

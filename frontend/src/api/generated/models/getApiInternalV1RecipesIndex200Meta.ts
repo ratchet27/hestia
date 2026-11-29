@@ -7,5 +7,5 @@
  */
 
 export type GetApiInternalV1RecipesIndex200Meta = {
-  total?: number;
+  total: number;
 };

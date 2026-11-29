@@ -10,7 +10,8 @@ import type {
   CreateBarcodeRequest,
   GetApiBarcodesLookup200,
   GetApiProductsBarcodesList200,
-  PostApiProductsBarcodesCreate201
+  PostApiProductsBarcodesCreate201,
+  SecurityError
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -18,6 +19,11 @@ import { apiFetch } from '../../client.ts';
 export type getApiProductsBarcodesListResponse200 = {
   data: GetApiProductsBarcodesList200
   status: 200
+}
+
+export type getApiProductsBarcodesListResponse401 = {
+  data: SecurityError
+  status: 401
 }
 
 export type getApiProductsBarcodesListResponse404 = {
@@ -28,7 +34,7 @@ export type getApiProductsBarcodesListResponse404 = {
 export type getApiProductsBarcodesListResponseSuccess = (getApiProductsBarcodesListResponse200) & {
   headers: Headers;
 };
-export type getApiProductsBarcodesListResponseError = (getApiProductsBarcodesListResponse404) & {
+export type getApiProductsBarcodesListResponseError = (getApiProductsBarcodesListResponse401 | getApiProductsBarcodesListResponse404) & {
   headers: Headers;
 };
 
@@ -68,15 +74,35 @@ export type postApiProductsBarcodesCreateResponse400 = {
   status: 400
 }
 
+export type postApiProductsBarcodesCreateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiProductsBarcodesCreateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type postApiProductsBarcodesCreateResponse404 = {
   data: ApiProblem
   status: 404
 }
 
+export type postApiProductsBarcodesCreateResponse409 = {
+  data: ApiProblem
+  status: 409
+}
+
+export type postApiProductsBarcodesCreateResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type postApiProductsBarcodesCreateResponseSuccess = (postApiProductsBarcodesCreateResponse201) & {
   headers: Headers;
 };
-export type postApiProductsBarcodesCreateResponseError = (postApiProductsBarcodesCreateResponse400 | postApiProductsBarcodesCreateResponse404) & {
+export type postApiProductsBarcodesCreateResponseError = (postApiProductsBarcodesCreateResponse400 | postApiProductsBarcodesCreateResponse401 | postApiProductsBarcodesCreateResponse403 | postApiProductsBarcodesCreateResponse404 | postApiProductsBarcodesCreateResponse409 | postApiProductsBarcodesCreateResponse422) & {
   headers: Headers;
 };
 
@@ -112,6 +138,11 @@ export type getApiBarcodesLookupResponse200 = {
   status: 200
 }
 
+export type getApiBarcodesLookupResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiBarcodesLookupResponse404 = {
   data: ApiProblem
   status: 404
@@ -120,7 +151,7 @@ export type getApiBarcodesLookupResponse404 = {
 export type getApiBarcodesLookupResponseSuccess = (getApiBarcodesLookupResponse200) & {
   headers: Headers;
 };
-export type getApiBarcodesLookupResponseError = (getApiBarcodesLookupResponse404) & {
+export type getApiBarcodesLookupResponseError = (getApiBarcodesLookupResponse401 | getApiBarcodesLookupResponse404) & {
   headers: Headers;
 };
 
@@ -155,6 +186,16 @@ export type deleteApiBarcodesDeleteResponse204 = {
   status: 204
 }
 
+export type deleteApiBarcodesDeleteResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type deleteApiBarcodesDeleteResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type deleteApiBarcodesDeleteResponse404 = {
   data: ApiProblem
   status: 404
@@ -163,7 +204,7 @@ export type deleteApiBarcodesDeleteResponse404 = {
 export type deleteApiBarcodesDeleteResponseSuccess = (deleteApiBarcodesDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiBarcodesDeleteResponseError = (deleteApiBarcodesDeleteResponse404) & {
+export type deleteApiBarcodesDeleteResponseError = (deleteApiBarcodesDeleteResponse401 | deleteApiBarcodesDeleteResponse403 | deleteApiBarcodesDeleteResponse404) & {
   headers: Headers;
 };
 

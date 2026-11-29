@@ -8,5 +8,5 @@
 import type { TelegramTestResultResponse } from './telegramTestResultResponse.ts';
 
 export type PostApiTelegramTest200 = {
-  data?: TelegramTestResultResponse;
+  data: TelegramTestResultResponse;
 };

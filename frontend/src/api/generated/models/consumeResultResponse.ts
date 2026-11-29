@@ -5,10 +5,9 @@
  * Internal API for Hestia household inventory management
  * OpenAPI spec version: 1.0.0
  */
-import type { ConsumeResultResponseDeletedEntries } from './consumeResultResponseDeletedEntries.ts';
 
 export interface ConsumeResultResponse {
   consumed: number;
-  deleted_entries: ConsumeResultResponseDeletedEntries;
+  deleted_entries: string[];
   remaining_at_location: number;
 }

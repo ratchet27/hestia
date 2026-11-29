@@ -1,4 +1,4 @@
-.PHONY: up down lint test mutate
+.PHONY: up down lint test mutate openapi
 
 up:
 	docker compose up -d
@@ -16,6 +16,12 @@ lint:
 
 test:
 	docker compose exec php bin/phpunit
+
+# The committed OpenAPI spec the frontend client is generated from. Dumped in the
+# test env (no .env.local, no web server needed); CI fails if it is stale.
+openapi:
+	docker compose exec -T php bin/console --env=test nelmio:apidoc:dump --format=json > openapi.json.tmp
+	mv openapi.json.tmp openapi.json
 
 # Coverage runs under pcov, not Xdebug (faster initial coverage collection).
 # - XDEBUG_MODE=coverage makes Xdebug "active", so Infection's bundled

@@ -14,6 +14,7 @@ use App\Repository\ShoppingListItemRepository;
 use App\Repository\StockEntryRepository;
 use App\Request\AddShoppingItemRequest;
 use App\Request\UpdateShoppingItemRequest;
+use App\Response\ShoppingList\ClearCompletedResultResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -220,11 +221,9 @@ readonly class ShoppingListService
 
     /**
      * Clear all completed items.
-     *
-     * @return int Number of items cleared
      */
-    public function clearCompleted(): int
+    public function clearCompleted(): ClearCompletedResultResponse
     {
-        return $this->shoppingListItemRepository->deleteCompleted();
+        return new ClearCompletedResultResponse(cleared: $this->shoppingListItemRepository->deleteCompleted());
     }
 }

@@ -8,5 +8,5 @@
 import type { CategoryListItemResponse } from './categoryListItemResponse.ts';
 
 export type PatchApiCategoriesUpdate200 = {
-  data?: CategoryListItemResponse;
+  data: CategoryListItemResponse;
 };

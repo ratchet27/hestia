@@ -1,3 +1,5 @@
+import type { ApiProblem, SecurityError } from "./generated/models";
+
 // Empty by default: the API is same-origin. In dev the Vite proxy forwards /api
 // to the backend; in prod Caddy serves the SPA and the API from one host.
 // Set VITE_API_BASE_URL only when the API lives elsewhere.
@@ -96,23 +98,14 @@ export async function apiFetch<T>(
       window.location.assign("/login");
     }
 
-    const errorData = data as {
-      detail?: string;
-      message?: string;
-      title?: string;
-      violations?: Array<{ propertyPath: string; message: string }>;
-      errors?: Array<{ property: string; violation: string }>;
-      productName?: string;
-    };
-    // The backend emits validation problems as `errors: [{property, violation}]`
-    // (see ApiExceptionListener::createValidationProblem). Normalize to the
-    // `violations: [{propertyPath, message}]` shape the UI consumes.
-    const violations =
-      errorData.violations ??
-      errorData.errors?.map((e) => ({
-        propertyPath: e.property,
-        message: e.violation,
-      }));
+    // An ApiProblem, except the firewall's 401 and the CSRF 403 (SecurityError).
+    const errorData = data as Partial<ApiProblem> & Partial<SecurityError>;
+    // Validation problems carry `errors: [{property, violation}]`; normalize to
+    // the `violations: [{propertyPath, message}]` shape the UI consumes.
+    const violations = errorData.errors?.map((e) => ({
+      propertyPath: e.property,
+      message: e.violation,
+    }));
     throw new ApiError(
       response.status,
       errorData.detail ||
@@ -120,7 +113,10 @@ export async function apiFetch<T>(
         errorData.title ||
         "Request failed",
       violations,
-      errorData.productName,
+      // BARCODE_ALREADY_EXISTS names the product that owns the barcode.
+      typeof errorData.productName === "string"
+        ? errorData.productName
+        : undefined,
     );
   }
 

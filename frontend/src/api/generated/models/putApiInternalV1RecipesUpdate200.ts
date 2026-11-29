@@ -8,5 +8,5 @@
 import type { RecipeResponse } from './recipeResponse.ts';
 
 export type PutApiInternalV1RecipesUpdate200 = {
-  data?: RecipeResponse;
+  data: RecipeResponse;
 };

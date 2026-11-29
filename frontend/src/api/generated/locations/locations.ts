@@ -6,10 +6,12 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  ApiProblem,
   GetApiLocationsList200,
   PatchApiLocationsUpdate200,
   PostApiLocationsCreate201,
-  SaveLocationRequest
+  SaveLocationRequest,
+  SecurityError
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -19,12 +21,19 @@ export type getApiLocationsListResponse200 = {
   status: 200
 }
 
+export type getApiLocationsListResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiLocationsListResponseSuccess = (getApiLocationsListResponse200) & {
   headers: Headers;
 };
-;
+export type getApiLocationsListResponseError = (getApiLocationsListResponse401) & {
+  headers: Headers;
+};
 
-export type getApiLocationsListResponse = (getApiLocationsListResponseSuccess)
+export type getApiLocationsListResponse = (getApiLocationsListResponseSuccess | getApiLocationsListResponseError)
 
 export const getGetApiLocationsListUrl = () => {
 
@@ -55,20 +64,35 @@ export type postApiLocationsCreateResponse201 = {
   status: 201
 }
 
+export type postApiLocationsCreateResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
+export type postApiLocationsCreateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiLocationsCreateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type postApiLocationsCreateResponse409 = {
-  data: void
+  data: ApiProblem
   status: 409
 }
 
 export type postApiLocationsCreateResponse422 = {
-  data: void
+  data: ApiProblem
   status: 422
 }
 
 export type postApiLocationsCreateResponseSuccess = (postApiLocationsCreateResponse201) & {
   headers: Headers;
 };
-export type postApiLocationsCreateResponseError = (postApiLocationsCreateResponse409 | postApiLocationsCreateResponse422) & {
+export type postApiLocationsCreateResponseError = (postApiLocationsCreateResponse400 | postApiLocationsCreateResponse401 | postApiLocationsCreateResponse403 | postApiLocationsCreateResponse409 | postApiLocationsCreateResponse422) & {
   headers: Headers;
 };
 
@@ -103,20 +127,30 @@ export type deleteApiLocationsDeleteResponse204 = {
   status: 204
 }
 
+export type deleteApiLocationsDeleteResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type deleteApiLocationsDeleteResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type deleteApiLocationsDeleteResponse404 = {
-  data: void
+  data: ApiProblem
   status: 404
 }
 
 export type deleteApiLocationsDeleteResponse409 = {
-  data: void
+  data: ApiProblem
   status: 409
 }
 
 export type deleteApiLocationsDeleteResponseSuccess = (deleteApiLocationsDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiLocationsDeleteResponseError = (deleteApiLocationsDeleteResponse404 | deleteApiLocationsDeleteResponse409) & {
+export type deleteApiLocationsDeleteResponseError = (deleteApiLocationsDeleteResponse401 | deleteApiLocationsDeleteResponse403 | deleteApiLocationsDeleteResponse404 | deleteApiLocationsDeleteResponse409) & {
   headers: Headers;
 };
 
@@ -151,20 +185,40 @@ export type patchApiLocationsUpdateResponse200 = {
   status: 200
 }
 
+export type patchApiLocationsUpdateResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
+export type patchApiLocationsUpdateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type patchApiLocationsUpdateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type patchApiLocationsUpdateResponse404 = {
-  data: void
+  data: ApiProblem
   status: 404
 }
 
 export type patchApiLocationsUpdateResponse409 = {
-  data: void
+  data: ApiProblem
   status: 409
+}
+
+export type patchApiLocationsUpdateResponse422 = {
+  data: ApiProblem
+  status: 422
 }
 
 export type patchApiLocationsUpdateResponseSuccess = (patchApiLocationsUpdateResponse200) & {
   headers: Headers;
 };
-export type patchApiLocationsUpdateResponseError = (patchApiLocationsUpdateResponse404 | patchApiLocationsUpdateResponse409) & {
+export type patchApiLocationsUpdateResponseError = (patchApiLocationsUpdateResponse400 | patchApiLocationsUpdateResponse401 | patchApiLocationsUpdateResponse403 | patchApiLocationsUpdateResponse404 | patchApiLocationsUpdateResponse409 | patchApiLocationsUpdateResponse422) & {
   headers: Headers;
 };
 

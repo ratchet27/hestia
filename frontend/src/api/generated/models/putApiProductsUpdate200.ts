@@ -8,5 +8,5 @@
 import type { ProductResponse } from './productResponse.ts';
 
 export type PutApiProductsUpdate200 = {
-  data?: ProductResponse;
+  data: ProductResponse;
 };

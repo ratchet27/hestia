@@ -8,5 +8,5 @@
 import type { StockEntryResponse } from './stockEntryResponse.ts';
 
 export type PatchApiInternalV1StocksEntriesUpdate200 = {
-  data?: StockEntryResponse;
+  data: StockEntryResponse;
 };

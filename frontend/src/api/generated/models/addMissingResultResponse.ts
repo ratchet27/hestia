@@ -6,4 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type ApiProblemExtraData = {[key: string]: unknown | null};
+export interface AddMissingResultResponse {
+  added: number;
+}

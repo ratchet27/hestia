@@ -9,7 +9,7 @@ use Symfony\Component\Uid\Uuid;
 final readonly class ConsumeResultResponse
 {
     /**
-     * @param Uuid[] $deleted_entries
+     * @param list<Uuid> $deleted_entries
      */
     public function __construct(
         public int $consumed,

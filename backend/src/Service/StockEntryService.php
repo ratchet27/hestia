@@ -46,7 +46,7 @@ class StockEntryService
     /**
      * Add stock entries (creates N entries for quantity N).
      *
-     * @return StockEntry[]
+     * @return list<StockEntry>
      */
     public function addStock(AddStockRequest $request): array
     {

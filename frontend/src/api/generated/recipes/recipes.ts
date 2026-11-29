@@ -13,7 +13,8 @@ import type {
   PostApiInternalV1RecipesCook200,
   PostApiInternalV1RecipesCreate201,
   PutApiInternalV1RecipesUpdate200,
-  SaveRecipeRequest
+  SaveRecipeRequest,
+  SecurityError
 } from '../models';
 
 import { apiFetch } from '../../client.ts';
@@ -23,12 +24,19 @@ export type getApiInternalV1RecipesIndexResponse200 = {
   status: 200
 }
 
+export type getApiInternalV1RecipesIndexResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiInternalV1RecipesIndexResponseSuccess = (getApiInternalV1RecipesIndexResponse200) & {
   headers: Headers;
 };
-;
+export type getApiInternalV1RecipesIndexResponseError = (getApiInternalV1RecipesIndexResponse401) & {
+  headers: Headers;
+};
 
-export type getApiInternalV1RecipesIndexResponse = (getApiInternalV1RecipesIndexResponseSuccess)
+export type getApiInternalV1RecipesIndexResponse = (getApiInternalV1RecipesIndexResponseSuccess | getApiInternalV1RecipesIndexResponseError)
 
 export const getGetApiInternalV1RecipesIndexUrl = () => {
 
@@ -59,15 +67,35 @@ export type postApiInternalV1RecipesCreateResponse201 = {
   status: 201
 }
 
+export type postApiInternalV1RecipesCreateResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
+export type postApiInternalV1RecipesCreateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiInternalV1RecipesCreateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
+export type postApiInternalV1RecipesCreateResponse404 = {
+  data: ApiProblem
+  status: 404
+}
+
 export type postApiInternalV1RecipesCreateResponse422 = {
-  data: void
+  data: ApiProblem
   status: 422
 }
 
 export type postApiInternalV1RecipesCreateResponseSuccess = (postApiInternalV1RecipesCreateResponse201) & {
   headers: Headers;
 };
-export type postApiInternalV1RecipesCreateResponseError = (postApiInternalV1RecipesCreateResponse422) & {
+export type postApiInternalV1RecipesCreateResponseError = (postApiInternalV1RecipesCreateResponse400 | postApiInternalV1RecipesCreateResponse401 | postApiInternalV1RecipesCreateResponse403 | postApiInternalV1RecipesCreateResponse404 | postApiInternalV1RecipesCreateResponse422) & {
   headers: Headers;
 };
 
@@ -102,6 +130,11 @@ export type getApiInternalV1RecipesShowResponse200 = {
   status: 200
 }
 
+export type getApiInternalV1RecipesShowResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiInternalV1RecipesShowResponse404 = {
   data: ApiProblem
   status: 404
@@ -110,7 +143,7 @@ export type getApiInternalV1RecipesShowResponse404 = {
 export type getApiInternalV1RecipesShowResponseSuccess = (getApiInternalV1RecipesShowResponse200) & {
   headers: Headers;
 };
-export type getApiInternalV1RecipesShowResponseError = (getApiInternalV1RecipesShowResponse404) & {
+export type getApiInternalV1RecipesShowResponseError = (getApiInternalV1RecipesShowResponse401 | getApiInternalV1RecipesShowResponse404) & {
   headers: Headers;
 };
 
@@ -145,20 +178,35 @@ export type putApiInternalV1RecipesUpdateResponse200 = {
   status: 200
 }
 
+export type putApiInternalV1RecipesUpdateResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
+export type putApiInternalV1RecipesUpdateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type putApiInternalV1RecipesUpdateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type putApiInternalV1RecipesUpdateResponse404 = {
   data: ApiProblem
   status: 404
 }
 
 export type putApiInternalV1RecipesUpdateResponse422 = {
-  data: void
+  data: ApiProblem
   status: 422
 }
 
 export type putApiInternalV1RecipesUpdateResponseSuccess = (putApiInternalV1RecipesUpdateResponse200) & {
   headers: Headers;
 };
-export type putApiInternalV1RecipesUpdateResponseError = (putApiInternalV1RecipesUpdateResponse404 | putApiInternalV1RecipesUpdateResponse422) & {
+export type putApiInternalV1RecipesUpdateResponseError = (putApiInternalV1RecipesUpdateResponse400 | putApiInternalV1RecipesUpdateResponse401 | putApiInternalV1RecipesUpdateResponse403 | putApiInternalV1RecipesUpdateResponse404 | putApiInternalV1RecipesUpdateResponse422) & {
   headers: Headers;
 };
 
@@ -194,6 +242,16 @@ export type deleteApiInternalV1RecipesDeleteResponse204 = {
   status: 204
 }
 
+export type deleteApiInternalV1RecipesDeleteResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type deleteApiInternalV1RecipesDeleteResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type deleteApiInternalV1RecipesDeleteResponse404 = {
   data: ApiProblem
   status: 404
@@ -202,7 +260,7 @@ export type deleteApiInternalV1RecipesDeleteResponse404 = {
 export type deleteApiInternalV1RecipesDeleteResponseSuccess = (deleteApiInternalV1RecipesDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiInternalV1RecipesDeleteResponseError = (deleteApiInternalV1RecipesDeleteResponse404) & {
+export type deleteApiInternalV1RecipesDeleteResponseError = (deleteApiInternalV1RecipesDeleteResponse401 | deleteApiInternalV1RecipesDeleteResponse403 | deleteApiInternalV1RecipesDeleteResponse404) & {
   headers: Headers;
 };
 
@@ -237,6 +295,16 @@ export type postApiInternalV1RecipesCookResponse200 = {
   status: 200
 }
 
+export type postApiInternalV1RecipesCookResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiInternalV1RecipesCookResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type postApiInternalV1RecipesCookResponse404 = {
   data: ApiProblem
   status: 404
@@ -250,7 +318,7 @@ export type postApiInternalV1RecipesCookResponse409 = {
 export type postApiInternalV1RecipesCookResponseSuccess = (postApiInternalV1RecipesCookResponse200) & {
   headers: Headers;
 };
-export type postApiInternalV1RecipesCookResponseError = (postApiInternalV1RecipesCookResponse404 | postApiInternalV1RecipesCookResponse409) & {
+export type postApiInternalV1RecipesCookResponseError = (postApiInternalV1RecipesCookResponse401 | postApiInternalV1RecipesCookResponse403 | postApiInternalV1RecipesCookResponse404 | postApiInternalV1RecipesCookResponse409) & {
   headers: Headers;
 };
 
@@ -285,6 +353,16 @@ export type postApiInternalV1RecipesAddMissingResponse200 = {
   status: 200
 }
 
+export type postApiInternalV1RecipesAddMissingResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiInternalV1RecipesAddMissingResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type postApiInternalV1RecipesAddMissingResponse404 = {
   data: ApiProblem
   status: 404
@@ -293,7 +371,7 @@ export type postApiInternalV1RecipesAddMissingResponse404 = {
 export type postApiInternalV1RecipesAddMissingResponseSuccess = (postApiInternalV1RecipesAddMissingResponse200) & {
   headers: Headers;
 };
-export type postApiInternalV1RecipesAddMissingResponseError = (postApiInternalV1RecipesAddMissingResponse404) & {
+export type postApiInternalV1RecipesAddMissingResponseError = (postApiInternalV1RecipesAddMissingResponse401 | postApiInternalV1RecipesAddMissingResponse403 | postApiInternalV1RecipesAddMissingResponse404) & {
   headers: Headers;
 };
 

@@ -17,6 +17,7 @@ use App\Repository\RecipeRepository;
 use App\Repository\ShoppingListItemRepository;
 use App\Repository\StockEntryRepository;
 use App\Request\SaveRecipeRequest;
+use App\Response\Recipe\AddMissingResultResponse;
 use App\Response\Recipe\RecipeIngredientResponse;
 use App\Response\Recipe\RecipeResponse;
 use Doctrine\ORM\EntityManagerInterface;
@@ -124,8 +125,7 @@ readonly class RecipeService
         return $this->respond($recipe);
     }
 
-    /** @return array{added: int} */
-    public function addMissingToShoppingList(Uuid $id): array
+    public function addMissingToShoppingList(Uuid $id): AddMissingResultResponse
     {
         $recipe = $this->getRecipe($id);
         $added = 0;
@@ -152,7 +152,7 @@ readonly class RecipeService
 
         $this->entityManager->flush();
 
-        return ['added' => $added];
+        return new AddMissingResultResponse(added: $added);
     }
 
     private function getRecipe(Uuid $id): Recipe

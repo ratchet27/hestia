@@ -10,7 +10,7 @@ use Symfony\Component\Uid\Uuid;
 final readonly class RecipeResponse
 {
     /**
-     * @param RecipeIngredientResponse[] $ingredients
+     * @param list<RecipeIngredientResponse> $ingredients
      */
     public function __construct(
         public Uuid $id,

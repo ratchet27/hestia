@@ -7,6 +7,7 @@
  */
 import type {
   AddStockRequest,
+  ApiProblem,
   ConsumeStockRequest,
   GetApiInternalV1StocksEntriesList200,
   GetApiInternalV1StocksEntriesListParams,
@@ -18,6 +19,7 @@ import type {
   PatchApiInternalV1StocksEntriesUpdate200,
   PostApiInternalV1StocksAdd201,
   PostApiInternalV1StocksConsume200,
+  SecurityError,
   UpdateStockEntryRequest
 } from '../models';
 
@@ -28,12 +30,19 @@ export type getApiInternalV1StocksSummaryResponse200 = {
   status: 200
 }
 
+export type getApiInternalV1StocksSummaryResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiInternalV1StocksSummaryResponseSuccess = (getApiInternalV1StocksSummaryResponse200) & {
   headers: Headers;
 };
-;
+export type getApiInternalV1StocksSummaryResponseError = (getApiInternalV1StocksSummaryResponse401) & {
+  headers: Headers;
+};
 
-export type getApiInternalV1StocksSummaryResponse = (getApiInternalV1StocksSummaryResponseSuccess)
+export type getApiInternalV1StocksSummaryResponse = (getApiInternalV1StocksSummaryResponseSuccess | getApiInternalV1StocksSummaryResponseError)
 
 export const getGetApiInternalV1StocksSummaryUrl = (params?: GetApiInternalV1StocksSummaryParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -71,12 +80,24 @@ export type getApiInternalV1StocksEntriesListResponse200 = {
   status: 200
 }
 
+export type getApiInternalV1StocksEntriesListResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type getApiInternalV1StocksEntriesListResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type getApiInternalV1StocksEntriesListResponseSuccess = (getApiInternalV1StocksEntriesListResponse200) & {
   headers: Headers;
 };
-;
+export type getApiInternalV1StocksEntriesListResponseError = (getApiInternalV1StocksEntriesListResponse401 | getApiInternalV1StocksEntriesListResponse422) & {
+  headers: Headers;
+};
 
-export type getApiInternalV1StocksEntriesListResponse = (getApiInternalV1StocksEntriesListResponseSuccess)
+export type getApiInternalV1StocksEntriesListResponse = (getApiInternalV1StocksEntriesListResponseSuccess | getApiInternalV1StocksEntriesListResponseError)
 
 export const getGetApiInternalV1StocksEntriesListUrl = (params?: GetApiInternalV1StocksEntriesListParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -114,15 +135,20 @@ export type getApiInternalV1StocksEntriesShowResponse200 = {
   status: 200
 }
 
+export type getApiInternalV1StocksEntriesShowResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
 export type getApiInternalV1StocksEntriesShowResponse404 = {
-  data: void
+  data: ApiProblem
   status: 404
 }
 
 export type getApiInternalV1StocksEntriesShowResponseSuccess = (getApiInternalV1StocksEntriesShowResponse200) & {
   headers: Headers;
 };
-export type getApiInternalV1StocksEntriesShowResponseError = (getApiInternalV1StocksEntriesShowResponse404) & {
+export type getApiInternalV1StocksEntriesShowResponseError = (getApiInternalV1StocksEntriesShowResponse401 | getApiInternalV1StocksEntriesShowResponse404) & {
   headers: Headers;
 };
 
@@ -157,15 +183,25 @@ export type deleteApiInternalV1StocksEntriesDeleteResponse204 = {
   status: 204
 }
 
+export type deleteApiInternalV1StocksEntriesDeleteResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type deleteApiInternalV1StocksEntriesDeleteResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type deleteApiInternalV1StocksEntriesDeleteResponse404 = {
-  data: void
+  data: ApiProblem
   status: 404
 }
 
 export type deleteApiInternalV1StocksEntriesDeleteResponseSuccess = (deleteApiInternalV1StocksEntriesDeleteResponse204) & {
   headers: Headers;
 };
-export type deleteApiInternalV1StocksEntriesDeleteResponseError = (deleteApiInternalV1StocksEntriesDeleteResponse404) & {
+export type deleteApiInternalV1StocksEntriesDeleteResponseError = (deleteApiInternalV1StocksEntriesDeleteResponse401 | deleteApiInternalV1StocksEntriesDeleteResponse403 | deleteApiInternalV1StocksEntriesDeleteResponse404) & {
   headers: Headers;
 };
 
@@ -200,20 +236,35 @@ export type patchApiInternalV1StocksEntriesUpdateResponse200 = {
   status: 200
 }
 
+export type patchApiInternalV1StocksEntriesUpdateResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
+export type patchApiInternalV1StocksEntriesUpdateResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type patchApiInternalV1StocksEntriesUpdateResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type patchApiInternalV1StocksEntriesUpdateResponse404 = {
-  data: void
+  data: ApiProblem
   status: 404
 }
 
 export type patchApiInternalV1StocksEntriesUpdateResponse422 = {
-  data: void
+  data: ApiProblem
   status: 422
 }
 
 export type patchApiInternalV1StocksEntriesUpdateResponseSuccess = (patchApiInternalV1StocksEntriesUpdateResponse200) & {
   headers: Headers;
 };
-export type patchApiInternalV1StocksEntriesUpdateResponseError = (patchApiInternalV1StocksEntriesUpdateResponse404 | patchApiInternalV1StocksEntriesUpdateResponse422) & {
+export type patchApiInternalV1StocksEntriesUpdateResponseError = (patchApiInternalV1StocksEntriesUpdateResponse400 | patchApiInternalV1StocksEntriesUpdateResponse401 | patchApiInternalV1StocksEntriesUpdateResponse403 | patchApiInternalV1StocksEntriesUpdateResponse404 | patchApiInternalV1StocksEntriesUpdateResponse422) & {
   headers: Headers;
 };
 
@@ -249,12 +300,24 @@ export type getApiInternalV1StocksExpiringResponse200 = {
   status: 200
 }
 
+export type getApiInternalV1StocksExpiringResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type getApiInternalV1StocksExpiringResponse422 = {
+  data: ApiProblem
+  status: 422
+}
+
 export type getApiInternalV1StocksExpiringResponseSuccess = (getApiInternalV1StocksExpiringResponse200) & {
   headers: Headers;
 };
-;
+export type getApiInternalV1StocksExpiringResponseError = (getApiInternalV1StocksExpiringResponse401 | getApiInternalV1StocksExpiringResponse422) & {
+  headers: Headers;
+};
 
-export type getApiInternalV1StocksExpiringResponse = (getApiInternalV1StocksExpiringResponseSuccess)
+export type getApiInternalV1StocksExpiringResponse = (getApiInternalV1StocksExpiringResponseSuccess | getApiInternalV1StocksExpiringResponseError)
 
 export const getGetApiInternalV1StocksExpiringUrl = (params?: GetApiInternalV1StocksExpiringParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -292,20 +355,35 @@ export type postApiInternalV1StocksAddResponse201 = {
   status: 201
 }
 
+export type postApiInternalV1StocksAddResponse400 = {
+  data: ApiProblem
+  status: 400
+}
+
+export type postApiInternalV1StocksAddResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiInternalV1StocksAddResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type postApiInternalV1StocksAddResponse404 = {
-  data: void
+  data: ApiProblem
   status: 404
 }
 
 export type postApiInternalV1StocksAddResponse422 = {
-  data: void
+  data: ApiProblem
   status: 422
 }
 
 export type postApiInternalV1StocksAddResponseSuccess = (postApiInternalV1StocksAddResponse201) & {
   headers: Headers;
 };
-export type postApiInternalV1StocksAddResponseError = (postApiInternalV1StocksAddResponse404 | postApiInternalV1StocksAddResponse422) & {
+export type postApiInternalV1StocksAddResponseError = (postApiInternalV1StocksAddResponse400 | postApiInternalV1StocksAddResponse401 | postApiInternalV1StocksAddResponse403 | postApiInternalV1StocksAddResponse404 | postApiInternalV1StocksAddResponse422) & {
   headers: Headers;
 };
 
@@ -341,24 +419,39 @@ export type postApiInternalV1StocksConsumeResponse200 = {
 }
 
 export type postApiInternalV1StocksConsumeResponse400 = {
-  data: void
+  data: ApiProblem
   status: 400
 }
 
+export type postApiInternalV1StocksConsumeResponse401 = {
+  data: SecurityError
+  status: 401
+}
+
+export type postApiInternalV1StocksConsumeResponse403 = {
+  data: SecurityError
+  status: 403
+}
+
 export type postApiInternalV1StocksConsumeResponse404 = {
-  data: void
+  data: ApiProblem
   status: 404
 }
 
+export type postApiInternalV1StocksConsumeResponse409 = {
+  data: ApiProblem
+  status: 409
+}
+
 export type postApiInternalV1StocksConsumeResponse422 = {
-  data: void
+  data: ApiProblem
   status: 422
 }
 
 export type postApiInternalV1StocksConsumeResponseSuccess = (postApiInternalV1StocksConsumeResponse200) & {
   headers: Headers;
 };
-export type postApiInternalV1StocksConsumeResponseError = (postApiInternalV1StocksConsumeResponse400 | postApiInternalV1StocksConsumeResponse404 | postApiInternalV1StocksConsumeResponse422) & {
+export type postApiInternalV1StocksConsumeResponseError = (postApiInternalV1StocksConsumeResponse400 | postApiInternalV1StocksConsumeResponse401 | postApiInternalV1StocksConsumeResponse403 | postApiInternalV1StocksConsumeResponse404 | postApiInternalV1StocksConsumeResponse409 | postApiInternalV1StocksConsumeResponse422) & {
   headers: Headers;
 };
 

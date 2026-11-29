@@ -7,7 +7,7 @@
  */
 import type { AddedStockEntryResponse } from './addedStockEntryResponse.ts';
 
-export type PostApiInternalV1StocksAdd201Data = {
-  created?: number;
-  entries?: AddedStockEntryResponse[];
-};
+export interface AddStockResultResponse {
+  created: number;
+  entries: AddedStockEntryResponse[];
+}

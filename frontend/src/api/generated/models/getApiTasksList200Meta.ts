@@ -7,5 +7,5 @@
  */
 
 export type GetApiTasksList200Meta = {
-  total?: number;
+  total: number;
 };

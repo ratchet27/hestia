@@ -4,6 +4,9 @@ declare(strict_types = 1);
 
 namespace App\Controller\Api\Internal\V1;
 
+use App\OpenApi\DataResponse;
+use App\OpenApi\ListResponse;
+use App\OpenApi\ProblemResponse;
 use App\Request\SaveCategoryRequest;
 use App\Response\Category\CategoryListItemResponse;
 use App\Service\CategoryService;
@@ -27,41 +30,24 @@ final class CategoryController extends AbstractController
 
     #[Route('/categories', name: 'api_categories_list', methods: ['GET'])]
     #[OA\Get(description: 'Returns all product categories with usage counts.', summary: 'List categories')]
-    #[OA\Response(response: 200, description: 'List of categories', content: new OA\JsonContent(properties: [
-        new OA\Property(
-            property: 'data',
-            type: 'array',
-            items: new OA\Items(ref: new Model(type: CategoryListItemResponse::class))
-        ),
-        new OA\Property(
-            property: 'meta',
-            properties: [new OA\Property(property: 'total', type: 'integer')],
-            type: 'object'
-        )
-    ]))]
+    #[ListResponse(CategoryListItemResponse::class, 'List of categories')]
     public function list(): JsonResponse
     {
         $data = $this->categoryService->listItems();
 
-        return $this->json([
-            'data' => $data,
-            'meta' => ['total' => count($data)]
-        ]);
+        return $this->json(ListResponse::body($data));
     }
 
     #[Route('/categories', name: 'api_categories_create', methods: ['POST'])]
     #[OA\Post(summary: 'Create category', description: 'Creates a product category.')]
     #[OA\RequestBody(required: true, content: new Model(type: SaveCategoryRequest::class))]
-    #[OA\Response(response: 201, description: 'Category created', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: CategoryListItemResponse::class))
-    ]))]
-    #[OA\Response(response: 409, description: 'Name already exists')]
-    #[OA\Response(response: 422, description: 'Validation error')]
+    #[DataResponse(CategoryListItemResponse::class, 'Category created', Response::HTTP_CREATED)]
+    #[ProblemResponse(Response::HTTP_CONFLICT, 'Name already exists (CATEGORY_NAME_TAKEN)')]
     public function create(#[MapRequestPayload] SaveCategoryRequest $request): JsonResponse
     {
         $category = $this->categoryService->create($request);
 
-        return $this->json(['data' => $this->categoryService->toListItem($category)], Response::HTTP_CREATED);
+        return $this->json(DataResponse::body($this->categoryService->toListItem($category)), Response::HTTP_CREATED);
     }
 
     #[Route(
@@ -72,16 +58,14 @@ final class CategoryController extends AbstractController
     )]
     #[OA\Patch(summary: 'Rename category', description: 'Renames a product category.')]
     #[OA\RequestBody(required: true, content: new Model(type: SaveCategoryRequest::class))]
-    #[OA\Response(response: 200, description: 'Category updated', content: new OA\JsonContent(properties: [
-        new OA\Property(property: 'data', ref: new Model(type: CategoryListItemResponse::class))
-    ]))]
-    #[OA\Response(response: 404, description: 'Category not found')]
-    #[OA\Response(response: 409, description: 'Name already exists')]
+    #[DataResponse(CategoryListItemResponse::class, 'Category updated')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Category not found (CATEGORY_NOT_FOUND)')]
+    #[ProblemResponse(Response::HTTP_CONFLICT, 'Name already exists (CATEGORY_NAME_TAKEN)')]
     public function update(Uuid $uuid, #[MapRequestPayload] SaveCategoryRequest $request): JsonResponse
     {
         $category = $this->categoryService->update($uuid, $request);
 
-        return $this->json(['data' => $this->categoryService->toListItem($category)]);
+        return $this->json(DataResponse::body($this->categoryService->toListItem($category)));
     }
 
     #[Route(
@@ -92,8 +76,8 @@ final class CategoryController extends AbstractController
     )]
     #[OA\Delete(summary: 'Delete category', description: 'Deletes a category only when no products reference it.')]
     #[OA\Response(response: 204, description: 'Category deleted')]
-    #[OA\Response(response: 404, description: 'Category not found')]
-    #[OA\Response(response: 409, description: 'Category is in use')]
+    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Category not found (CATEGORY_NOT_FOUND)')]
+    #[ProblemResponse(Response::HTTP_CONFLICT, 'Category is in use (CATEGORY_IN_USE)')]
     public function delete(Uuid $uuid): JsonResponse
     {
         $this->categoryService->delete($uuid);
