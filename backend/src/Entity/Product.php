@@ -158,7 +158,6 @@ class Product
         return $this->active;
     }
 
-    // @mago-ignore lint:no-boolean-flag-parameter
     public function setActive(bool $active): static
     {
         $this->active = $active;

@@ -3,12 +3,6 @@
 // Set VITE_API_BASE_URL only when the API lives elsewhere.
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
 
-export interface ApiErrorResponse {
-  status: number;
-  message: string;
-  violations?: Array<{ propertyPath: string; message: string }>;
-}
-
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -34,10 +28,6 @@ export class ApiError extends Error {
 
   get isNotFound(): boolean {
     return this.status === 404;
-  }
-
-  get isServerError(): boolean {
-    return this.status >= 500;
   }
 }
 

@@ -263,7 +263,6 @@
     },
     "form": {
       "save": "Save",
-      "cancel": "Cancel",
       "create": "Create",
       "delete": "Delete",
       "saving": "Saving...",

@@ -8,7 +8,7 @@ export interface StockFilters {
 }
 
 // Every resource follows the same shape: `all` is the invalidation root,
-// `list(...)`/`detail(id)` extend it. Keeping the root as a prefix of every
+// `list(...)` extends it. Keeping the root as a prefix of every
 // key means one `invalidateQueries({ queryKey: x.all })` covers the resource.
 export const queryKeys = {
   auth: {
@@ -19,7 +19,6 @@ export const queryKeys = {
     all: ["products"] as const,
     list: (filters?: ProductFilters) =>
       [...queryKeys.products.all, "list", filters ?? {}] as const,
-    detail: (id: string) => [...queryKeys.products.all, "detail", id] as const,
   },
 
   categories: {
